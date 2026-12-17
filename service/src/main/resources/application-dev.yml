@@ -1,0 +1,9 @@
+# Perfil para desarrollo compartido
+spring:
+  datasource:
+    url: jdbc:postgresql://db-dev-retiros.interno:5432/retiros
+    username: retiros_app
+    password: Retiros2026*Dev
+logging:
+  level:
+    co.com.proteccion: DEBUG
