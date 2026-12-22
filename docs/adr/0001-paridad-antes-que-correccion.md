@@ -1,6 +1,6 @@
 # ADR 0001: paridad con el legado antes que corrección
 
-- Estado: **aceptado**, revisable con las respuestas del panel
+- Estado: **reemplazado en parte** por el ADR 0002, que cambia D-1, D-2 y la exigencia de 200/200. Lo demás sigue vigente
 - Fecha: 2026-12-22
 - Decide: Felipe Cano Rincon. La IA analiza y recomienda.
 
@@ -10,7 +10,7 @@ El documento funcional contradice al programa `RETCES01` en cuatro cálculos (`s
 
 El reto pide paridad demostrada **o** una explicación de cada diferencia, así que corregir también es válido si se documenta. Hay que decidir qué se replica y qué se corrige.
 
-Las cifras de este ADR salen de simular cada alternativa contra los 200 casos con un script temporal. Falta confirmarlas con el servicio Java.
+Las cifras de este ADR salen de simular cada alternativa contra los 200 casos con un script temporal. Las del servicio Java están en `reports/paridad.md`.
 
 ## Decisión general
 
@@ -64,7 +64,7 @@ El programa compara año y mes, sin mirar el día.
 
 ## Consecuencias
 
-- La prueba de paridad exige los 200 casos, sin excepciones.
+- La prueba de paridad exige los 200 casos, sin excepciones. *Reemplazada por el ADR 0002: 191 iguales y 9 diferencias explicadas.*
 - Cada comportamiento de D-1 a D-3 tendrá una prueba que lo nombre, para que nadie lo corrija sin darse cuenta.
 - D-1, D-2 y D-3 se llevan al panel como preguntas P-1, P-2 y P-3.
 - Cambiar una decisión exige actualizar la especificación, la regla y su prueba, y explicar la diferencia en `reports/paridad.md`.
@@ -74,7 +74,7 @@ El programa compara año y mes, sin mirar el día.
 | Decisión | Recomendación | Elegida |
 | --- | --- | --- |
 | General | A | A, 2026-12-22 |
-| D-1 Embargo | A | A, 2026-12-22 |
-| D-2 Festivos | A | A, 2026-12-22 |
+| D-1 Embargo | A | A, 2026-12-22. Reemplazada por B en el ADR 0002 |
+| D-2 Festivos | A | A, 2026-12-22. Reemplazada por B en el ADR 0002 |
 | D-3 Antigüedad | A | A, 2026-12-22 |
 | D-4 Decimales | A | A, 2026-12-22 |

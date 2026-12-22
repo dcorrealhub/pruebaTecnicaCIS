@@ -1,21 +1,21 @@
 # Especificación: simulación de retiro parcial de cesantías (RETCES01)
 
-Estado: v1, pendiente de respuestas del panel (sección 9). Datos y reglas ficticios.
+Estado: v2 (22/12/2026), incorpora las decisiones del ADR 0002 (sección 9). Datos y reglas ficticios.
 
 ## 1. Objetivo y alcance
 
-Llevar `RETCES01` a un microservicio que devuelva **el mismo resultado que el legado**: código, monto aprobado y fecha de valoración.
+Llevar `RETCES01` a un microservicio que devuelva **el mismo resultado que el legado** (código, monto aprobado y fecha de valoración), salvo dos correcciones decididas: embargo mayor que el saldo y festivos (ADR 0002).
 
 - **Incluye:** simular (comando), consultar una simulación (consulta), guardar el resultado y medir la paridad contra `golden/casos.csv`.
-- **No incluye:** calamidad doméstica (CA), autenticación, auditoría (PR aparte), radicación real ni corrección de defectos del legado.
+- **No incluye:** calamidad doméstica (CA), autenticación, auditoría (PR aparte), radicación real ni otras correcciones al legado.
 
 Fuentes, abreviadas así: **RPG** `legacy/RETCES01.rpgle`, **DDS** `legacy/RETCESPF.dds`, **DOC** `docs/reglas-negocio.md`, **GOLD** `golden/casos.csv`, **FEST** `docs/festivos-colombia-2025-2027.csv`. `RPG:65` es la línea 65.
 
 ## 2. Qué fuente manda
 
-**GOLD > RPG > DOC.** El objetivo es la paridad con lo que el legado produce hoy, y GOLD es esa salida observada. RPG explica GOLD y decide donde GOLD no tiene casos. DOC es de 2016 y describe intención, no comportamiento: donde contradice a RPG, GOLD coincide con RPG (sección 7).
+**GOLD > RPG > DOC**, salvo una decisión registrada en un ADR, que manda sobre las tres. El objetivo es la paridad con lo que el legado produce hoy, y GOLD es esa salida observada. RPG explica GOLD y decide donde GOLD no tiene casos. DOC es de 2016 y describe intención, no comportamiento: donde contradice a RPG, GOLD coincide con RPG (sección 7).
 
-Evidencia: las reglas de la sección 3, simuladas en un script temporal, coinciden en 200 de 200 casos. Cambiar una regla por la versión de DOC rompe los casos indicados en la sección 7. La paridad del servicio Java se demuestra en R3.
+Evidencia: las reglas del legado, simuladas en un script temporal, coinciden en 200 de 200 casos. Con las correcciones del ADR 0002 coinciden 191 y difieren 9. Cambiar una regla por la versión de DOC rompe los casos indicados en la sección 7. La paridad del servicio Java está en `reports/paridad.md`.
 
 ## 3. Reglas de negocio
 
@@ -26,8 +26,8 @@ Se evalúan **en este orden**; la primera que rechaza termina el proceso.
 | RN-01 | Si la solicitud no existe, el resultado es R99 y no se guarda nada. | RPG:53-58 | Sin casos |
 | RN-02 | Si el monto solicitado es menor o igual a 0, R04. | RPG:65-68 | C065, C096, C105 |
 | RN-03 | Si el motivo no es exactamente `VI` o `ED`, R01. Incluye `CA`. | RPG:71-74 | C023, C083, C090, C113, C123, C162 |
-| RN-04 | Saldo neto = valor absoluto de (saldo − embargos), con 2 decimales. | RPG:116 | C034, C061, C170, C188 |
-| RN-05 | Si el saldo neto es 0, R03. | RPG:118-121 | Sin casos |
+| RN-04 | Saldo neto = saldo − embargos, con 2 decimales. **Corrige** el valor absoluto del legado. | RPG:116, ADR 0002 | C034, C061, C170, C188 |
+| RN-05 | Si el saldo neto es menor o igual a 0, R03. **Corrige**: el legado solo rechaza el 0. | RPG:118-121, ADR 0002 | C034, C061, C170, C188 |
 | RN-06 | Máximo a retirar = saldo neto × 0,90, **truncado** a pesos enteros. | RPG:31, 40, 123 | C001, C005, C012 |
 | RN-07 | Vivienda: meses = (año rad. − año afil.) × 12 + (mes rad. − mes afil.). El día no cuenta. | RPG:130-131 | C014, C018, C078, C132, C134 |
 | RN-08 | Vivienda: si meses < 12, R02. | RPG:32, 133-136 | C041, C052, C181, C184 |
@@ -36,12 +36,14 @@ Se evalúan **en este orden**; la primera que rechaza termina el proceso.
 | RN-11 | Monto aprobado = menor entre monto solicitado y tope. | RPG:88-91, 99 | C003, C005 |
 | RN-12 | A00 si se aprueba todo lo solicitado; A01 si se aprueba menos. | RPG:93-97 | C003, C005 |
 | RN-13 | Si el día de radicación es 25 o menos, se valora ese mismo día, aunque no sea hábil. | RPG:165-167 | C003, C020 |
-| RN-14 | Si el día es mayor que 25, se valora el primer día hábil **posterior**: ni sábado, ni domingo, ni festivo del calendario del programa. | RPG:167-175 | C002, C069 |
-| RN-15 | El calendario del programa solo tiene festivos de 2023 y 2024. | RPG:188-224 | C024, C030, C080, C109, C115 |
+| RN-14 | Si el día es mayor que 25, se valora el primer día hábil **posterior**: ni sábado, ni domingo, ni festivo (RN-15). | RPG:167-175 | C002, C069 |
+| RN-15 | El calendario tiene los festivos de 2023 y 2024 del programa y los de 2025 a 2027 de FEST. **Corrige**: el programa solo tiene los primeros. | RPG:188-224, FEST, ADR 0002 | C024, C030, C080, C109, C115 |
 | RN-16 | En un rechazo, el monto aprobado es 0 y no hay fecha de valoración. | RPG:60-62 | C023, C041, C065 |
 
 Notas de implementación:
 
+- RN-04, RN-05 y RN-15 difieren del RPG a propósito (ADR 0002). El origen indica la línea que corrigen.
+- RN-07 se conserva como en el legado: cuenta solo año y mes. Por eso alguien afiliado el 31/01/2025 cumple el 01/01/2026, con 335 días, y alguien afiliado el 01/01/2025 no cumple el 31/12/2025, con 364. Exigir el año exacto queda como deuda (`docs/deuda.md`, DL-2).
 - RN-06 trunca porque la asignación a `packed(13:0)` no usa half-adjust, `eval(h)`. En Java: `BigDecimal` con `RoundingMode.DOWN`, nunca `double`.
 - RN-16: el legado graba `0001-01-01` como "sin fecha". GOLD lo representa vacío y el servicio lo devuelve como `null`.
 - El programa no usa la fecha del sistema: todo depende de la fecha de radicación recibida.
@@ -80,7 +82,7 @@ El legado actualiza la misma solicitud en cada ejecución. El servicio crea una 
 
 - `POST /api/v1/retiros-parciales/simulaciones`: un rechazo de negocio es una simulación válida; se guarda y responde 201.
 - `GET /api/v1/retiros-parciales/simulaciones/{id}`: 200 con la simulación, 404 con R99 si no existe. No modifica nada.
-- Responden 400, sin guardar: campo ausente, fecha o número ilegible, `id` que no es UUID, motivo de más de 2 caracteres, cifras que no caben en el tipo del DDS (sección 4), o saldo, embargos o matrícula negativos (S-2).
+- Responden 400, sin guardar: campo ausente, fecha o número ilegible, `id` que no es UUID, motivo de más de 2 caracteres o con caracteres de control, fecha con año fuera de 0001 a 9999, cifras que no caben en el tipo del DDS (sección 4), o saldo, embargos o matrícula negativos (S-2).
 - El monto menor o igual a 0 **no** es un 400: llega al dominio y produce R04.
 
 ## 6. Casos borde
@@ -94,7 +96,7 @@ El legado actualiza la misma solicitud en cada ejecución. El servicio crea una 
 | CB-05 | 12 meses calendario sin cumplir el año | Aprueba | Sí: C014 |
 | CB-06 | 11 meses | R02 | No: el R02 más alto tiene 6 meses |
 | CB-07 | Embargo igual al saldo | R03 | No |
-| CB-08 | Embargo mayor que el saldo, pidiendo más del máximo | A01 sobre el valor absoluto | No: los 4 casos piden menos del máximo |
+| CB-08 | Embargo mayor que el saldo | R03 (el legado aprueba) | Difiere: 4 casos |
 | CB-09 | Monto solicitado igual al tope | A00 | No |
 | CB-10 | Monto inválido y motivo inválido a la vez | R04 | No |
 | CB-11 | Vivienda sin saldo y sin antigüedad | R03, no R02 | No |
@@ -102,8 +104,8 @@ El legado actualiza la misma solicitud en cada ejecución. El servicio crea una 
 | CB-13 | Educación con menos de 12 meses | No aplica R02 | No |
 | CB-14 | Afiliación posterior a la radicación, vivienda | R02 (meses negativos) | No |
 | CB-15 | Motivo en minúsculas (`vi`) | R01 | No |
-| CB-16 | Radicación después del 25 con festivo de 2023-2024 | Salta el festivo | No: GOLD solo tiene 2025-2026 |
-| CB-17 | Embargo mayor que unas 2,1 veces el saldo | El máximo a retirar supera el propio saldo (CT-01) | No |
+| CB-16 | Radicación después del 25 seguida de un festivo | Salta el festivo | Difiere en 5 casos de 2025-2026 |
+| CB-17 | Embargo mucho mayor que el saldo | R03 (el legado permite retirar más que el propio saldo) | No |
 | CB-18 | Saldo neto entre 0,01 y 1,11 | El máximo se trunca a 0: A01 con monto 0 | No |
 
 Los marcados "No" se cubren en R3 con pruebas unitarias derivadas del RPG. Son lectura de código, no comportamiento observado.
@@ -112,10 +114,10 @@ Los marcados "No" se cubren en R3 con pruebas unitarias derivadas del RPG. Son l
 
 | ID | DOC dice | RPG hace | GOLD confirma | Manda |
 | --- | --- | --- | --- | --- |
-| CT-01 | El neto nunca es negativo; sin saldo, R03 (DOC:25) | `%abs`: un embargo mayor aprueba dinero (RPG:116) | RPG, 4 casos: C034, C061, C170, C188 | RPG. **Defecto probable**, P-1 |
+| CT-01 | El neto nunca es negativo; sin saldo, R03 (DOC:25) | `%abs`: un embargo mayor aprueba dinero (RPG:116) | RPG, 4 casos: C034, C061, C170, C188 | **DOC**, por decisión (ADR 0002) |
 | CT-02 | Redondea al peso más cercano (DOC:30) | Trunca (RPG:123) | RPG, 21 casos, entre ellos C001 y C005 | RPG. Diferencia de 1 peso |
-| CT-03 | Mínimo un año de afiliación (DOC:22) | Compara año y mes, ignora el día (RPG:130-131) | RPG, 5 casos: C014, C018, C078, C132, C134 | RPG. **Interpretación por confirmar**, P-3 |
-| CT-04 | Siguiente día hábil (DOC:35); FEST trae 2025-2027 | Solo conoce festivos de 2023-2024 (RPG:188-224) | RPG, 5 casos: C024, C030, C080, C109, C115 | RPG. **Dato desactualizado**, P-2 |
+| CT-03 | Mínimo un año de afiliación (DOC:22) | Compara año y mes, ignora el día (RPG:130-131) | RPG, 5 casos: C014, C018, C078, C132, C134 | RPG, por decisión (ADR 0002) |
+| CT-04 | Siguiente día hábil (DOC:35); FEST trae 2025-2027 | Solo conoce festivos de 2023-2024 (RPG:188-224) | RPG, 5 casos: C024, C030, C080, C109, C115 | **DOC y FEST**, por decisión (ADR 0002) |
 | CT-05 | No menciona R04 ni R99 (DOC:37-45) | Los produce (RPG:55, 66) | R04 sí; R99 sin casos | RPG. DOC incompleto |
 | CT-06 | CA está "en evaluación" (DOC:16) | CA no está activo y cae en R01 (RPG:71, 153) | RPG, 3 casos: C083, C113, C123 | Sin conflicto real: R01 |
 
@@ -158,20 +160,22 @@ Característica: Simulación de retiro parcial de cesantías
     Cuando se simula un retiro de 100000
     Entonces el código es "R03"
 
-  Escenario: AC-06 Paridad: embargo mayor que el saldo (RN-04, CT-01, C034)
+  Escenario: AC-06 Corrección: embargo mayor que el saldo (RN-04, RN-05, CT-01, C034)
     Dado un retiro de vivienda con saldo 129823063.35, embargos 214520042.24 y afiliación 2022-09-02
     Cuando se simula un retiro de 2612000 radicado el 2025-08-08
-    Entonces el código es "A00" y el monto aprobado es 2612000
+    Entonces el código es "R03", el monto aprobado es 0 y no hay fecha de valoración
+    Pero el legado responde "A00" por 2612000
 
   Escenario: AC-07 Paridad: antigüedad por mes calendario (RN-07, CT-03, C014)
     Dado un retiro de vivienda con saldo 103032869.42 y afiliación 2025-10-18
     Cuando se simula un retiro de 5466000 radicado el 2026-10-17
     Entonces el código es "A00"
 
-  Escenario: AC-08 Paridad: festivo ausente del calendario del programa (RN-15, CT-04, C024)
+  Escenario: AC-08 Corrección: festivo que el programa no conoce (RN-15, CT-04, C024)
     Dado el caso dorado "C024", radicado el 2026-04-30
     Cuando se simula
-    Entonces la fecha de valoración es 2026-05-01
+    Entonces la fecha de valoración es 2026-05-04
+    Pero el legado responde 2026-05-01, que es festivo
 
   Escenario: AC-09 Precedencia de validaciones (RN-02, CB-10)
     Dado un retiro con motivo "XX" y monto 0
@@ -181,8 +185,9 @@ Característica: Simulación de retiro parcial de cesantías
   Escenario: AC-10 Paridad completa
     Dados los 200 casos de golden/casos.csv sin modificar
     Cuando se ejecuta la prueba de paridad
-    Entonces se reportan las coincidencias de código, monto y fecha
-    Y toda diferencia queda explicada en reports/paridad.md
+    Entonces coinciden 191 casos en código, monto y fecha
+    Y difieren 4 por embargo mayor que el saldo y 5 por festivos
+    Y cualquier otra diferencia hace fallar la prueba
 
   Escenario: AC-11 Consultar una simulación
     Dada una simulación creada con POST
@@ -204,7 +209,15 @@ Característica: Simulación de retiro parcial de cesantías
 
 ## 9. Preguntas al negocio
 
-Para el panel, por prioridad:
+Resueltas en el ADR 0002:
+
+| Pregunta | Decisión | Efecto |
+| --- | --- | --- |
+| P-1 | Rechazar con R03; no replicar el valor absoluto | Cambian 4 casos dorados |
+| P-3 | Mantener el comportamiento del legado: solo año y mes | Sin cambios; queda como deuda |
+| P-2 | Usar el calendario actualizado y explicar las diferencias | Cambian 5 casos dorados |
+
+Las preguntas originales se conservan como registro:
 
 **P-1. Embargo mayor que el saldo (CT-01)**
 
@@ -227,7 +240,7 @@ Para el panel, por prioridad:
 - Lo que confirma el repositorio: FEST es el calendario "de referencia" (README).
 - Lo que falta: si reemplaza al del programa. Qué hacer cuando falte un año es el supuesto S-6.
 
-Mientras no haya respuesta se replica el legado (`docs/adr/0001-paridad-antes-que-correccion.md`). Un cambio aprobado actualiza primero esta especificación y se reporta como diferencia deliberada en `reports/paridad.md`.
+Lo que no tiene respuesta replica el legado (`docs/adr/0001-paridad-antes-que-correccion.md`).
 
 ## 10. Supuestos sin confirmar
 
@@ -236,4 +249,4 @@ Mientras no haya respuesta se replica el legado (`docs/adr/0001-paridad-antes-qu
 - **S-3.** Todos los campos de entrada son obligatorios; en vivienda la matrícula se envía en 0, como en GOLD.
 - **S-4.** No se replica el cálculo de fin de semana para fechas anteriores al 2000-01-02: allí `%rem` da valores negativos y el programa no reconoce los sábados.
 - **S-5.** Si el máximo calculado es 0 pesos, se devuelve A01 con monto 0, como el legado (CB-12, CB-18). Ninguna fuente dice si debería ser un rechazo. Es la pregunta de reserva para el panel.
-- **S-6.** Si el calendario no tiene festivos de un año, solo se saltan fines de semana, como el legado. FEST termina en 2027.
+- **S-6.** Si el calendario no tiene festivos de un año, solo se saltan fines de semana, como el legado. El calendario del servicio cubre de 2023 a 2027.

@@ -2,7 +2,7 @@
 
 Microservicio Spring Boot 3.3 + Java 21 que reemplaza al programa RPG IV `RETCES01`. Simula un retiro parcial de cesantías y devuelve código de resultado, monto aprobado y fecha de valoración. Todos los datos son sintéticos.
 
-**La meta es la paridad con el legado, incluidos sus defectos conocidos.** Corregirlos es decisión de negocio, no del desarrollador ni del agente.
+**La meta es la paridad con el legado, salvo las correcciones registradas en un ADR.** Hoy son dos: embargo mayor que el saldo y festivos (ADR 0002). Corregir algo más es decisión de negocio, no del desarrollador ni del agente.
 
 ## Antes de trabajar
 
@@ -15,7 +15,7 @@ Microservicio Spring Boot 3.3 + Java 21 que reemplaza al programa RPG IV `RETCES
 | Ruta | Contenido |
 | --- | --- |
 | `legacy/`, `golden/` | Programa RPG y 200 casos con su salida actual. Solo lectura |
-| `docs/` | Documento funcional y festivos (solo lectura), y decisiones en `docs/adr/` |
+| `docs/` | Documento funcional y festivos (solo lectura), decisiones en `docs/adr/` y deudas en `docs/deuda.md` |
 | `spec/spec.md` | Especificación: la referencia para construir y revisar |
 | `service/` | Microservicio y sus pruebas |
 | `reports/`, `reviews/` | Reporte de paridad y revisión de pull requests |
@@ -43,10 +43,8 @@ El afiliado simula cuánto puede retirar por vivienda (`VI`) o educación (`ED`)
 
 ### Comportamientos que parecen errores y se conservan
 
-- El saldo neto usa valor absoluto: un embargo mayor que el saldo aprueba dinero (RN-04, ADR 0001 D-1).
 - El 90 % se **trunca** a pesos, no se redondea (RN-06).
-- La antigüedad compara año y mes, no el día (RN-07).
-- El calendario del programa solo tiene festivos de 2023 y 2024 (RN-15).
+- La antigüedad compara año y mes, no el día (RN-07): 335 días pueden cumplir y 364 no.
 - El monto se valida antes que el motivo; el saldo, antes que la antigüedad (sección 3).
 
 ## Arquitectura
@@ -60,7 +58,9 @@ Paquete base `co.com.proteccion.cis.retiros`. Las dependencias apuntan hacia ade
 | `application/command` | Handlers que cambian estado | `infrastructure`, HTTP, SQL |
 | `application/query` | Handlers de solo lectura | Cualquier escritura |
 | `infrastructure/persistence` | Adaptadores JDBC de los puertos | Reglas de negocio |
+| `infrastructure/calendario` | Adaptador del calendario de festivos | Reglas de negocio |
 | `infrastructure/web` | Controladores, DTO, errores | Reglas de negocio, repositorios |
+| `infrastructure/config` | Registro de los objetos del dominio en Spring | Reglas de negocio |
 
 - **Clean Architecture:** `application` usa puertos, nunca clases de `infrastructure`. Sí puede usar `@Service` y `@Transactional`.
 - **CQRS:** comando y consulta tienen handlers separados. Una consulta no escribe nada.
@@ -81,7 +81,7 @@ Paquete base `co.com.proteccion.cis.retiros`. Las dependencias apuntan hacia ade
 
 - Dominio: JUnit sin Spring. Cada regla se prueba debajo, en y encima de su borde.
 - Cada prueba cita en `@DisplayName` la regla o el criterio que cubre (`RN-06`, `AC-02`).
-- La prueba de paridad ejecuta los 200 casos y reporta todas las diferencias, no solo la primera.
+- La prueba de paridad ejecuta los 200 casos. Una diferencia solo se acepta si cumple la condición de una decisión del ADR; lo esperado es 191 coincidencias y 9 diferencias.
 - Prohibido desactivar pruebas, relajar aserciones o tratar por separado un `caso_id`.
 - Las pruebas usan H2 en modo PostgreSQL. Lo que solo se comprobó ahí se declara así.
 
