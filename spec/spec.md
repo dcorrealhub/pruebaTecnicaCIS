@@ -13,7 +13,7 @@ Fuentes, abreviadas así: **RPG** `legacy/RETCES01.rpgle`, **DDS** `legacy/RETCE
 
 ## 2. Qué fuente manda
 
-**GOLD > RPG > DOC.** El objetivo es la paridad con lo que el legado produce hoy, y GOLD es esa salida observada. RPG explica GOLD y decide donde GOLD no tiene casos. DOC es de 2016, anterior a los cambios de 2017 y 2023, y describe intención, no comportamiento.
+**GOLD > RPG > DOC.** El objetivo es la paridad con lo que el legado produce hoy, y GOLD es esa salida observada. RPG explica GOLD y decide donde GOLD no tiene casos. DOC es de 2016 y describe intención, no comportamiento: donde contradice a RPG, GOLD coincide con RPG (sección 7).
 
 Evidencia: las reglas de la sección 3, simuladas en un script temporal, coinciden en 200 de 200 casos. Cambiar una regla por la versión de DOC rompe los casos indicados en la sección 7. La paridad del servicio Java se demuestra en R3.
 
@@ -80,7 +80,7 @@ El legado actualiza la misma solicitud en cada ejecución. El servicio crea una 
 
 - `POST /api/v1/retiros-parciales/simulaciones`: un rechazo de negocio es una simulación válida; se guarda y responde 201.
 - `GET /api/v1/retiros-parciales/simulaciones/{id}`: 200 con la simulación, 404 con R99 si no existe. No modifica nada.
-- Responden 400, sin guardar: campo ausente, fecha o número ilegible, `id` que no es UUID, motivo de más de 2 caracteres, o cifras que no caben en el tipo del DDS (sección 4).
+- Responden 400, sin guardar: campo ausente, fecha o número ilegible, `id` que no es UUID, motivo de más de 2 caracteres, cifras que no caben en el tipo del DDS (sección 4), o saldo, embargos o matrícula negativos (S-2).
 - El monto menor o igual a 0 **no** es un 400: llega al dominio y produce R04.
 
 ## 6. Casos borde
@@ -104,6 +104,7 @@ El legado actualiza la misma solicitud en cada ejecución. El servicio crea una 
 | CB-15 | Motivo en minúsculas (`vi`) | R01 | No |
 | CB-16 | Radicación después del 25 con festivo de 2023-2024 | Salta el festivo | No: GOLD solo tiene 2025-2026 |
 | CB-17 | Embargo mayor que unas 2,1 veces el saldo | El máximo a retirar supera el propio saldo (CT-01) | No |
+| CB-18 | Saldo neto entre 0,01 y 1,11 | El máximo se trunca a 0: A01 con monto 0 | No |
 
 Los marcados "No" se cubren en R3 con pruebas unitarias derivadas del RPG. Son lectura de código, no comportamiento observado.
 
@@ -113,7 +114,7 @@ Los marcados "No" se cubren en R3 con pruebas unitarias derivadas del RPG. Son l
 | --- | --- | --- | --- | --- |
 | CT-01 | El neto nunca es negativo; sin saldo, R03 (DOC:25) | `%abs`: un embargo mayor aprueba dinero (RPG:116) | RPG, 4 casos: C034, C061, C170, C188 | RPG. **Defecto probable**, P-1 |
 | CT-02 | Redondea al peso más cercano (DOC:30) | Trunca (RPG:123) | RPG, 21 casos, entre ellos C001 y C005 | RPG. Diferencia de 1 peso |
-| CT-03 | Mínimo un año de afiliación (DOC:22) | Compara año y mes, ignora el día (RPG:130-131) | RPG, 5 casos: C014, C018, C078, C132, C134 | RPG. **Defecto probable**, P-3 |
+| CT-03 | Mínimo un año de afiliación (DOC:22) | Compara año y mes, ignora el día (RPG:130-131) | RPG, 5 casos: C014, C018, C078, C132, C134 | RPG. **Interpretación por confirmar**, P-3 |
 | CT-04 | Siguiente día hábil (DOC:35); FEST trae 2025-2027 | Solo conoce festivos de 2023-2024 (RPG:188-224) | RPG, 5 casos: C024, C030, C080, C109, C115 | RPG. **Dato desactualizado**, P-2 |
 | CT-05 | No menciona R04 ni R99 (DOC:37-45) | Los produce (RPG:55, 66) | R04 sí; R99 sin casos | RPG. DOC incompleto |
 | CT-06 | CA está "en evaluación" (DOC:16) | CA no está activo y cae en R01 (RPG:71, 153) | RPG, 3 casos: C083, C113, C123 | Sin conflicto real: R01 |
@@ -195,6 +196,10 @@ Característica: Simulación de retiro parcial de cesantías
   Escenario: AC-13 Entrada mal formada
     Cuando se envía una simulación sin fecha de radicación
     Entonces responde 400 y no se guarda nada
+
+  Escenario: AC-14 Valores negativos (S-2)
+    Cuando se envía una simulación con saldo, embargos o matrícula negativos
+    Entonces responde 400 y no se guarda nada
 ```
 
 ## 9. Preguntas al negocio
@@ -203,17 +208,10 @@ Para el panel, por prioridad:
 
 **P-1. Embargo mayor que el saldo (CT-01)**
 
-> Con un saldo de 10 millones, un embargo de 10 millones se rechaza, pero uno de 30 millones permite retirar hasta 18, más que el propio saldo. ¿Algún control posterior depende de ese resultado, o podemos tratarlo como defecto y rechazar con R03?
+> Cuando los embargos superan el saldo, el documento de 2016 pide rechazar, pero el programa aprueba: con saldo de 10 millones y embargo de 30, permite retirar hasta 18. En esta entrega, ¿el servicio debe conservar ese resultado o rechazar la solicitud?
 
 - Lo que confirma el repositorio: la intención escrita es rechazar con R03 (DOC:25).
-- Lo que falta: si la regla sigue vigente y si corregirla afecta a otro proceso.
-
-**P-2. Vigencia del calendario (CT-04)**
-
-> El calendario del programa terminó en 2024 y desde entonces valora en festivos. ¿Adoptamos el calendario 2025-2027? Y cuando falte el de un año, ¿el servicio calcula solo con fines de semana, como hoy, o rechaza la simulación?
-
-- Lo que confirma el repositorio: FEST es el calendario "de referencia" (README) y termina en 2027.
-- Lo que falta: si reemplaza al del programa y qué hacer desde 2028.
+- Lo que falta: si se corrige en esta entrega.
 
 **P-3. Antigüedad en vivienda (CT-03)**
 
@@ -221,6 +219,13 @@ Para el panel, por prioridad:
 
 - Lo que confirma el repositorio: se exige "mínimo un año" (DOC:22), sin decir cómo se cuenta.
 - Lo que falta: la forma de contarlo.
+
+**P-2. Vigencia del calendario (CT-04)**
+
+> Una solicitud radicada el 30/04/2026 se valora hoy el 01/05/2026, que es festivo, porque el programa solo tiene festivos hasta 2024. ¿El servicio debe reproducir esas fechas o usar los festivos de 2025 a 2027, aunque el resultado cambie frente al programa actual?
+
+- Lo que confirma el repositorio: FEST es el calendario "de referencia" (README).
+- Lo que falta: si reemplaza al del programa. Qué hacer cuando falte un año es el supuesto S-6.
 
 Mientras no haya respuesta se replica el legado (`docs/adr/0001-paridad-antes-que-correccion.md`). Un cambio aprobado actualiza primero esta especificación y se reporta como diferencia deliberada en `reports/paridad.md`.
 
@@ -230,5 +235,5 @@ Mientras no haya respuesta se replica el legado (`docs/adr/0001-paridad-antes-qu
 - **S-2.** Saldo, embargos o matrícula negativos responden 400. El legado los procesaría, pero GOLD no tiene casos. Es una decisión de contrato, no una regla del legado.
 - **S-3.** Todos los campos de entrada son obligatorios; en vivienda la matrícula se envía en 0, como en GOLD.
 - **S-4.** No se replica el cálculo de fin de semana para fechas anteriores al 2000-01-02: allí `%rem` da valores negativos y el programa no reconoce los sábados.
-- **S-5.** Educación con matrícula 0 devuelve A01 con monto 0, como el legado (CB-12). Ninguna fuente dice si debería rechazarse; en GOLD la matrícula de educación siempre es mayor que 0. Es la pregunta de reserva para el panel.
-- **S-6.** Si el calendario no tiene festivos de un año, solo se saltan fines de semana, como el legado (P-2).
+- **S-5.** Si el máximo calculado es 0 pesos, se devuelve A01 con monto 0, como el legado (CB-12, CB-18). Ninguna fuente dice si debería ser un rechazo. Es la pregunta de reserva para el panel.
+- **S-6.** Si el calendario no tiene festivos de un año, solo se saltan fines de semana, como el legado. FEST termina en 2027.
