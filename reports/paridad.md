@@ -4,8 +4,28 @@
 
 ## 1. Resultado de la paridad
 
-**Pendiente.** Se completa en el Reto 3, al ejecutar la prueba automática contra `golden/casos.csv`.
-La meta es 200 de 200 casos iguales en código, monto y fecha.
+**100% de paridad: 200 casos leídos, 200 coinciden, 0 difieren.** Se comparan código, monto y fecha de
+valoración de cada caso.
+
+| Dato | Valor |
+| --- | --- |
+| Ejecución | 22/12/2026, Java 21 |
+| Prueba | `ParidadLegadoTest`, contra el dominio y sin base de datos |
+| Fuente | `golden/casos.csv`, sin modificar |
+| Comando | `mvn -B -f service/pom.xml test -Dtest=ParidadLegadoTest` |
+
+La prueba falla si cambia el número de casos o si aparece una sola diferencia, e imprime el resultado:
+`PARIDAD: 200 casos, 200 coinciden, 0 difieren`.
+
+**Qué no prueba este 100%.** Ningún caso dorado ejercita `R03`, `R99` ni los festivos de 2023 y 2024
+(DT-10). Se cubren aparte:
+
+| Regla | Prueba |
+| --- | --- |
+| `R03` y el orden entre rechazos | `SimuladorRetiroTest` |
+| `R99` | `SimulacionApiTest` |
+| Salto de festivos de 2024 | `SimuladorRetiroTest` |
+| Tabla de 36 festivos idéntica a la del RPG | `CalendarioFestivosCsvTest`, que lee el propio programa |
 
 ## 2. Deuda técnica
 

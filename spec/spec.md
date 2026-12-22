@@ -89,8 +89,8 @@ No se migra.
 
 - `R01` a `R04` son resultados de negocio: responden `201` y se guardan, igual que en el legado.
 - El comando devuelve solo el identificador; el resultado se lee con la consulta (CQRS).
-- Da `400`: campo ausente, fecha inválida, motivo vacío o de más de 2 caracteres, saldo, embargos o
-  matrícula negativos, o cifras que excedan la precisión de la sección 5.
+- Da `400`: campo ausente, fecha inválida o con año fuera de 1 a 9999, motivo que no sea de 1 o 2 letras o
+  dígitos, saldo, embargos o matrícula negativos, o cifras que excedan la precisión de la sección 5.
 - Un monto solicitado cero o negativo **no** da `400`: debe llegar al dominio y producir `R04`.
 - Los errores son genéricos y llevan un identificador de correlación; el detalle queda en el log.
 
