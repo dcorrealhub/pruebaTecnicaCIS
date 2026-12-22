@@ -29,13 +29,25 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | Reto | Qué propuso la IA | Por qué la rechacé | Cómo lo verifiqué |
 | --- | --- | --- | --- |
 | R2 | Un hook que bloqueara el commit cuando fallara `mvn -B verify` | Demora cada commit y en R3 puede impedir commits intermedios. Se cambió por prefijo de reto, `.env` o credenciales y `git push` | Decisión de diseño, sin ejecución |
+| R4 | Marcar como bloqueante que la migración `V2` del PR chocaba con la nuestra | El PR parte de la V1; no choca | Decisión del candidato; la migración no se ejecutó |
+| R4 | Sustentar la violación de capas del PR en que `ArquitecturaDominioTest` fallaría | Esa prueba no hace parte del PR; el hallazgo se sostiene por la dependencia entre capas | Los `import` del archivo del PR |
 
 ## Correcciones manuales al código
 
 | Archivo | Qué cambié a mano | Por qué no lo hizo el agente |
 | --- | --- | --- |
-| | | |
+| Ninguno | No hubo correcciones manuales: el código de producción y de pruebas lo escribió el agente | No aplica |
 
 ## Prompts o patrones que funcionaron
 
--
+- Pedir el plan de clases y pruebas antes de escribir código, con puntos de parada explícitos para aprobar.
+- "Si `mvn -B verify` falla o algo no coincide, detente y muéstrame la salida real".
+- Fijar invariantes al pedir una corrección: la paridad sigue en 200/200 y 191/200 con las mismas 9
+  diferencias; si cambia un caso, detenerse.
+- Preguntar en qué línea del documento o de la spec está respaldada cada decisión.
+- Pasar un subagente revisor de solo lectura con las pruebas ya en verde: encontró fallos que ellas no veían.
+- Reproducir cada hallazgo con una prueba en rojo antes de corregirlo.
+
+## Otras herramientas de IA
+
+Consulté un segundo chat de IA para planear y evaluar. Su transcripción no se incluye.
