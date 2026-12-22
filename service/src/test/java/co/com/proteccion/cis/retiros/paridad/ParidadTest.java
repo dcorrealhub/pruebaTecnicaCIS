@@ -98,7 +98,18 @@ class ParidadTest {
     @CsvSource({"2026-04-30, 2026-05-04", "2026-06-26, 2026-06-30", "2026-10-30, 2026-11-03", "2025-06-27, 2025-07-01"})
     @DisplayName("AC-08, RN-14, RN-15: la fecha corregida es el primer día hábil después del festivo")
     void valoraDespuesDelFestivo(LocalDate radicacion, LocalDate esperada) {
-        SolicitudRetiro solicitud = new SolicitudRetiro(radicacion, "VI", LocalDate.of(2020, 1, 15),
+        comprobarValoracion(radicacion, esperada);
+    }
+
+    @ParameterizedTest(name = "{0}: radicado {1} -> {2}")
+    @CsvSource({"S-6 año sin festivos cargados, 2028-04-28, 2028-05-01", "S-4 sábado anterior al 02/01/2000, 1999-12-31, 2000-01-03"})
+    @DisplayName("S-4, S-6: fuera del calendario cargado solo se saltan los fines de semana")
+    void valoraFueraDelCalendario(String supuesto, LocalDate radicacion, LocalDate esperada) {
+        comprobarValoracion(radicacion, esperada);
+    }
+
+    private void comprobarValoracion(LocalDate radicacion, LocalDate esperada) {
+        SolicitudRetiro solicitud = new SolicitudRetiro(radicacion, "VI", LocalDate.of(1990, 1, 15),
                 new BigDecimal("1000000.00"), BigDecimal.ZERO, BigDecimal.ZERO, new BigDecimal("100000"));
 
         assertThat(simulador.simular(solicitud).fechaValoracion()).isEqualTo(esperada);
