@@ -1,0 +1,651 @@
+src\test\java\co\com\proteccion\cis\retiros\RetirosParcialesApplicationTests.java:1:package co.com.proteccion.cis.retiros;
+src\test\java\co\com\proteccion\cis\retiros\RetirosParcialesApplicationTests.java:2:
+src\test\java\co\com\proteccion\cis\retiros\RetirosParcialesApplicationTests.java:3:import org.junit.jupiter.api.Test;
+src\test\java\co\com\proteccion\cis\retiros\RetirosParcialesApplicationTests.java:4:import org.springframework.boot.test.context.SpringBootTest;
+src\test\java\co\com\proteccion\cis\retiros\RetirosParcialesApplicationTests.java:5:import org.springframework.test.context.ActiveProfiles;
+src\test\java\co\com\proteccion\cis\retiros\RetirosParcialesApplicationTests.java:6:
+src\test\java\co\com\proteccion\cis\retiros\RetirosParcialesApplicationTests.java:7:@SpringBootTest
+src\test\java\co\com\proteccion\cis\retiros\RetirosParcialesApplicationTests.java:8:@ActiveProfiles("test")
+src\test\java\co\com\proteccion\cis\retiros\RetirosParcialesApplicationTests.java:9:class RetirosParcialesApplicationTests {
+src\test\java\co\com\proteccion\cis\retiros\RetirosParcialesApplicationTests.java:10:
+src\test\java\co\com\proteccion\cis\retiros\RetirosParcialesApplicationTests.java:11:    @Test
+src\test\java\co\com\proteccion\cis\retiros\RetirosParcialesApplicationTests.java:12:    void contextLoads() {
+src\test\java\co\com\proteccion\cis\retiros\RetirosParcialesApplicationTests.java:13:        // Verifica que el contexto de Spring arranca.
+src\test\java\co\com\proteccion\cis\retiros\RetirosParcialesApplicationTests.java:14:    }
+src\test\java\co\com\proteccion\cis\retiros\RetirosParcialesApplicationTests.java:15:}
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:1:package co.com.proteccion.cis.retiros.arquitectura;
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:2:
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:3:import org.junit.jupiter.api.DisplayName;
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:4:import org.junit.jupiter.params.ParameterizedTest;
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:5:import org.junit.jupiter.params.provider.CsvSource;
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:6:
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:7:import java.io.IOException;
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:8:import java.io.UncheckedIOException;
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:9:import java.nio.file.Files;
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:10:import java.nio.file.Path;
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:11:import java.util.List;
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:12:import java.util.regex.Matcher;
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:13:import java.util.regex.Pattern;
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:14:import java.util.stream.Stream;
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:15:
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:16:import static org.assertj.core.api.Assertions.assertThat;
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:17:
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:18:/** Dependencias permitidas por capa, según CLAUDE.md. */
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:19:class ArquitecturaTest {
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:20:
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:21:    private static final String BASE = "co.com.proteccion.cis.retiros.";
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:22:    private static final Path FUENTES = Path.of("src/main/java", BASE.split("\\."));
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:23:    private static final Pattern IMPORT = Pattern.compile("^import (?:static )?([^;]+);");
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:24:
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:25:    @ParameterizedTest(name = "{0}")
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:26:    @DisplayName("Cada capa solo importa lo permitido")
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:27:    @CsvSource(delimiter = '|', value = {
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:28:            "domain/model               | java.",
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:29:            "domain/port                | java. BASE.domain.",
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:30:            "application/command        | java. BASE.domain.",
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:31:            "application/query          | java. BASE.domain.",
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:32:            "infrastructure/calendario  | java. BASE.domain.",
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:33:            "infrastructure/persistence | java. org.springframework. BASE.domain.",
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:34:            "infrastructure/web         | java. org.springframework. org.slf4j. com.fasterxml. BASE.domain. BASE.application."
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:35:    })
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:36:    void dependenciasPermitidas(String capa, String permitidos) throws IOException {
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:37:        List<String> prefijos = List.of(permitidos.replace("BASE.", BASE).split(" "));
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:38:
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:39:        List<String> imports = imports(FUENTES.resolve(capa));
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:40:
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:41:        assertThat(imports).isNotEmpty()
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:42:                .allMatch(nombre -> prefijos.stream().anyMatch(nombre::startsWith));
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:43:    }
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:44:
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:45:    private static List<String> imports(Path carpeta) throws IOException {
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:46:        try (Stream<Path> archivos = Files.walk(carpeta)) {
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:47:            return archivos.filter(archivo -> archivo.toString().endsWith(".java"))
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:48:                    .flatMap(ArquitecturaTest::lineas)
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:49:                    .map(IMPORT::matcher)
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:50:                    .filter(Matcher::find)
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:51:                    .map(hallado -> hallado.group(1))
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:52:                    .toList();
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:53:        }
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:54:    }
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:55:
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:56:    private static Stream<String> lineas(Path archivo) {
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:57:        try {
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:58:            return Files.readAllLines(archivo).stream();
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:59:        } catch (IOException e) {
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:60:            throw new UncheckedIOException(e);
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:61:        }
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:62:    }
+src\test\java\co\com\proteccion\cis\retiros\arquitectura\ArquitecturaTest.java:63:}
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:1:package co.com.proteccion.cis.retiros.domain.model;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:2:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:3:import co.com.proteccion.cis.retiros.domain.port.CalendarioNoDisponibleException;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:4:import co.com.proteccion.cis.retiros.infrastructure.calendario.CalendarioFestivosCsv;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:5:import org.junit.jupiter.api.DisplayName;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:6:import org.junit.jupiter.api.Test;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:7:import org.junit.jupiter.params.ParameterizedTest;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:8:import org.junit.jupiter.params.provider.CsvSource;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:9:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:10:import java.math.BigDecimal;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:11:import java.time.LocalDate;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:12:import java.util.List;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:13:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:14:import static org.assertj.core.api.Assertions.assertThat;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:15:import static org.assertj.core.api.Assertions.assertThatThrownBy;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:16:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:17:class SimuladorRetiroTest {
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:18:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:19:    private final SimuladorRetiro simulador =
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:20:            new SimuladorRetiro(List.of(new ReglaVivienda(), new ReglaEducacion()));
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:21:    private final CalendarioFestivosCsv calendario =
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:22:            new CalendarioFestivosCsv("/festivos-colombia-2025-2027.csv");
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:23:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:24:    @DisplayName("Ejemplos Gherkin de la spec, sección 7 (RN-01 a RN-09)")
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:25:    @ParameterizedTest(name = "{0}: {8}")
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:26:    @CsvSource(delimiter = '|', nullValues = "-", textBlock = """
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:27:            # RN-01 y RN-09: monto inválido
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:28:            C065 | 2026-08-29 | VI | 2022-08-17 | 67629780.03 | 0.00 | 0 | 0 | R04 | 0 | -
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:29:            C105 | 2025-03-26 | VI | 2011-05-14 | 61356641.40 | 0.00 | 0 | -50000 | R04 | 0 | -
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:30:            # RN-02 y RN-09: motivo no válido, incluida calamidad (D5)
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:31:            C083 | 2025-08-04 | CA | 2018-02-11 | 144740906.22 | 0.00 | 0 | 16779000 | R01 | 0 | -
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:32:            C162 | 2025-11-09 | XX | 2016-11-29 | 115043908.01 | 0.00 | 0 | 34378000 | R01 | 0 | -
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:33:            # RN-03: sin saldo. C034 difiere del legado a propósito (D1)
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:34:            C034 | 2025-08-08 | VI | 2022-09-02 | 129823063.35 | 214520042.24 | 0 | 2612000 | R03 | 0 | -
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:35:            P01 | 2025-08-08 | VI | 2020-01-15 | 1000000.00 | 1000000.00 | 0 | 500000 | R03 | 0 | -
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:36:            # RN-04 y RN-07: el máximo se trunca (D3)
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:37:            C001 | 2025-09-24 | VI | 2009-03-28 | 150847591.79 | 41071678.71 | 0 | 107668404 | A01 | 98798321 | 2025-09-24
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:38:            P02 | 2025-08-08 | VI | 2020-01-15 | 1.00 | 0.00 | 0 | 500000 | A01 | 0 | 2025-08-08
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:39:            # RN-05: antigüedad en meses calendario (D4)
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:40:            C041 | 2025-10-02 | VI | 2025-05-09 | 98767226.79 | 0.00 | 0 | 98007304 | R02 | 0 | -
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:41:            C014 | 2026-10-17 | VI | 2025-10-18 | 103032869.42 | 0.00 | 0 | 5466000 | A00 | 5466000 | 2026-10-17
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:42:            P03 | 2026-09-24 | VI | 2025-10-01 | 1000000.00 | 0.00 | 0 | 500000 | R02 | 0 | -
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:43:            # RN-06: tope por matrícula
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:44:            C006 | 2025-08-07 | ED | 2007-03-05 | 58800732.87 | 0.00 | 19593000 | 57727361 | A01 | 19593000 | 2025-08-07
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:45:            C015 | 2025-10-11 | ED | 2010-03-05 | 4420367.31 | 0.00 | 10974000 | 8431559 | A01 | 3978330 | 2025-10-11
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:46:            P04 | 2025-08-08 | ED | 2020-01-15 | 1000000.00 | 0.00 | 0 | 500000 | A01 | 0 | 2025-08-08
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:47:            # RN-07: aprobado por el valor solicitado
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:48:            C003 | 2025-02-08 | VI | 2006-11-12 | 22212395.12 | 8591500.05 | 0 | 1300000 | A00 | 1300000 | 2025-02-08
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:49:            C010 | 2025-11-21 | ED | 2022-12-17 | 5553609.47 | 2996222.87 | 18078000 | 838000 | A00 | 838000 | 2025-11-21
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:50:            # RN-08: día de corte
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:51:            C020 | 2025-11-25 | ED | 2018-09-12 | 27552817.56 | 0.00 | 3206000 | 27294270 | A01 | 3206000 | 2025-11-25
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:52:            C002 | 2025-11-26 | ED | 2018-02-15 | 80326654.62 | 23497585.40 | 9490000 | 39522000 | A01 | 9490000 | 2025-11-27
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:53:            C069 | 2025-11-29 | VI | 2010-02-03 | 88800110.19 | 0.00 | 0 | 85912641 | A01 | 79920099 | 2025-12-01
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:54:            P05 | 2025-12-31 | VI | 2020-01-15 | 1000000.00 | 0.00 | 0 | 500000 | A00 | 500000 | 2026-01-02
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:55:            # RN-08: festivos vigentes. Difieren del legado a propósito (D2)
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:56:            C024 | 2026-04-30 | ED | 2020-11-07 | 123024534.00 | 0.00 | 7755000 | 121672641 | A01 | 7755000 | 2026-05-04
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:57:            C080 | 2026-10-30 | ED | 2021-05-09 | 134208233.49 | 0.00 | 17963000 | 94364000 | A01 | 17963000 | 2026-11-03
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:58:            # Orden de evaluación: R04 antes que R01, R01 antes que R03, R03 antes que R02
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:59:            P06 | 2025-08-08 | XX | 2025-07-01 | 1000000.00 | 2000000.00 | 0 | 0 | R04 | 0 | -
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:60:            P07 | 2025-08-08 | XX | 2025-07-01 | 1000000.00 | 2000000.00 | 0 | 500000 | R01 | 0 | -
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:61:            P08 | 2025-08-08 | VI | 2025-07-01 | 1000000.00 | 2000000.00 | 0 | 500000 | R03 | 0 | -
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:62:            # Bordes propios: ED sin antigüedad (RN-06), motivo en minúscula (RN-02), saldo 0 (RN-03), año nuevo tras 2024 (RN-08)
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:63:            P09 | 2025-08-08 | ED | 2025-08-01 | 1000000.00 | 0.00 | 500000 | 500000 | A00 | 500000 | 2025-08-08
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:64:            P10 | 2025-08-08 | vi | 2020-01-15 | 1000000.00 | 0.00 | 0 | 500000 | R01 | 0 | -
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:65:            P11 | 2025-08-08 | ED | 2020-01-15 | 0.00 | 0.00 | 500000 | 500000 | R03 | 0 | -
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:66:            P12 | 2024-12-31 | VI | 2020-01-15 | 1000000.00 | 0.00 | 0 | 900000 | A00 | 900000 | 2025-01-02
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:67:            """)
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:68:    void resultadoDeLaSimulacion(String caso, LocalDate radicacion, String motivo, LocalDate afiliacion,
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:69:                                 BigDecimal saldo, BigDecimal embargos, BigDecimal matricula, BigDecimal solicitado,
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:70:                                 CodigoResultado codigo, BigDecimal monto, LocalDate valoracion) {
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:71:        var solicitud = new SolicitudRetiro(radicacion, motivo, afiliacion, saldo, embargos, matricula, solicitado);
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:72:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:73:        assertThat(simulador.simular(solicitud, calendario::esFestivo))
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:74:                .isEqualTo(new ResultadoSimulacion(codigo, monto, valoracion));
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:75:    }
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:76:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:77:    @Test
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:78:    @DisplayName("RN-08: sin calendario del año necesario falla en lugar de valorar")
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:79:    void sinCalendario() {
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:80:        var solicitud = aprobable(LocalDate.of(2027, 12, 31));
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:81:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:82:        assertThatThrownBy(() -> simulador.simular(solicitud, calendario::esFestivo))
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:83:                .isInstanceOf(CalendarioNoDisponibleException.class)
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:84:                .hasMessageContaining("2028");
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:85:    }
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:86:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:87:    @Test
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:88:    @DisplayName("RN-08: hasta el día 25 no consulta el calendario")
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:89:    void hastaElCorteNoNecesitaCalendario() {
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:90:        var fecha = LocalDate.of(2030, 1, 25);
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:91:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:92:        assertThat(simulador.simular(aprobable(fecha), calendario::esFestivo).fechaValoracion()).isEqualTo(fecha);
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:93:    }
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:94:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:95:    private static SolicitudRetiro aprobable(LocalDate radicacion) {
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:96:        return new SolicitudRetiro(radicacion, "VI", LocalDate.of(2020, 1, 15),
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:97:                new BigDecimal("1000000.00"), BigDecimal.ZERO, BigDecimal.ZERO, new BigDecimal("500000"));
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:98:    }
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiroTest.java:99:}
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:1:package co.com.proteccion.cis.retiros.domain.model;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:2:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:3:import org.junit.jupiter.api.DisplayName;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:4:import org.junit.jupiter.api.Test;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:5:import org.junit.jupiter.params.ParameterizedTest;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:6:import org.junit.jupiter.params.provider.CsvSource;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:7:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:8:import java.math.BigDecimal;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:9:import java.time.LocalDate;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:10:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:11:import static org.assertj.core.api.Assertions.assertThat;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:12:import static org.assertj.core.api.Assertions.assertThatThrownBy;
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:13:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:14:@DisplayName("Validación estructural (spec, sección 2)")
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:15:class SolicitudRetiroTest {
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:16:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:17:    @ParameterizedTest(name = "{0} = [{1}]")
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:18:    @CsvSource(nullValues = "ausente", value = {
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:19:            "fechaRadicacion, ausente",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:20:            "fechaRadicacion, +10000-01-01",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:21:            "fechaAfiliacion, ausente",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:22:            "fechaAfiliacion, 0000-01-01",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:23:            "motivo, ausente",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:24:            "motivo, ''",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:25:            "motivo, '  '",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:26:            "motivo, VIV",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:27:            "saldoDisponible, ausente",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:28:            "saldoDisponible, -0.01",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:29:            "saldoDisponible, 0.001",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:30:            "saldoDisponible, 10000000000000.00",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:31:            "valorEmbargos, ausente",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:32:            "valorEmbargos, -0.01",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:33:            "valorMatricula, ausente",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:34:            "valorMatricula, -1",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:35:            "valorMatricula, 0.5",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:36:            "montoSolicitado, ausente",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:37:            "montoSolicitado, 0.5",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:38:            "montoSolicitado, 10000000000000",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:39:            "montoSolicitado, 1E+999999999",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:40:            "montoSolicitado, 1E-999999999"
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:41:    })
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:42:    void rechazaEstructuraInvalida(String campo, String valor) {
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:43:        assertThatThrownBy(() -> solicitudCon(campo, valor))
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:44:                .isInstanceOfSatisfying(SolicitudInvalidaException.class,
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:45:                        e -> assertThat(e.campo()).isEqualTo(campo));
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:46:    }
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:47:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:48:    @Test
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:49:    @DisplayName("Admite los límites de la tabla y normaliza la escala")
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:50:    void admiteLimites() {
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:51:        assertThat(solicitudCon("saldoDisponible", "9999999999999.99").saldoDisponible())
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:52:                .isEqualTo(new BigDecimal("9999999999999.99"));
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:53:        assertThat(solicitudCon("saldoDisponible", "1E+3").saldoDisponible()).isEqualTo(new BigDecimal("1000.00"));
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:54:        assertThat(solicitudCon("montoSolicitado", "9999999999999").montoSolicitado())
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:55:                .isEqualTo(new BigDecimal("9999999999999"));
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:56:    }
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:57:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:58:    @Test
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:59:    @DisplayName("RN-01 y RN-02: monto no positivo y motivo desconocido no son errores de estructura")
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:60:    void admiteRechazosDeNegocio() {
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:61:        assertThat(solicitudCon("montoSolicitado", "-50000").montoSolicitado()).isEqualTo(new BigDecimal("-50000"));
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:62:        assertThat(solicitudCon("motivo", "vi").motivo()).isEqualTo("vi");
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:63:    }
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:64:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:65:    private static SolicitudRetiro solicitudCon(String campo, String valor) {
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:66:        return new SolicitudRetiro(
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:67:                fecha(campo.equals("fechaRadicacion") ? valor : "2025-08-08"),
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:68:                campo.equals("motivo") ? valor : "VI",
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:69:                fecha(campo.equals("fechaAfiliacion") ? valor : "2020-01-15"),
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:70:                numero(campo.equals("saldoDisponible") ? valor : "1000000.00"),
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:71:                numero(campo.equals("valorEmbargos") ? valor : "0"),
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:72:                numero(campo.equals("valorMatricula") ? valor : "0"),
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:73:                numero(campo.equals("montoSolicitado") ? valor : "500000"));
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:74:    }
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:75:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:76:    private static LocalDate fecha(String valor) {
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:77:        return valor == null ? null : LocalDate.parse(valor);
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:78:    }
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:79:
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:80:    private static BigDecimal numero(String valor) {
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:81:        return valor == null ? null : new BigDecimal(valor);
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:82:    }
+src\test\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiroTest.java:83:}
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:1:package co.com.proteccion.cis.retiros.infrastructure.calendario;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:2:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:3:import co.com.proteccion.cis.retiros.domain.port.CalendarioNoDisponibleException;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:4:import org.junit.jupiter.api.DisplayName;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:5:import org.junit.jupiter.api.Test;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:6:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:7:import java.io.IOException;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:8:import java.nio.file.Files;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:9:import java.nio.file.Path;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:10:import java.time.LocalDate;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:11:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:12:import static org.assertj.core.api.Assertions.assertThat;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:13:import static org.assertj.core.api.Assertions.assertThatThrownBy;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:14:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:15:@DisplayName("RN-08: calendario de festivos (D2)")
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:16:class CalendarioFestivosCsvTest {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:17:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:18:    private static final String ARCHIVO = "festivos-colombia-2025-2027.csv";
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:19:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:20:    private final CalendarioFestivosCsv calendario = new CalendarioFestivosCsv("/" + ARCHIVO);
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:21:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:22:    @Test
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:23:    void reconoceFestivosYDiasOrdinarios() {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:24:        assertThat(calendario.esFestivo(LocalDate.of(2025, 1, 1))).isTrue();
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:25:        assertThat(calendario.esFestivo(LocalDate.of(2027, 12, 25))).isTrue();
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:26:        assertThat(calendario.esFestivo(LocalDate.of(2026, 5, 4))).isFalse();
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:27:    }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:28:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:29:    @Test
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:30:    void fallaFueraDeLaVigencia() {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:31:        assertThatThrownBy(() -> calendario.esFestivo(LocalDate.of(2024, 12, 27)))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:32:                .isInstanceOf(CalendarioNoDisponibleException.class);
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:33:        assertThatThrownBy(() -> calendario.esFestivo(LocalDate.of(2028, 1, 3)))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:34:                .isInstanceOf(CalendarioNoDisponibleException.class);
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:35:    }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:36:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:37:    @Test
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:38:    @DisplayName("El recurso empaquetado es igual al calendario de docs/")
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:39:    void coincideConLaFuente() throws IOException {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:40:        assertThat(Files.readAllLines(Path.of("src/main/resources", ARCHIVO)))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:41:                .isEqualTo(Files.readAllLines(Path.of("../docs", ARCHIVO)));
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:42:    }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsvTest.java:43:}
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:1:package co.com.proteccion.cis.retiros.infrastructure.web;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:2:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:3:import org.junit.jupiter.api.DisplayName;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:4:import org.junit.jupiter.api.Test;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:5:import org.junit.jupiter.api.extension.ExtendWith;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:6:import org.springframework.boot.test.system.CapturedOutput;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:7:import org.springframework.boot.test.system.OutputCaptureExtension;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:8:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:9:import static org.assertj.core.api.Assertions.assertThat;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:10:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:11:@ExtendWith(OutputCaptureExtension.class)
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:12:class ManejadorErroresTest {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:13:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:14:    @Test
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:15:    @DisplayName("Un error inesperado no expone su mensaje en la respuesta ni en el log")
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:16:    void errorInesperado(CapturedOutput salida) {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:17:        var causa = new IllegalStateException("Failing row contains (150847591.79)");
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:18:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:19:        var problema = new ManejadorErrores().errorInesperado(new RuntimeException("INSERT INTO tabla", causa));
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:20:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:21:        assertThat(problema.getStatus()).isEqualTo(500);
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:22:        assertThat(problema.getDetail()).isEqualTo("Error interno");
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:23:        assertThat(salida).contains("java.lang.IllegalStateException").doesNotContain("150847591", "INSERT INTO");
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:24:    }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErroresTest.java:25:}
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:1:package co.com.proteccion.cis.retiros.infrastructure.web;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:2:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:3:import com.fasterxml.jackson.databind.JsonNode;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:4:import com.fasterxml.jackson.databind.ObjectMapper;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:5:import com.fasterxml.jackson.databind.node.ObjectNode;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:6:import org.junit.jupiter.api.DisplayName;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:7:import org.junit.jupiter.api.Test;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:8:import org.junit.jupiter.api.extension.ExtendWith;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:9:import org.junit.jupiter.params.ParameterizedTest;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:10:import org.junit.jupiter.params.provider.CsvSource;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:11:import org.junit.jupiter.params.provider.ValueSource;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:12:import org.springframework.beans.factory.annotation.Autowired;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:13:import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:14:import org.springframework.boot.test.context.SpringBootTest;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:15:import org.springframework.boot.test.system.CapturedOutput;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:16:import org.springframework.boot.test.system.OutputCaptureExtension;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:17:import org.springframework.http.MediaType;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:18:import org.springframework.jdbc.core.simple.JdbcClient;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:19:import org.springframework.test.context.ActiveProfiles;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:20:import org.springframework.test.web.servlet.MockMvc;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:21:import org.springframework.test.web.servlet.ResultActions;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:22:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:23:import java.math.BigDecimal;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:24:import java.nio.charset.StandardCharsets;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:25:import java.util.UUID;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:26:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:27:import static org.assertj.core.api.Assertions.assertThat;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:28:import static org.hamcrest.Matchers.containsString;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:29:import static org.hamcrest.Matchers.nullValue;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:30:import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:31:import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:32:import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:33:import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:34:import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:35:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:36:/** Contrato REST (spec, secciones 4 y 7) con persistencia real en H2. DEBUG permite comprobar que no se filtran montos. */
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:37:@SpringBootTest(properties = "logging.level.org.springframework.web=DEBUG")
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:38:@AutoConfigureMockMvc
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:39:@ActiveProfiles("test")
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:40:@ExtendWith(OutputCaptureExtension.class)
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:41:class SimulacionesApiTest {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:42:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:43:    private static final String RUTA = "/api/v1/retiros-parciales/simulaciones";
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:44:    private static final String C001 = """
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:45:            {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:46:              "fechaRadicacion": "2025-09-24",
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:47:              "motivo": "VI",
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:48:              "fechaAfiliacion": "2009-03-28",
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:49:              "saldoDisponible": 150847591.79,
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:50:              "valorEmbargos": 41071678.71,
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:51:              "valorMatricula": 0,
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:52:              "montoSolicitado": 107668404
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:53:            }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:54:            """;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:55:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:56:    @Autowired
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:57:    private MockMvc mvc;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:58:    @Autowired
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:59:    private JdbcClient jdbc;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:60:    @Autowired
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:61:    private ObjectMapper json;
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:62:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:63:    @Test
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:64:    @DisplayName("C001: el POST responde 201 y el GET devuelve el mismo resultado")
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:65:    void simulaYConsulta() throws Exception {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:66:        JsonNode creada = json.readTree(simular(C001)
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:67:                .andExpect(status().isCreated())
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:68:                .andExpect(jsonPath("$.codigoResultado").value("A01"))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:69:                .andExpect(jsonPath("$.montoAprobado").value(98798321))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:70:                .andExpect(jsonPath("$.fechaValoracion").value("2025-09-24"))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:71:                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:72:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:73:        JsonNode consultada = json.readTree(mvc.perform(get(RUTA + "/" + creada.get("id").asText()))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:74:                .andExpect(status().isOk())
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:75:                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:76:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:77:        assertThat(consultada).isEqualTo(creada);
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:78:    }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:79:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:80:    @Test
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:81:    @DisplayName("Guarda la entrada completa y la fecha de creación")
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:82:    void guardaLaEntrada() throws Exception {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:83:        String id = json.readTree(simular(C001).andReturn().getResponse().getContentAsString()).get("id").asText();
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:84:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:85:        var fila = jdbc.sql("SELECT * FROM simulacion_retiro WHERE id = :id")
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:86:                .param("id", UUID.fromString(id)).query().singleRow();
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:87:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:88:        assertThat(fila)
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:89:                .containsEntry("motivo", "VI")
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:90:                .containsEntry("saldo_disponible", new BigDecimal("150847591.79"))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:91:                .containsEntry("valor_embargos", new BigDecimal("41071678.71"))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:92:                .containsEntry("valor_matricula", new BigDecimal("0"))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:93:                .containsEntry("monto_solicitado", new BigDecimal("107668404"));
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:94:        assertThat(fila.get("fecha_radicacion")).hasToString("2025-09-24");
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:95:        assertThat(fila.get("fecha_afiliacion")).hasToString("2009-03-28");
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:96:        assertThat(fila.get("creado_en")).isNotNull();
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:97:    }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:98:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:99:    @Test
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:100:    @DisplayName("RN-01 y RN-09: un rechazo de negocio responde 201, se guarda y se puede consultar")
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:101:    void rechazoDeNegocio() throws Exception {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:102:        String id = json.readTree(simular(con("montoSolicitado", "0"))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:103:                .andExpect(status().isCreated())
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:104:                .andExpect(jsonPath("$.codigoResultado").value("R04"))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:105:                .andExpect(jsonPath("$.montoAprobado").value(0))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:106:                .andExpect(content().string(containsString("\"fechaValoracion\":null")))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:107:                .andReturn().getResponse().getContentAsString()).get("id").asText();
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:108:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:109:        mvc.perform(get(RUTA + "/" + id))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:110:                .andExpect(status().isOk())
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:111:                .andExpect(jsonPath("$.codigoResultado").value("R04"))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:112:                .andExpect(jsonPath("$.fechaValoracion").value(nullValue()));
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:113:    }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:114:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:115:    @Test
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:116:    @DisplayName("RN-02: motivo en minúscula responde 201 con R01")
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:117:    void motivoEnMinuscula() throws Exception {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:118:        simular(con("motivo", "\"vi\""))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:119:                .andExpect(status().isCreated())
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:120:                .andExpect(jsonPath("$.codigoResultado").value("R01"));
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:121:    }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:122:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:123:    @ParameterizedTest(name = "{0} = {1}")
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:124:    @DisplayName("Entrada con estructura inválida: 400 y no se guarda")
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:125:    @CsvSource(delimiter = '|', quoteCharacter = '~', nullValues = "ausente", value = {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:126:            "saldoDisponible | -0.01",
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:127:            "saldoDisponible | \"1000\"",
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:128:            "saldoDisponible | 1E+999999999",
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:129:            "valorEmbargos   | -0.01",
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:130:            "valorMatricula  | -1",
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:131:            "montoSolicitado | 0.5",
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:132:            "motivo          | ausente",
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:133:            "motivo          | null",
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:134:            "motivo          | \"\"",
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:135:            "motivo          | \"VIV\"",
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:136:            "motivo          | \"V\\u0000\"",
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:137:            "fechaRadicacion | \"2025-02-30\"",
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:138:            "fechaRadicacion | \"2025-02-03T00:00:00Z\"",
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:139:            "fechaRadicacion | 20000",
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:140:            "fechaAfiliacion | \"24/09/2009\""
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:141:    })
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:142:    void entradaInvalida(String campo, String valor) throws Exception {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:143:        long antes = guardadas();
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:144:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:145:        simular(con(campo, valor))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:146:                .andExpect(status().isBadRequest())
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:147:                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:148:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:149:        assertThat(guardadas()).isEqualTo(antes);
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:150:    }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:151:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:152:    @ParameterizedTest
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:153:    @DisplayName("Un cuerpo que no es un objeto JSON responde 400")
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:154:    @ValueSource(strings = {"", "{", "null", "[]"})
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:155:    void cuerpoIlegible(String cuerpo) throws Exception {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:156:        simular(cuerpo).andExpect(status().isBadRequest());
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:157:    }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:158:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:159:    @Test
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:160:    @DisplayName("RN-08: sin calendario del año necesario responde 422 y no guarda")
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:161:    void sinCalendario() throws Exception {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:162:        long antes = guardadas();
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:163:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:164:        simular(con("fechaRadicacion", "\"2027-12-31\"")).andExpect(status().isUnprocessableEntity());
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:165:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:166:        assertThat(guardadas()).isEqualTo(antes);
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:167:    }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:168:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:169:    @Test
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:170:    @DisplayName("R99: consultar una simulación inexistente responde 404")
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:171:    void consultaInexistente() throws Exception {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:172:        mvc.perform(get(RUTA + "/" + UUID.randomUUID()))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:173:                .andExpect(status().isNotFound())
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:174:                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:175:                .andExpect(jsonPath("$.codigoResultado").value("R99"));
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:176:    }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:177:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:178:    @ParameterizedTest
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:179:    @DisplayName("Consultar con un id mal formado responde 400")
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:180:    @ValueSource(strings = {"abc", "1-1-1-1-1"})
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:181:    void consultaConIdMalFormado(String id) throws Exception {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:182:        mvc.perform(get(RUTA + "/" + id)).andExpect(status().isBadRequest());
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:183:    }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:184:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:185:    @Test
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:186:    @DisplayName("Los logs llevan id y código, nunca montos, ni siquiera en DEBUG")
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:187:    void logsSinMontos(CapturedOutput salida) throws Exception {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:188:        String id = json.readTree(simular(C001).andReturn().getResponse().getContentAsString()).get("id").asText();
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:189:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:190:        assertThat(salida).contains("id=" + id + " codigo=A01").contains("SimulacionRequest[datos omitidos]");
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:191:        assertThat(salida).doesNotContain("150847591", "41071678", "107668404", "98798321");
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:192:    }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:193:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:194:    private ResultActions simular(String cuerpo) throws Exception {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:195:        return mvc.perform(post(RUTA).contentType(MediaType.APPLICATION_JSON).content(cuerpo));
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:196:    }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:197:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:198:    /** Cambia un campo de C001 por un literal JSON; {@code null} de Java lo elimina. */
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:199:    private String con(String campo, String literal) throws Exception {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:200:        String marca = "\"@valor@\"";
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:201:        ObjectNode cuerpo = (ObjectNode) json.readTree(C001);
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:202:        if (literal == null) {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:203:            cuerpo.remove(campo);
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:204:            return cuerpo.toString();
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:205:        }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:206:        cuerpo.put(campo, "@valor@");
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:207:        return cuerpo.toString().replace(marca, literal);
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:208:    }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:209:
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:210:    private long guardadas() {
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:211:        return jdbc.sql("SELECT COUNT(*) FROM simulacion_retiro").query(Long.class).single();
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:212:    }
+src\test\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionesApiTest.java:213:}
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:1:package co.com.proteccion.cis.retiros.paridad;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:2:
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:3:import com.fasterxml.jackson.databind.JsonNode;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:4:import com.fasterxml.jackson.databind.ObjectMapper;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:5:import org.junit.jupiter.api.DisplayName;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:6:import org.junit.jupiter.api.Test;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:7:import org.springframework.beans.factory.annotation.Autowired;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:8:import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:9:import org.springframework.boot.test.context.SpringBootTest;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:10:import org.springframework.http.MediaType;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:11:import org.springframework.test.context.ActiveProfiles;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:12:import org.springframework.test.web.servlet.MockMvc;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:13:
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:14:import java.io.IOException;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:15:import java.nio.file.Files;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:16:import java.nio.file.Path;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:17:import java.util.ArrayList;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:18:import java.util.List;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:19:import java.util.Map;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:20:import java.util.TreeMap;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:21:
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:22:import static org.assertj.core.api.Assertions.assertThat;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:23:import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:24:import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:25:import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:26:
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:27:/**
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:28: * Envía los casos dorados a la API, lee cada resultado guardado y exige que las diferencias sean exactamente las de
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:29: * la spec, sección 8. Escribe la salida en {@code target/paridad/obtenido.csv} para la skill {@code verificar-paridad}.
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:30: */
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:31:@SpringBootTest
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:32:@AutoConfigureMockMvc
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:33:@ActiveProfiles("test")
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:34:class ParidadLegadoTest {
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:35:
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:36:    private static final String RUTA = "/api/v1/retiros-parciales/simulaciones";
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:37:    private static final Path CASOS = Path.of("../golden/casos.csv");
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:38:    private static final Path OBTENIDO = Path.of("target/paridad/obtenido.csv");
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:39:    private static final int COLUMNAS_ENTRADA = 8;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:40:
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:41:    /** Lista cerrada: D1 rechaza con R03; D2 solo cambia la fecha de valoración. */
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:42:    private static final Map<String, String> DIFERENCIAS_ACEPTADAS = Map.of(
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:43:            "C034", "R03,0,",
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:44:            "C061", "R03,0,",
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:45:            "C170", "R03,0,",
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:46:            "C188", "R03,0,",
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:47:            "C024", "A01,7755000,2026-05-04",
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:48:            "C030", "A00,31824000,2026-06-30",
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:49:            "C080", "A01,17963000,2026-11-03",
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:50:            "C109", "A00,48942000,2025-07-01",
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:51:            "C115", "A01,2559000,2026-06-30");
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:52:
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:53:    @Autowired
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:54:    private MockMvc mvc;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:55:    @Autowired
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:56:    private ObjectMapper json;
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:57:
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:58:    @Test
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:59:    @DisplayName("191 de 200 casos iguales y exactamente 9 diferencias explicadas (D1 y D2)")
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:60:    void paridadConElLegado() throws Exception {
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:61:        List<String> lineas = Files.readAllLines(CASOS);
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:62:        List<String> casos = lineas.subList(1, lineas.size());
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:63:        List<String> salida = new ArrayList<>(List.of("caso_id,codigo_resultado,monto_aprobado,fecha_valoracion"));
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:64:        Map<String, String> diferencias = new TreeMap<>();
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:65:
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:66:        for (String caso : casos) {
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:67:            String[] campos = caso.split(",", COLUMNAS_ENTRADA + 1);
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:68:            String obtenido = simularYConsultar(campos);
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:69:            salida.add(campos[0] + "," + obtenido);
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:70:            if (!obtenido.equals(campos[COLUMNAS_ENTRADA])) {
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:71:                diferencias.put(campos[0], obtenido);
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:72:            }
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:73:        }
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:74:        escribir(salida);
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:75:
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:76:        assertThat(casos).hasSize(200);
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:77:        assertThat(diferencias).containsExactlyInAnyOrderEntriesOf(DIFERENCIAS_ACEPTADAS);
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:78:        assertThat(casos.size() - diferencias.size()).isEqualTo(191);
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:79:    }
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:80:
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:81:    private String simularYConsultar(String[] campos) throws Exception {
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:82:        String cuerpo = """
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:83:                {"fechaRadicacion":"%s","motivo":"%s","fechaAfiliacion":"%s","saldoDisponible":%s,
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:84:                 "valorEmbargos":%s,"valorMatricula":%s,"montoSolicitado":%s}
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:85:                """.formatted(campos[1], campos[2], campos[3], campos[4], campos[5], campos[6], campos[7]);
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:86:        JsonNode creada = json.readTree(mvc.perform(post(RUTA).contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:87:                .andExpect(status().isCreated())
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:88:                .andReturn().getResponse().getContentAsString());
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:89:        JsonNode guardada = json.readTree(mvc.perform(get(RUTA + "/" + creada.get("id").asText()))
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:90:                .andExpect(status().isOk())
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:91:                .andReturn().getResponse().getContentAsString());
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:92:        assertThat(guardada).as(campos[0]).isEqualTo(creada);
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:93:
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:94:        JsonNode fecha = guardada.get("fechaValoracion");
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:95:        return guardada.get("codigoResultado").asText() + "," + guardada.get("montoAprobado").asText() + ","
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:96:                + (fecha.isNull() ? "" : fecha.asText());
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:97:    }
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:98:
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:99:    private static void escribir(List<String> salida) throws IOException {
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:100:        Files.createDirectories(OBTENIDO.getParent());
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:101:        Files.write(OBTENIDO, salida);
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:102:    }
+src\test\java\co\com\proteccion\cis\retiros\paridad\ParidadLegadoTest.java:103:}
+src\test\resources\application-test.yml:1:spring:
+src\test\resources\application-test.yml:2:  datasource:
+src\test\resources\application-test.yml:3:    url: jdbc:h2:mem:retiros;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+src\test\resources\application-test.yml:4:    username: sa
+src\test\resources\application-test.yml:5:    password: ""
+src\test\resources\application-test.yml:6:  flyway:
+src\test\resources\application-test.yml:7:    enabled: true

@@ -1,0 +1,404 @@
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:1:package co.com.proteccion.cis.retiros.domain.model;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:2:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:3:/** Códigos de resultado de una simulación (spec, sección 4). */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:4:public enum CodigoResultado {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:5:    /** Aprobado por el valor solicitado. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:6:    A00,
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:7:    /** Aprobado por un valor menor al solicitado. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:8:    A01,
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:9:    /** Motivo no válido. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:10:    R01,
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:11:    /** No cumple antigüedad. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:12:    R02,
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:13:    /** Sin saldo disponible. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:14:    R03,
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:15:    /** Monto solicitado inválido. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:16:    R04;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:17:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:18:    public boolean esRechazo() {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:19:        return this != A00 && this != A01;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:20:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\CodigoResultado.java:21:}
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:1:package co.com.proteccion.cis.retiros.domain.model;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:2:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:3:import java.time.DayOfWeek;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:4:import java.time.LocalDate;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:5:import java.util.function.Predicate;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:6:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:7:/** RN-08: después del día de corte se valora el siguiente día hábil. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:8:final class FechaValoracion {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:9:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:10:    private static final int DIA_CORTE = 25;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:11:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:12:    private FechaValoracion() {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:13:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:14:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:15:    static LocalDate calcular(LocalDate fechaRadicacion, Predicate<LocalDate> esFestivo) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:16:        if (fechaRadicacion.getDayOfMonth() <= DIA_CORTE) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:17:            return fechaRadicacion;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:18:        }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:19:        LocalDate fecha = fechaRadicacion.plusDays(1);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:20:        while (esFinDeSemana(fecha) || esFestivo.test(fecha)) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:21:            fecha = fecha.plusDays(1);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:22:        }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:23:        return fecha;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:24:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:25:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:26:    private static boolean esFinDeSemana(LocalDate fecha) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:27:        return fecha.getDayOfWeek() == DayOfWeek.SATURDAY || fecha.getDayOfWeek() == DayOfWeek.SUNDAY;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:28:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\FechaValoracion.java:29:}
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:1:package co.com.proteccion.cis.retiros.domain.model;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:2:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:3:import java.math.BigDecimal;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:4:import java.util.Optional;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:5:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:6:/** RN-06: educación no exige antigüedad y su tope no supera la matrícula certificada. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:7:public final class ReglaEducacion implements ReglaMotivo {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:8:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:9:    @Override
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:10:    public String motivo() {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:11:        return "ED";
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:12:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:13:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:14:    @Override
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:15:    public Optional<CodigoResultado> rechazo(SolicitudRetiro solicitud) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:16:        return Optional.empty();
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:17:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:18:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:19:    @Override
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:20:    public BigDecimal tope(SolicitudRetiro solicitud, BigDecimal maximoRetiro) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:21:        return maximoRetiro.min(solicitud.valorMatricula());
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:22:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaEducacion.java:23:}
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaMotivo.java:1:package co.com.proteccion.cis.retiros.domain.model;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaMotivo.java:2:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaMotivo.java:3:import java.math.BigDecimal;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaMotivo.java:4:import java.util.Optional;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaMotivo.java:5:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaMotivo.java:6:/** Condiciones propias de un motivo de retiro. Un motivo nuevo es una implementación nueva. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaMotivo.java:7:public interface ReglaMotivo {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaMotivo.java:8:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaMotivo.java:9:    /** Código exacto del motivo; distingue mayúsculas (RN-02). */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaMotivo.java:10:    String motivo();
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaMotivo.java:11:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaMotivo.java:12:    /** Código de rechazo si la solicitud no cumple una condición propia del motivo. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaMotivo.java:13:    Optional<CodigoResultado> rechazo(SolicitudRetiro solicitud);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaMotivo.java:14:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaMotivo.java:15:    /** Valor máximo aprobable, dado el máximo general de RN-04. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaMotivo.java:16:    BigDecimal tope(SolicitudRetiro solicitud, BigDecimal maximoRetiro);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaMotivo.java:17:}
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:1:package co.com.proteccion.cis.retiros.domain.model;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:2:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:3:import java.math.BigDecimal;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:4:import java.time.YearMonth;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:5:import java.time.temporal.ChronoUnit;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:6:import java.util.Optional;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:7:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:8:/** RN-05: vivienda exige 12 meses de antigüedad y su tope es el máximo general. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:9:public final class ReglaVivienda implements ReglaMotivo {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:10:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:11:    private static final long MESES_MINIMOS = 12;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:12:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:13:    @Override
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:14:    public String motivo() {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:15:        return "VI";
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:16:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:17:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:18:    @Override
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:19:    public Optional<CodigoResultado> rechazo(SolicitudRetiro solicitud) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:20:        return mesesAntiguedad(solicitud) < MESES_MINIMOS ? Optional.of(CodigoResultado.R02) : Optional.empty();
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:21:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:22:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:23:    @Override
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:24:    public BigDecimal tope(SolicitudRetiro solicitud, BigDecimal maximoRetiro) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:25:        return maximoRetiro;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:26:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:27:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:28:    /** D4, pendiente del panel: cuenta meses calendario e ignora el día, como el legado. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:29:    private static long mesesAntiguedad(SolicitudRetiro solicitud) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:30:        return ChronoUnit.MONTHS.between(
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:31:                YearMonth.from(solicitud.fechaAfiliacion()), YearMonth.from(solicitud.fechaRadicacion()));
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:32:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ReglaVivienda.java:33:}
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:1:package co.com.proteccion.cis.retiros.domain.model;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:2:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:3:import java.math.BigDecimal;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:4:import java.time.LocalDate;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:5:import java.util.Objects;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:6:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:7:/**
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:8: * Resultado de una simulación.
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:9: *
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:10: * @param fechaValoracion {@code null} solo en los rechazos (RN-09)
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:11: */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:12:public record ResultadoSimulacion(CodigoResultado codigoResultado, BigDecimal montoAprobado, LocalDate fechaValoracion) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:13:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:14:    public ResultadoSimulacion {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:15:        Objects.requireNonNull(codigoResultado, "codigoResultado");
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:16:        Objects.requireNonNull(montoAprobado, "montoAprobado");
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:17:        if (codigoResultado.esRechazo() != (fechaValoracion == null)) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:18:            throw new IllegalArgumentException("solo los rechazos carecen de fecha de valoración");
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:19:        }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:20:        if (codigoResultado.esRechazo() && montoAprobado.signum() != 0) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:21:            throw new IllegalArgumentException("un rechazo no aprueba monto");
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:22:        }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:23:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:24:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:25:    /** Sin monto: este texto puede terminar en un log. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:26:    @Override
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:27:    public String toString() {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:28:        return "ResultadoSimulacion[codigoResultado=" + codigoResultado + "]";
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:29:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:30:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:31:    /** RN-09: todo rechazo lleva monto 0 y no lleva fecha. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:32:    static ResultadoSimulacion rechazado(CodigoResultado codigo) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:33:        return new ResultadoSimulacion(codigo, BigDecimal.ZERO, null);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:34:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\ResultadoSimulacion.java:35:}
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:1:package co.com.proteccion.cis.retiros.domain.model;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:2:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:3:import java.math.BigDecimal;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:4:import java.math.RoundingMode;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:5:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:6:/** Saldo después de embargos (RN-03) y máximo que permite retirar (RN-04). */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:7:record SaldoNeto(BigDecimal valor) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:8:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:9:    private static final BigDecimal PORCENTAJE_MAXIMO = new BigDecimal("0.90");
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:10:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:11:    /** D3, pendiente del panel: el legado trunca. HALF_UP redondearía al peso más cercano. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:12:    private static final RoundingMode REDONDEO = RoundingMode.DOWN;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:13:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:14:    /** D1, pendiente del panel: el legado usa el valor absoluto de esta resta. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:15:    static SaldoNeto de(SolicitudRetiro solicitud) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:16:        return new SaldoNeto(solicitud.saldoDisponible().subtract(solicitud.valorEmbargos()));
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:17:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:18:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:19:    boolean agotado() {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:20:        return valor.signum() <= 0;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:21:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:22:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:23:    BigDecimal maximoRetiro() {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:24:        return valor.multiply(PORCENTAJE_MAXIMO).setScale(0, REDONDEO);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:25:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SaldoNeto.java:26:}
+src\main\java\co\com\proteccion\cis\retiros\domain\model\Simulacion.java:1:package co.com.proteccion.cis.retiros.domain.model;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\Simulacion.java:2:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\Simulacion.java:3:import java.util.Objects;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\Simulacion.java:4:import java.util.UUID;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\Simulacion.java:5:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\Simulacion.java:6:/** Simulación ejecutada: la solicitud y su resultado, para poder explicarlo después. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\Simulacion.java:7:public record Simulacion(UUID id, SolicitudRetiro solicitud, ResultadoSimulacion resultado) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\Simulacion.java:8:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\Simulacion.java:9:    public Simulacion {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\Simulacion.java:10:        Objects.requireNonNull(id, "id");
+src\main\java\co\com\proteccion\cis\retiros\domain\model\Simulacion.java:11:        Objects.requireNonNull(solicitud, "solicitud");
+src\main\java\co\com\proteccion\cis\retiros\domain\model\Simulacion.java:12:        Objects.requireNonNull(resultado, "resultado");
+src\main\java\co\com\proteccion\cis\retiros\domain\model\Simulacion.java:13:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\Simulacion.java:14:}
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:1:package co.com.proteccion.cis.retiros.domain.model;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:2:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:3:import java.math.BigDecimal;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:4:import java.time.LocalDate;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:5:import java.util.List;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:6:import java.util.Map;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:7:import java.util.Optional;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:8:import java.util.function.Function;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:9:import java.util.function.Predicate;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:10:import java.util.stream.Collectors;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:11:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:12:/** Evalúa una solicitud. El orden de las reglas es parte del contrato (spec, sección 3). */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:13:public final class SimuladorRetiro {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:14:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:15:    private final Map<String, ReglaMotivo> reglasPorMotivo;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:16:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:17:    public SimuladorRetiro(List<ReglaMotivo> reglas) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:18:        this.reglasPorMotivo = reglas.stream()
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:19:                .collect(Collectors.toUnmodifiableMap(ReglaMotivo::motivo, Function.identity()));
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:20:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:21:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:22:    /**
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:23:     * @param esFestivo consulta al calendario; solo se usa si RN-08 necesita buscar un día hábil
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:24:     */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:25:    public ResultadoSimulacion simular(SolicitudRetiro solicitud, Predicate<LocalDate> esFestivo) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:26:        // RN-01
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:27:        if (solicitud.montoSolicitado().signum() <= 0) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:28:            return ResultadoSimulacion.rechazado(CodigoResultado.R04);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:29:        }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:30:        // RN-02
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:31:        ReglaMotivo regla = reglasPorMotivo.get(solicitud.motivo());
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:32:        if (regla == null) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:33:            return ResultadoSimulacion.rechazado(CodigoResultado.R01);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:34:        }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:35:        // RN-03
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:36:        SaldoNeto neto = SaldoNeto.de(solicitud);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:37:        if (neto.agotado()) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:38:            return ResultadoSimulacion.rechazado(CodigoResultado.R03);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:39:        }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:40:        // RN-05 y RN-06
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:41:        Optional<CodigoResultado> rechazo = regla.rechazo(solicitud);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:42:        if (rechazo.isPresent()) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:43:            return ResultadoSimulacion.rechazado(rechazo.get());
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:44:        }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:45:        BigDecimal tope = regla.tope(solicitud, neto.maximoRetiro());
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:46:        // RN-07
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:47:        BigDecimal montoAprobado = solicitud.montoSolicitado().min(tope);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:48:        CodigoResultado codigo = montoAprobado.compareTo(solicitud.montoSolicitado()) == 0
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:49:                ? CodigoResultado.A00
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:50:                : CodigoResultado.A01;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:51:        return new ResultadoSimulacion(codigo, montoAprobado,
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:52:                FechaValoracion.calcular(solicitud.fechaRadicacion(), esFestivo));
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:53:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SimuladorRetiro.java:54:}
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:1:package co.com.proteccion.cis.retiros.domain.model;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:2:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:3:/**
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:4: * La solicitud incumple la validación estructural (spec, sección 2). No es un rechazo de negocio.
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:5: * El mensaje nunca incluye el valor recibido.
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:6: */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:7:public class SolicitudInvalidaException extends RuntimeException {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:8:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:9:    private final String campo;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:10:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:11:    public SolicitudInvalidaException(String campo, String detalle) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:12:        super(campo + ": " + detalle);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:13:        this.campo = campo;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:14:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:15:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:16:    public String campo() {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:17:        return campo;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:18:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudInvalidaException.java:19:}
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:1:package co.com.proteccion.cis.retiros.domain.model;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:2:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:3:import java.math.BigDecimal;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:4:import java.time.LocalDate;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:5:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:6:/**
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:7: * Solicitud de retiro parcial con estructura válida (spec, sección 2).
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:8: * Un motivo desconocido o un monto no positivo sí se admiten: son rechazos de negocio (RN-01, RN-02).
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:9: */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:10:public record SolicitudRetiro(
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:11:        LocalDate fechaRadicacion,
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:12:        String motivo,
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:13:        LocalDate fechaAfiliacion,
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:14:        BigDecimal saldoDisponible,
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:15:        BigDecimal valorEmbargos,
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:16:        BigDecimal valorMatricula,
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:17:        BigDecimal montoSolicitado) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:18:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:19:    private static final int ENTEROS = 13;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:20:    private static final int CENTAVOS = 2;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:21:    private static final int PESOS = 0;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:22:    private static final int LONGITUD_MOTIVO = 2;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:23:    private static final int ANIO_MAXIMO = 9999;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:24:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:25:    public SolicitudRetiro {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:26:        validarFecha("fechaRadicacion", fechaRadicacion);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:27:        validarFecha("fechaAfiliacion", fechaAfiliacion);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:28:        exigir("motivo", motivo);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:29:        if (motivo.isBlank() || motivo.length() != LONGITUD_MOTIVO) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:30:            throw new SolicitudInvalidaException("motivo", "debe tener exactamente 2 caracteres");
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:31:        }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:32:        if (motivo.chars().anyMatch(SolicitudRetiro::noEsTexto)) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:33:            throw new SolicitudInvalidaException("motivo", "contiene caracteres no admitidos");
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:34:        }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:35:        saldoDisponible = noNegativo("saldoDisponible", dinero("saldoDisponible", saldoDisponible, CENTAVOS));
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:36:        valorEmbargos = noNegativo("valorEmbargos", dinero("valorEmbargos", valorEmbargos, CENTAVOS));
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:37:        valorMatricula = noNegativo("valorMatricula", dinero("valorMatricula", valorMatricula, PESOS));
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:38:        montoSolicitado = dinero("montoSolicitado", montoSolicitado, PESOS);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:39:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:40:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:41:    /** Sin montos ni saldos: este texto puede terminar en un log. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:42:    @Override
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:43:    public String toString() {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:44:        return "SolicitudRetiro[datos omitidos]";
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:45:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:46:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:47:    /** PostgreSQL no puede guardar el carácter nulo ni mitades de un par sustituto. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:48:    private static boolean noEsTexto(int caracter) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:49:        return Character.isISOControl(caracter) || Character.isSurrogate((char) caracter);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:50:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:51:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:52:    private static void exigir(String campo, Object valor) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:53:        if (valor == null) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:54:            throw new SolicitudInvalidaException(campo, "es obligatorio");
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:55:        }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:56:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:57:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:58:    private static void validarFecha(String campo, LocalDate fecha) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:59:        exigir(campo, fecha);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:60:        if (fecha.getYear() < 1 || fecha.getYear() > ANIO_MAXIMO) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:61:            throw new SolicitudInvalidaException(campo, "el año debe tener 4 dígitos");
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:62:        }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:63:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:64:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:65:    /** Rechaza en lugar de redondear. Comprueba el tamaño antes de ajustar la escala: 1E+999999999 agotaría la memoria. */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:66:    private static BigDecimal dinero(String campo, BigDecimal valor, int decimales) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:67:        exigir(campo, valor);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:68:        BigDecimal normalizado = valor.stripTrailingZeros();
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:69:        long enteros = (long) normalizado.precision() - normalizado.scale();
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:70:        if (normalizado.scale() > decimales || enteros > ENTEROS) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:71:            throw new SolicitudInvalidaException(campo,
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:72:                    "admite máximo " + ENTEROS + " enteros y " + decimales + " decimales");
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:73:        }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:74:        return normalizado.setScale(decimales);
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:75:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:76:
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:77:    private static BigDecimal noNegativo(String campo, BigDecimal valor) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:78:        if (valor.signum() < 0) {
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:79:            throw new SolicitudInvalidaException(campo, "no puede ser negativo");
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:80:        }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:81:        return valor;
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:82:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\model\SolicitudRetiro.java:83:}
+src\main\java\co\com\proteccion\cis\retiros\domain\model\package-info.java:1:/**
+src\main\java\co\com\proteccion\cis\retiros\domain\model\package-info.java:2: * Entidades, value objects y reglas del dominio. Sin dependencias de Spring ni de infraestructura.
+src\main\java\co\com\proteccion\cis\retiros\domain\model\package-info.java:3: */
+src\main\java\co\com\proteccion\cis\retiros\domain\model\package-info.java:4:package co.com.proteccion.cis.retiros.domain.model;
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioFestivos.java:1:package co.com.proteccion.cis.retiros.domain.port;
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioFestivos.java:2:
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioFestivos.java:3:import java.time.LocalDate;
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioFestivos.java:4:
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioFestivos.java:5:/** Calendario oficial de festivos. */
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioFestivos.java:6:public interface CalendarioFestivos {
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioFestivos.java:7:
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioFestivos.java:8:    /**
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioFestivos.java:9:     * @throws CalendarioNoDisponibleException si el calendario no cubre el año de la fecha
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioFestivos.java:10:     */
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioFestivos.java:11:    boolean esFestivo(LocalDate fecha);
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioFestivos.java:12:}
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioNoDisponibleException.java:1:package co.com.proteccion.cis.retiros.domain.port;
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioNoDisponibleException.java:2:
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioNoDisponibleException.java:3:/** Falta el calendario del año necesario. Nunca se valora sin calendario, para no repetir D2. */
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioNoDisponibleException.java:4:public class CalendarioNoDisponibleException extends RuntimeException {
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioNoDisponibleException.java:5:
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioNoDisponibleException.java:6:    public CalendarioNoDisponibleException(int anio) {
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioNoDisponibleException.java:7:        super("No hay calendario de festivos para el año " + anio);
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioNoDisponibleException.java:8:    }
+src\main\java\co\com\proteccion\cis\retiros\domain\port\CalendarioNoDisponibleException.java:9:}
+src\main\java\co\com\proteccion\cis\retiros\domain\port\ConsultaSimulaciones.java:1:package co.com.proteccion.cis.retiros.domain.port;
+src\main\java\co\com\proteccion\cis\retiros\domain\port\ConsultaSimulaciones.java:2:
+src\main\java\co\com\proteccion\cis\retiros\domain\port\ConsultaSimulaciones.java:3:import co.com.proteccion.cis.retiros.domain.model.ResultadoSimulacion;
+src\main\java\co\com\proteccion\cis\retiros\domain\port\ConsultaSimulaciones.java:4:
+src\main\java\co\com\proteccion\cis\retiros\domain\port\ConsultaSimulaciones.java:5:import java.util.Optional;
+src\main\java\co\com\proteccion\cis\retiros\domain\port\ConsultaSimulaciones.java:6:import java.util.UUID;
+src\main\java\co\com\proteccion\cis\retiros\domain\port\ConsultaSimulaciones.java:7:
+src\main\java\co\com\proteccion\cis\retiros\domain\port\ConsultaSimulaciones.java:8:/** Lectura de resultados guardados. No expone la solicitud: la consulta no la necesita. */
+src\main\java\co\com\proteccion\cis\retiros\domain\port\ConsultaSimulaciones.java:9:public interface ConsultaSimulaciones {
+src\main\java\co\com\proteccion\cis\retiros\domain\port\ConsultaSimulaciones.java:10:
+src\main\java\co\com\proteccion\cis\retiros\domain\port\ConsultaSimulaciones.java:11:    Optional<ResultadoSimulacion> buscarResultado(UUID id);
+src\main\java\co\com\proteccion\cis\retiros\domain\port\ConsultaSimulaciones.java:12:}
+src\main\java\co\com\proteccion\cis\retiros\domain\port\RegistroSimulaciones.java:1:package co.com.proteccion.cis.retiros.domain.port;
+src\main\java\co\com\proteccion\cis\retiros\domain\port\RegistroSimulaciones.java:2:
+src\main\java\co\com\proteccion\cis\retiros\domain\port\RegistroSimulaciones.java:3:import co.com.proteccion.cis.retiros.domain.model.Simulacion;
+src\main\java\co\com\proteccion\cis\retiros\domain\port\RegistroSimulaciones.java:4:
+src\main\java\co\com\proteccion\cis\retiros\domain\port\RegistroSimulaciones.java:5:/** Escritura de simulaciones. */
+src\main\java\co\com\proteccion\cis\retiros\domain\port\RegistroSimulaciones.java:6:public interface RegistroSimulaciones {
+src\main\java\co\com\proteccion\cis\retiros\domain\port\RegistroSimulaciones.java:7:
+src\main\java\co\com\proteccion\cis\retiros\domain\port\RegistroSimulaciones.java:8:    void guardar(Simulacion simulacion);
+src\main\java\co\com\proteccion\cis\retiros\domain\port\RegistroSimulaciones.java:9:}
+src\main\java\co\com\proteccion\cis\retiros\domain\port\package-info.java:1:/**
+src\main\java\co\com\proteccion\cis\retiros\domain\port\package-info.java:2: * Puertos (interfaces) que el dominio necesita: repositorios, calendario de festivos, etc.
+src\main\java\co\com\proteccion\cis\retiros\domain\port\package-info.java:3: */
+src\main\java\co\com\proteccion\cis\retiros\domain\port\package-info.java:4:package co.com.proteccion.cis.retiros.domain.port;
