@@ -1,6 +1,7 @@
 package co.com.proteccion.cis.retiros.domain.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -65,6 +66,28 @@ class SimuladorRetiroParcialTest {
         String texto = solicitud.toString() + simulador.simular(solicitud);
 
         assertThat(texto).doesNotContain("987654").doesNotContain("123456");
+    }
+
+    @ParameterizedTest(name = "afiliacion {0}")
+    @CsvSource({"+999999999-01-01", "+178956973-01-01"})
+    void unaAfiliacionExtremaNoDesbordaLaAntiguedad(String afiliacion) {
+        SolicitudRetiro solicitud = solicitud("VI", afiliacion, "1000", "0", "0", "100");
+
+        ResultadoSimulacion resultado = simulador.simular(solicitud);
+
+        assertThat(resultado.codigo()).isEqualTo(CodigoResultado.R02);
+    }
+
+    @ParameterizedTest(name = "{0} negativo")
+    @CsvSource({
+            "saldoDisponible, -1,   0,     0",
+            "valorEmbargos,   1000, -0.01, 0",
+            "valorMatricula,  1000, 0,     -1"
+    })
+    void unValorNegativoLanzaUnaExcepcionDeDominio(String campo, String saldo, String embargos, String matricula) {
+        assertThatThrownBy(() -> solicitud("ED", AFILIACION_ANTIGUA, saldo, embargos, matricula, "100"))
+                .isInstanceOf(EntradaInvalidaException.class)
+                .hasMessageContaining(campo);
     }
 
     private static SolicitudRetiro solicitud(String motivo, String afiliacion, String saldo, String embargos,

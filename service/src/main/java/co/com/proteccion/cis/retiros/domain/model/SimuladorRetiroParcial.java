@@ -3,6 +3,8 @@ package co.com.proteccion.cis.retiros.domain.model;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -13,7 +15,6 @@ public final class SimuladorRetiroParcial {
 
     private static final BigDecimal PORCENTAJE_MAXIMO = new BigDecimal("0.90");
     private static final int MESES_MINIMOS_VIVIENDA = 12;
-    private static final int MESES_POR_ANIO = 12;
 
     private final PoliticaSaldoNeto politicaSaldoNeto;
     private final CalculadoraFechaValoracion calculadoraFecha;
@@ -55,11 +56,12 @@ public final class SimuladorRetiroParcial {
         return motivo == Motivo.ED ? maximo.min(valorMatricula) : maximo;
     }
 
-    /** Solo año y mes, como el legado (D-04, deuda DT-01). */
-    private static int mesesDeAntiguedad(SolicitudRetiro solicitud) {
-        LocalDate afiliacion = solicitud.fechaAfiliacion();
-        LocalDate radicacion = solicitud.fechaRadicacion();
-        return (radicacion.getYear() - afiliacion.getYear()) * MESES_POR_ANIO
-                + radicacion.getMonthValue() - afiliacion.getMonthValue();
+    /**
+     * Año por doce más mes, ignorando el día, como el legado (D-04, deuda DT-01). Se calcula en {@code long}:
+     * en {@code int} una fecha extrema desbordaba y aprobaba en vez de rechazar.
+     */
+    private static long mesesDeAntiguedad(SolicitudRetiro solicitud) {
+        return ChronoUnit.MONTHS.between(
+                YearMonth.from(solicitud.fechaAfiliacion()), YearMonth.from(solicitud.fechaRadicacion()));
     }
 }
