@@ -11,6 +11,9 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R1 | Del flujo de trabajo previo del candidato solo se toman buenas prácticas generales. | Decisión del candidato: el arnés debe ser propio de este repositorio. |
 | R1 | Precedencia: casos dorados > código > documento. Hipótesis del candidato, confirmada con evidencia. | Las reglas del RPG simuladas dan 200/200; las del documento rompen casos (ADR 0001). |
 | R1 | Replicar el legado en embargo, festivos, antigüedad y decimales (ADR 0001, opción A). Recomendación de la IA, aceptada por el candidato. | Una copia fiel permite que cualquier diferencia señale un error de la migración. |
+| R2 | Tres skills, una por etapa: especificar, construir y verificar paridad. Propuesta de la IA, a quien el candidato delegó la cantidad. | El comando las encadena; ninguna queda sin uso. |
+| R2 | Dos subagentes en lugar de uno: paridad y arquitectura, y seguridad. La IA había recomendado uno solo y cambió su propuesta. | Un foco claro por revisor y motivos de rechazo que no se mezclan. |
+| R2 | Las validaciones del commit van en hooks de Git; el hook de Claude impide saltárselos. | También aplican a los commits hechos a mano. |
 
 ## Salidas de la IA que rechacé
 
@@ -57,6 +60,22 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - **Evidencia:** cálculo con la fórmula del programa: con saldo de 10.000.000 y embargo de 30.000.000, el máximo es 18.000.000.
 - **No verificado:** la causa real de la caída de 2016.
 
+### P-05 · Reto 2, arnés de agentes
+
+- **Petición:** Construye el arnés del repositorio según el Reto 2. Evalúa si convienen una o varias skills y uno o dos subagentes, y propón hooks convencionales y profesionales.
+- **Prompt mejorado:** crear `CLAUDE.md`, skills, subagentes, comando, hooks y permisos propios, sin código del servicio. *Añadido por la IA:* hooks de Git además del hook de Claude y una prueba automática de cada bloqueo.
+- **Resultado:** `CLAUDE.md`, 3 skills, 2 subagentes, el comando `/migrar` y hooks en `.githooks/` y `.claude/hooks/`, con permisos en `.claude/settings.json`.
+- **Evidencia:** `bash .githooks/pruebas/probar.sh`, 22 de 22 comprobaciones. El comparador de paridad reconoce 200/200 con datos iguales y detecta las 3 diferencias introducidas a propósito. En la sesión real, el hook de Claude bloqueó un commit de prueba que intentaba saltarse los hooks de Git.
+- **No verificado:** los subagentes y el comando completo aún no se han usado sobre código real.
+
+### P-06 · Revisión de CLAUDE.md
+
+- **Petición:** Revisa la estructura de `CLAUDE.md` frente a lo que pide el README, mejórala si hace falta y evalúa si conviene "Antes de trabajar" o un árbol de archivos.
+- **Prompt mejorado:** contrastar cada sección con el Reto 2 y corregir solo lo que falte, dentro de 150 líneas. *Añadido por la IA:* comprobar que las rutas citadas existan.
+- **Resultado:** se conserva "Antes de trabajar" y se agrega un mapa breve por carpetas. También se agregan los códigos de resultado y una lista explícita de prohibiciones de seguridad.
+- **Evidencia:** menos de 150 líneas y rutas principales comprobadas.
+
 ## Prompts o patrones que funcionaron
 
 - Pedir a la IA que mida cada hipótesis contra los 200 casos, en lugar de aceptar su lectura del RPG.
+- Probar el arnés sobre sí mismo: en su primer uso real, el detector de secretos bloqueó su propio archivo por el nombre de una variable. La IA renombró la variable sin relajar la regla.
