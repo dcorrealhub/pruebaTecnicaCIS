@@ -26,7 +26,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | --- | --- | --- | --- |
 | R2 | Subagente revisor enfocado en paridad (`revisor-paridad`). | Prioricé la seguridad: el agente quedó como `revisor-seguridad`, y la paridad la cubre la skill. | El agente tiene lista OWASP y 8 criterios de rechazo. En R3 revisó el servicio: 2 hallazgos medios y 3 bajos. |
 | R2 | Hook que bloqueara commits con secretos **o con pruebas en rojo**. | Lo limité a secretos, un foco único. Las pruebas las exigen `/migrar-regla` y CI. | 9 pruebas automáticas y un bloqueo en vivo con un token falso, desde Claude Code y desde git. |
-| R3 | `revisor-seguridad` pidió no registrar el id de la simulación en el log. | Descartado por la IA, pendiente de mi validación: el id es lo que permite rastrear una simulación y el log no lleva montos. El riesgo de fondo es la falta de autenticación. | Una prueba comprueba que el log no contiene montos, saldos ni valores recibidos. |
+| R3 | `revisor-seguridad` pidió no registrar el id de la simulación en el log. | La IA propuso descartarlo y yo lo confirmé: el id es lo que permite rastrear una simulación y el log no lleva montos. El riesgo de fondo es la falta de autenticación. | Una prueba comprueba que el log no contiene montos, saldos ni valores recibidos. |
 
 ## Correcciones manuales al código
 
