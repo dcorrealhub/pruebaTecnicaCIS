@@ -160,6 +160,17 @@ class SimulacionApiTest {
         assertThat(simulacionesGuardadas()).isEqualTo(antes);
     }
 
+    @Test
+    void hastaElDiaDeCorteUnaFechaSinCalendarioSeValoraElMismoDia() throws Exception {
+        Map<String, String> peticion = peticion();
+        peticion.put("fechaRadicacion", "\"2028-03-10\"");
+
+        enviar(peticion)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.codigoResultado").value("A00"))
+                .andExpect(jsonPath("$.fechaValoracion").value("2028-03-10"));
+    }
+
     private static Map<String, String> peticion() {
         Map<String, String> campos = new LinkedHashMap<>();
         campos.put("fechaRadicacion", "\"2025-06-10\"");
