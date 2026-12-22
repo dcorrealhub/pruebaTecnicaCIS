@@ -27,12 +27,12 @@ Microservicio Spring Boot 3.3 + Java 21 que reemplaza al programa RPG IV `RETCES
 `golden/casos.csv` > `legacy/RETCES01.rpgle` > `docs/reglas-negocio.md`
 
 - Ninguna se modifica para que una prueba pase.
-- Si falta una regla o las fuentes se contradicen, se pregunta. No se inventa.
+- Si las fuentes se contradicen, rige esta precedencia mientras negocio responde. Si falta una regla, se pregunta; no se inventa.
 - Un cambio de regla empieza en `spec/spec.md`; después la prueba y al final el código.
 
 ## Dominio
 
-El afiliado simula cuánto puede retirar por vivienda (`VI`) o educación (`ED`). El tope es el 90 % del saldo menos los embargos; en educación, además, el valor de la matrícula. Calamidad (`CA`) no está activa.
+El afiliado simula cuánto puede retirar por vivienda (`VI`) o educación (`ED`). El tope es el 90 % de (saldo − embargos); en educación, además, no puede superar la matrícula. Calamidad (`CA`) no está activa.
 
 | Código | Significado |
 | --- | --- |
@@ -119,6 +119,7 @@ bash .githooks/pruebas/probar.sh     # demuestra cada bloqueo de los hooks
 | Skill `especificar-rpg` | Extrae reglas numeradas de un programa RPG |
 | Skill `construir-servicio` | Lleva una especificación aprobada a código por capas |
 | Skill `verificar-paridad` | Compara la salida del servicio con los casos dorados |
+| Agente `revisor-negocio` | Contrasta la especificación con las fuentes y evalúa las preguntas a negocio |
 | Agente `revisor-paridad-arquitectura` | Rechaza desvíos de reglas, capas y CQRS |
 | Agente `revisor-seguridad` | Rechaza riesgos OWASP, secretos y datos personales |
 | `.githooks/` | Bloquea commits en `main`, con mal formato, con secretos o con pruebas en rojo |
