@@ -1,0 +1,3 @@
+# Los scripts de Bash fallan con fin de línea de Windows (CRLF).
+*.sh text eol=lf
+.githooks/** text eol=lf

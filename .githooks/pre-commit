@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Bloquea el commit en main, con fuentes protegidas, con secretos o con pruebas en rojo.
+# El detector de secretos es una primera barrera; gitleaks hace la revisión completa en el pipeline.
+set -u
+
+bloquear() {
+  echo "COMMIT BLOQUEADO: $1" >&2
+  exit 1
+}
+
+# 1. Rama
+rama=$(git symbolic-ref --short -q HEAD)
+[ "$rama" != "main" ] || bloquear "no se hacen commits directos en main. Crea una rama."
+
+# 2. Fuentes de paridad y migraciones ya versionadas
+protegidos=$(git diff --cached --name-only -- golden legacy docs/reglas-negocio.md 'docs/festivos-colombia-*.csv')
+[ -z "$protegidos" ] || bloquear "estas fuentes son de solo lectura: $protegidos"
+
+migraciones=$(git diff --cached --name-only --no-renames --diff-filter=MD -- 'service/src/main/resources/db/migration/V*.sql')
+[ -z "$migraciones" ] || bloquear "una migración versionada no se modifica: $migraciones"
+
+# 3. Secretos. Se informa el archivo, nunca el valor.
+if git diff --cached --name-only --diff-filter=d | grep -E '(^|/)\.env(\.|$)' | grep -qvE '\.env\.example$'; then
+  bloquear "los archivos .env no se versionan."
+fi
+
+nombres='(password|passwd|contrasena|clave|secret|token|api[_-]?key)'
+literal="${nombres}[a-z0-9_-]*[\"']?[[:space:]]*[:=][[:space:]]*[\"'][^\"'\$[:space:]]{6,}[\"']"
+sin_comillas="${nombres}[a-z0-9_-]*[[:space:]]*[:=][[:space:]]*[^\"'\$<#[:space:]][^[:space:]]{5,}"
+llaves='BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|eyJ[A-Za-z0-9_-]{10,}\.eyJ'
+
+while IFS= read -r -d '' archivo; do
+  agregado=$(git diff --cached --unified=0 --no-color -- "$archivo" | grep -aE '^\+' | grep -avE '^\+\+\+ ')
+  encontrado=no
+  printf '%s\n' "$agregado" | grep -qaE "$llaves" && encontrado=si
+  printf '%s\n' "$agregado" | grep -qaiE "$literal" && encontrado=si
+  case "$archivo" in
+    *.yml|*.yaml|*.properties|*.env.example|*.conf)
+      printf '%s\n' "$agregado" | grep -qaiE "$sin_comillas" && encontrado=si ;;
+  esac
+  [ "$encontrado" = no ] || bloquear "posible secreto en $archivo. Usa una variable de entorno."
+done < <(git diff --cached --name-only --diff-filter=d -z)
+
+# 4. Pruebas en verde, solo si cambió el servicio
+if ! git diff --cached --quiet -- service; then
+  command -v mvn >/dev/null || bloquear "se necesita Maven para probar los cambios de service/."
+  registro=$(mktemp)
+  echo "Ejecutando pruebas de service/..." >&2
+  if ! mvn -B -f service/pom.xml verify >"$registro" 2>&1; then
+    grep -E '^\[ERROR\]' "$registro" | head -n 15 >&2
+    rm -f "$registro"
+    bloquear "las pruebas de service/ no están en verde."
+  fi
+  rm -f "$registro"
+fi

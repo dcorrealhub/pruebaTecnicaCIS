@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Valida el asunto del commit: "R1: tipo(alcance): descripción", máximo 50 caracteres.
+set -u
+export LC_ALL=C.UTF-8 # cuenta caracteres y no bytes en las tildes
+
+asunto=$(grep -v '^#' "$1" | head -n 1 | tr -d '\r')
+formato='^R[1-4]: (feat|fix|docs|test|refactor|perf|build|ci|chore)(\([a-z0-9-]+\))?: .+'
+
+case "$asunto" in "Merge "*) exit 0 ;; esac
+
+if ! [[ "$asunto" =~ $formato ]]; then
+  echo "COMMIT BLOQUEADO: el asunto debe ser como 'R3: feat(domain): calcula monto aprobado'." >&2
+  exit 1
+fi
+if [ "${#asunto}" -gt 50 ]; then
+  echo "COMMIT BLOQUEADO: el asunto tiene ${#asunto} caracteres y el máximo es 50." >&2
+  exit 1
+fi
