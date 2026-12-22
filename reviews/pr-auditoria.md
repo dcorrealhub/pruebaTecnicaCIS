@@ -14,6 +14,8 @@ Dejar rastro de quién consulta la auditoría es una necesidad válida, pero est
 
 Se piden cambios y no se rechaza porque los defectos se pueden corregir sin descartar el objetivo.
 
+La descripción pide urgencia por el cierre de mes. No cambia la decisión: integrarlo expondría datos y dejaría el servicio sin arrancar.
+
 **Acción inmediata, se integre o no el PR:** rotar la contraseña de `application-dev.yml`. Borrarla del archivo no la saca del historial.
 
 ## Hallazgos
@@ -38,7 +40,7 @@ Rutas dentro de `service/src/`; las líneas son las de la rama del PR.
 | 7 | `AuditoriaController.java:23` | El usuario llega en el cuerpo: cualquiera puede poner el de otra persona. | Tomarlo de la identidad autenticada |
 | 8 | `ConsultarAuditoriaHandler.java:24-26` | Se consulta antes de registrar. Si el registro falla, por ejemplo por un motivo de más de 2 caracteres, no queda rastro. | Validar la entrada y registrar el intento antes de consultar |
 | 9 | `ConsultarAuditoriaHandler.java:4`, `:25` | `application` depende de `infrastructure`, y una consulta escribe (CQRS). Cada consulta agrega una fila que aparece en la siguiente. | Puertos separados de lectura y escritura; el registro va en un comando |
-| 10 | `V2__auditoria_simulacion.sql:1` | Choca con la `V2` de la rama de la migración. Git no muestra conflicto, pero el servicio no arranca. | Renombrar a `V3` |
+| 10 | `V2__auditoria_simulacion.sql:1` | Choca con la `V2` de la rama de la migración. Git no muestra conflicto, pero el servicio no arranca. La descripción dice que se probó contra la base de dev, así que esta `V2` puede estar ya aplicada allí. | Renombrar a `V3` |
 | 11 | `AuditoriaSimulacion.java:14`, `:23-28`; `V2__auditoria_simulacion.sql:7` | Dinero en `double`. La razón de rendimiento no trae medición, y `/total` carga todas las filas para sumarlas. | `BigDecimal`, `NUMERIC(13, 0)` y `SUM` en la base |
 | 12 | `ConsultarAuditoriaHandlerTest.java:15` | La prueba que detecta el defecto anterior está deshabilitada. La otra solo suma una lista vacía. | Corregir el tipo, reactivarla y probar el handler y la API |
 
@@ -68,6 +70,7 @@ En clones desechables, con datos sintéticos y PostgreSQL 16. No se usó el perf
 | Petición normal | El documento enviado aparece completo en el log |
 | Total de 17.000.000 | Se responde como `1.7E7` |
 | Prueba deshabilitada, reactivada | Falla: espera 0,3 y obtiene 0,30000000000000004 |
+| Detector de secretos del pipeline (gitleaks) sobre el commit del PR | No detecta la contraseña: que esté en verde no significa que no haya secretos |
 | Integración con `feature/RETCES01-felipecano` | Sin conflictos en Git; 61 de 114 pruebas fallan por la `V2` repetida y por la regla de capas |
 
 ## Quién encontró qué
@@ -103,105 +106,24 @@ Las listas no son del todo independientes: el informe de `revisor-seguridad` cit
 2. Hallazgos 1 a 12 corregidos, cada uno con su prueba.
 3. Integrado con la rama de la migración y con el pipeline en verde.
 
-## Comentarios para GitHub
+## Revisión publicada en GitHub
 
-Textos preparados para publicar en el PR. Las líneas son las de su rama.
+[Revisión del 22/12/2026](https://github.com/dcorrealhub/pruebaTecnicaCIS/pull/1#pullrequestreview-6462888967), cerrada con **Request changes** y 11 comentarios sobre las líneas del diff:
 
-### Cierre de la revisión (Request changes)
+| Archivo y línea | Severidad | Hallazgos de este documento |
+| --- | --- | --- |
+| `AuditoriaJdbcRepository.java:33` | Crítica | 1 |
+| `application-dev.yml:6` | Crítica | 2 |
+| `AuditoriaController.java:26` | Crítica | 3 |
+| `AuditoriaController.java:28` | Crítica | 4 |
+| `ConsultarAuditoriaHandler.java:26` | Alta | 6 y 7 |
+| `ConsultarAuditoriaHandler.java:24` | Alta | 8 |
+| `ConsultarAuditoriaHandler.java:34` | Alta | 5 y 13 |
+| `ConsultarAuditoriaHandler.java:4` | Alta | 9 |
+| `AuditoriaSimulacion.java:24` | Alta | 11 |
+| `ConsultarAuditoriaHandlerTest.java:15` | Alta | 12 |
+| `V2__auditoria_simulacion.sql:1` | Alta | 10 y 14 |
 
-```markdown
-Dejar rastro de las consultas de soporte es necesario y el objetivo es válido, pero el PR aún no se puede integrar.
+Solo están en este documento el alcance distinto entre título y descripción (5), los hallazgos bajos (15 a 17) y las pruebas ejecutadas.
 
-**Acción inmediata:** rotar la contraseña de `application-dev.yml`, se integre o no este PR. Quitarla del archivo no la borra del historial.
-
-**Bloqueantes de seguridad**
-1. Inyección SQL en `motivo` y `orden`. Se comprobó en un ambiente desechable: permite leer datos y borrar filas.
-2. Contraseña versionada en el repositorio.
-3. Endpoints sin control de acceso que exponen documentos y totales.
-4. La petición completa, con número de documento, queda en los logs.
-
-**También necesario para integrar**
-
-5. No se registra "cada consulta hecha por soporte": faltan `/total` y las consultas que fallan. Además, el título habla de simulaciones y la descripción, de consultas.
-6. El usuario se puede falsificar y se guarda en `numero_documento`.
-7. `application` depende de `infrastructure` y la consulta escribe.
-8. Montos en `double`, con la prueba que lo detecta deshabilitada.
-9. La migración `V2` choca con la de simulaciones y el servicio no arranca.
-10. El reporte diario no filtra por fecha.
-
-Dejé el detalle en cada línea. Reviso de nuevo apenas esté la corrección.
-```
-
-### Comentarios por línea
-
-**1. `AuditoriaJdbcRepository.java`, línea 33**
-
-```markdown
-Hallazgo **crítico** de inyección SQL: `motivo` y `orden` (línea 35) se concatenan. Se comprobó en un ambiente desechable que permite leer datos y borrar filas. Corrección: `WHERE motivo = ?` y una lista cerrada de columnas para el orden.
-```
-
-**2. `application-dev.yml`, línea 6**
-
-```markdown
-Hallazgo **crítico** de exposición de secretos: la contraseña está versionada junto con el host interno. Corrección: rotarla ya, se integre o no el PR, y usar variables de entorno. Borrarla no la elimina del historial.
-```
-
-**3. `AuditoriaController.java`, línea 26**
-
-```markdown
-Hallazgo **crítico** de control de acceso: el endpoint no exige autenticación ni rol, y cualquiera puede listar documentos sin paginación. `/total` tiene el mismo problema. Corrección: exigir autenticación y rol, y paginar la respuesta.
-```
-
-**4. `AuditoriaController.java`, línea 28**
-
-```markdown
-Hallazgo **crítico** de datos personales en logs: se imprime la petición completa, con `numeroDocumentoAfiliado`, un campo que además no se usa. Corrección: no registrar el cuerpo y eliminar el campo.
-```
-
-**5. `ConsultarAuditoriaHandler.java`, línea 4**
-
-```markdown
-Hallazgo **alto** de arquitectura: `application` depende de `infrastructure` sin un puerto, y la consulta escribe, lo que rompe CQRS. Corrección: puertos separados de lectura y registro, y mover el registro a un comando.
-```
-
-**6. `ConsultarAuditoriaHandler.java`, línea 24**
-
-```markdown
-Hallazgo **alto** de trazabilidad: se consulta antes de registrar. Si el insert falla (`motivo` de más de 2 caracteres o `usuario` de más de 20), no queda rastro, aunque la descripción dice que se registra "cada consulta hecha por soporte". Corrección: validar la entrada y registrar el intento antes de consultar.
-```
-
-**7. `ConsultarAuditoriaHandler.java`, línea 25**
-
-```markdown
-Hallazgo **medio** de alcance: el título anuncia auditoría de simulaciones, pero la descripción y el código solo tratan consultas de soporte. Corrección: aclarar el alcance y alinear título y descripción.
-```
-
-**8. `ConsultarAuditoriaHandler.java`, línea 26**
-
-```markdown
-Hallazgo **alto** de integridad: `usuario` se guarda en `numero_documento`, no hay columna de usuario y el valor llega en el cuerpo, así que es falsificable. Corrección: columna propia e identidad tomada del token. ¿Para qué se necesita el documento? Si no hace falta, es mejor no guardarlo.
-```
-
-**9. `ConsultarAuditoriaHandler.java`, línea 34**
-
-```markdown
-Hallazgo **alto** de auditoría incompleta: `/total` no registra la consulta, aunque la descripción dice que se registra "cada consulta hecha por soporte". Además, el reporte diario no filtra por fecha y suma todo el histórico. Corrección: registrar también esta consulta y filtrar por fecha.
-```
-
-**10. `AuditoriaSimulacion.java`, línea 24**
-
-```markdown
-Hallazgo **alto** de precisión monetaria: se suma dinero en `double` y el argumento de rendimiento no trae medición. Corrección: `SUM` en SQL sobre `NUMERIC` y `BigDecimal` en Java.
-```
-
-**11. `ConsultarAuditoriaHandlerTest.java`, línea 15**
-
-```markdown
-Hallazgo **alto** de calidad de pruebas: la prueba deshabilitada oculta el defecto de `double`. Al reactivarla obtiene 0,30000000000000004 en lugar de 0,3. Corrección: corregir el tipo y dejarla activa.
-```
-
-**12. `V2__auditoria_simulacion.sql`, línea 1**
-
-```markdown
-Hallazgo **alto** de migración: esta `V2` choca con la de simulaciones y el servicio no arranca con ambas. Corrección: renumerar a `V3`, usar `NUMERIC` y agregar `NOT NULL`. Si ya se aplicó en dev, hay que definir cómo corregir la tabla y el historial de Flyway antes de renumerar.
-```
+El comentario sobre la `V2` propone "reparar Flyway" si ya se aplicó en dev. Precisión: `flyway repair` no basta, porque la tabla ya existiría y la `V3` fallaría al crearla. Hay que definir también cómo corregir la tabla.
