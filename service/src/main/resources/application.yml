@@ -7,9 +7,20 @@ spring:
     password: ${DB_PASSWORD}
   flyway:
     enabled: true
+  jackson:
+    mapper:
+      allow-coercion-of-scalars: false # un monto entre comillas es un formato inválido
 
 server:
   port: 8080
+
+# Estos loggers escriben valores de la petición o de la fila. Se fijan aquí para que activar DEBUG o TRACE
+# en un paquete padre no los active.
+logging:
+  level:
+    org.springframework.web.method.HandlerMethod: INFO
+    org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver: INFO
+    org.springframework.jdbc.core.StatementCreatorUtils: INFO
 
 management:
   endpoints:

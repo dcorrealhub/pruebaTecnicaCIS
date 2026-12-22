@@ -29,10 +29,24 @@ public record SolicitudRetiro(
         if (motivo.isBlank() || motivo.length() != LONGITUD_MOTIVO) {
             throw new SolicitudInvalidaException("motivo", "debe tener exactamente 2 caracteres");
         }
+        if (motivo.chars().anyMatch(SolicitudRetiro::noEsTexto)) {
+            throw new SolicitudInvalidaException("motivo", "contiene caracteres no admitidos");
+        }
         saldoDisponible = noNegativo("saldoDisponible", dinero("saldoDisponible", saldoDisponible, CENTAVOS));
         valorEmbargos = noNegativo("valorEmbargos", dinero("valorEmbargos", valorEmbargos, CENTAVOS));
         valorMatricula = noNegativo("valorMatricula", dinero("valorMatricula", valorMatricula, PESOS));
         montoSolicitado = dinero("montoSolicitado", montoSolicitado, PESOS);
+    }
+
+    /** Sin montos ni saldos: este texto puede terminar en un log. */
+    @Override
+    public String toString() {
+        return "SolicitudRetiro[datos omitidos]";
+    }
+
+    /** PostgreSQL no puede guardar el carácter nulo ni mitades de un par sustituto. */
+    private static boolean noEsTexto(int caracter) {
+        return Character.isISOControl(caracter) || Character.isSurrogate((char) caracter);
     }
 
     private static void exigir(String campo, Object valor) {

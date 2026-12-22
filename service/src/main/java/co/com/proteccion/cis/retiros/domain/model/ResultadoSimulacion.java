@@ -22,6 +22,12 @@ public record ResultadoSimulacion(CodigoResultado codigoResultado, BigDecimal mo
         }
     }
 
+    /** Sin monto: este texto puede terminar en un log. */
+    @Override
+    public String toString() {
+        return "ResultadoSimulacion[codigoResultado=" + codigoResultado + "]";
+    }
+
     /** RN-09: todo rechazo lleva monto 0 y no lleva fecha. */
     static ResultadoSimulacion rechazado(CodigoResultado codigo) {
         return new ResultadoSimulacion(codigo, BigDecimal.ZERO, null);
