@@ -12,6 +12,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R2 | El subagente `revisor-seguridad` solo tiene `Read`, `Grep` y `Glob`; el diff se lo entrega quien lo invoca | Con `Bash` podría modificar archivos; un revisor no debe editar lo que revisa |
 | R2 | El subagente, el comando `/migrar-rpg` y el hook `guardia-git` se escribieron con el agente, sin skill de apoyo | Son piezas cortas con criterios ya definidos |
 | R2 | `guardia-git` probado con 22 casos sobre un repo temporal. Falta probarlo dentro de una sesión de Claude Code | La sesión de trabajo se abrió en la carpeta superior y no carga el hook; la sesión sin interfaz falló por autenticación |
+| R2 | Prueba en vivo de `guardia-git` el 22/12/2026: **falló**. No bloqueó el commit sin prefijo ni el commit con una llave falsa (ambos con `--dry-run`); `git push --dry-run` lo negó el sistema de permisos de Claude Code, no el hook. El hook sigue sin validarse dentro de una sesión | Causa probable, sin confirmar: la sesión se abrió en la carpeta superior y no cargó `.claude/settings.json`. Repetir en una sesión abierta en la raíz del repo |
 
 ## Salidas de la IA que rechacé
 
