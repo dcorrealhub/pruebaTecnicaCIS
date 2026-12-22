@@ -7,7 +7,7 @@
 | 200 | 191 | 9 | 0 |
 
 - **Fecha:** 2026-12-22
-- **Alcance:** reglas de dominio y calendario de festivos. La API y la base de datos aún no existen, así que no están cubiertas por esta medición.
+- **Alcance:** extremo a extremo. Cada caso entra por el `POST`, se guarda en la base de datos y se lee con el `GET`. La base es H2 en memoria, con las mismas migraciones.
 - **Se compara:** código de resultado, monto aprobado y fecha de valoración, como texto exacto.
 
 ## Diferencias
@@ -54,11 +54,11 @@ Un cambio también exige actualizar la spec, las pruebas y las diferencias acept
 ## Lo que los casos dorados no cubren
 
 - **R03:** ningún caso lo espera. Lo cubren pruebas propias (P01, P08, P11) y los 4 casos de D1.
-- **R99:** ningún caso lo espera. Se probará con la consulta de la API.
+- **R99:** ningún caso lo espera. Lo cubre `SimulacionesApiTest` con la consulta de un id inexistente.
 
 ## Cómo repetirlo
 
-`ParidadLegadoTest` ejecuta los 200 casos, escribe la salida y falla si las diferencias no son exactamente estas 9. No necesita base de datos.
+`ParidadLegadoTest` ejecuta los 200 casos, escribe la salida y falla si las diferencias no son exactamente estas 9. No necesita una base de datos levantada a mano.
 
 ```bash
 cd service && mvn -B test -Dtest=ParidadLegadoTest && cd ..
