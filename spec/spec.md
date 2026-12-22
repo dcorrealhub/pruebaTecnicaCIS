@@ -230,3 +230,25 @@ Comportamientos que se conservan o quedan pendientes a propósito.
 - COD es la versión que hoy corre en producción y GOL es su salida real.
 - El servicio nuevo recibe los datos de la solicitud; no lee `RETCESPF`. Por eso `R99` queda en la consulta.
 - El calendario tiene mantenimiento anual con responsable definido.
+
+## 12. Seguridad
+
+- **Datos personales:** el modelo, las pruebas y los logs no incluyen datos que identifiquen al afiliado.
+- **Logs:** no registran saldos, embargos, matrícula ni montos.
+- **Validación de entradas:** se valida en la capa de entrada; un error de formato responde `400` con un
+  mensaje genérico, sin reflejar la entrada ni detalles internos.
+- **Secretos:** ninguno en el repositorio; las credenciales van por variables de entorno.
+- **Embargos:** la regla D-01 es orientativa hasta que la valide el área jurídica o de cumplimiento.
+
+## 13. Dependencias, riesgos y Definition of Done
+
+**Dependencias:** el calendario de festivos necesita mantenimiento anual, con responsable asignado.
+
+**Riesgos:** si el calendario no se actualiza antes de 2028, las valoraciones posteriores al día 25 que
+caigan fuera de cobertura devolverán error.
+
+**Definition of Done:**
+
+- Paridad demostrada: 200/200 en modo legado y 191/200 en modo objetivo, con las 9 diferencias explicadas.
+- Pruebas en verde.
+- Pipeline en verde.
