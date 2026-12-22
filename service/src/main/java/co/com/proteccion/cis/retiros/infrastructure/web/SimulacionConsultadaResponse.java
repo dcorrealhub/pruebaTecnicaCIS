@@ -20,4 +20,10 @@ public record SimulacionConsultadaResponse(
         return new SimulacionConsultadaResponse(simulacion.id(), simulacion.fechaRadicacion(), simulacion.motivo(),
                 resultado.codigo().name(), resultado.montoAprobado(), resultado.fechaValoracion().orElse(null));
     }
+
+    /** Omite el monto: Spring escribe la respuesta en los logs de depuración. */
+    @Override
+    public String toString() {
+        return "SimulacionConsultadaResponse[id=" + id + ", codigoResultado=" + codigoResultado + "]";
+    }
 }

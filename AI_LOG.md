@@ -20,6 +20,8 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R3 | La API solo acepta fechas con años de 1 a 9999 | Años mayores desbordan el cálculo de la fecha y la base de datos |
 | R3 | De un error inesperado solo se registra el tipo de la excepción | Los mensajes de la base de datos pueden incluir los valores de la fila. Cuesta diagnóstico |
 | R3 | `revisor-seguridad` (sobre `f093ef9`) rechazó la API y corregí sus dos hallazgos: un monto como `1e2147483647` burlaba `@Digits` y daba `500`; `motivo` admitía el carácter nulo, que PostgreSQL no guarda | Reproducidos con pruebas en rojo antes de corregir; las pruebas anteriores no cubrían esos extremos y H2 acepta el carácter nulo |
+| R3 | El `422` por calendario sin cobertura aplica solo cuando hay que consultar el calendario (desde el día 26); el código no cambia | RN-12 fija "mismo día" hasta el 25, y exigir cobertura ahí cambiaría la regla y la paridad con el legado |
+| R3 | Verificado contra PostgreSQL (corrido por el candidato): el `POST` del caso C003 dio `A00`, `1300000` y valoración `2025-02-08`; el `GET` devolvió el mismo resultado, sin saldos ni embargos | Las pruebas automáticas solo usan H2 |
 
 ## Salidas de la IA que rechacé
 

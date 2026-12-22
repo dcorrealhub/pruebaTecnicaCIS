@@ -91,6 +91,10 @@ class SimulacionApiTest {
             "valorMatricula,  1e2147483647",
             "montoSolicitado, 1e2147483647",
             "motivo,          \"\\u0000\"",
+            "motivo,          \"\\ud800\"",
+            "fechaRadicacion, 20249",
+            "fechaRadicacion, '[2025,6,10]'",
+            "fechaAfiliacion, 18276",
             "montoSolicitado, 10.5",
             "motivo,          \"ABC\"",
             "motivo,          null",
@@ -145,6 +149,17 @@ class SimulacionApiTest {
                 .doesNotContain("123456");
     }
 
+    @Test
+    void unClienteQueNoAceptaJsonNoCreaLaSimulacion() throws Exception {
+        long antes = simulacionesGuardadas();
+
+        mvc.perform(post(RUTA).contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_XML)
+                        .content(json(peticion())))
+                .andExpect(status().isNotAcceptable());
+
+        assertThat(simulacionesGuardadas()).isEqualTo(antes);
+    }
+
     private static Map<String, String> peticion() {
         Map<String, String> campos = new LinkedHashMap<>();
         campos.put("fechaRadicacion", "\"2025-06-10\"");
@@ -158,10 +173,13 @@ class SimulacionApiTest {
     }
 
     private ResultActions enviar(Map<String, String> campos) throws Exception {
-        String json = campos.entrySet().stream()
+        return mvc.perform(post(RUTA).contentType(MediaType.APPLICATION_JSON).content(json(campos)));
+    }
+
+    private static String json(Map<String, String> campos) {
+        return campos.entrySet().stream()
                 .map(campo -> "\"" + campo.getKey() + "\":" + campo.getValue())
                 .collect(Collectors.joining(",", "{", "}"));
-        return mvc.perform(post(RUTA).contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
     private long simulacionesGuardadas() {

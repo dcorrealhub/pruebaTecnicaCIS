@@ -3,6 +3,7 @@ package co.com.proteccion.cis.retiros.infrastructure.web;
 import java.util.Objects;
 import java.util.UUID;
 
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,7 +22,7 @@ public class SimulacionQueryController {
         this.handler = Objects.requireNonNull(handler, "handler");
     }
 
-    @GetMapping("/{id}")
+    @GetMapping(path = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public SimulacionConsultadaResponse consultar(@PathVariable UUID id) {
         return handler.ejecutar(id)
                 .map(SimulacionConsultadaResponse::de)

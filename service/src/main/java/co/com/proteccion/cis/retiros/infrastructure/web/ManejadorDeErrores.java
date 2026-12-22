@@ -25,6 +25,9 @@ public class ManejadorDeErrores extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(Exception error, Object cuerpo, HttpHeaders cabeceras,
             HttpStatusCode estado, WebRequest peticion) {
+        if (estado.is5xxServerError()) {
+            registrarTipo(error);
+        }
         String mensaje = estado.is4xxClientError() ? SOLICITUD_NO_VALIDA : "No fue posible procesar la solicitud";
         return new ResponseEntity<>(ErrorResponse.de(mensaje), cabeceras, estado);
     }
@@ -53,7 +56,11 @@ public class ManejadorDeErrores extends ResponseEntityExceptionHandler {
      */
     @ExceptionHandler(Exception.class)
     ResponseEntity<ErrorResponse> inesperado(Exception error) {
-        LOG.error("Error no controlado de tipo {}", error.getClass().getName());
+        registrarTipo(error);
         return ResponseEntity.internalServerError().body(ErrorResponse.de("No fue posible procesar la solicitud"));
+    }
+
+    private static void registrarTipo(Exception error) {
+        LOG.error("Error no controlado de tipo {}", error.getClass().getName());
     }
 }

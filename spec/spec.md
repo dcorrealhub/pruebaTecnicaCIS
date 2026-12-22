@@ -109,8 +109,9 @@ Contrato:
   como en rechazo de negocio (`R01` a `R04`).
 - `GET /api/v1/retiros-parciales/simulaciones/{id}` (consulta): `200`, o `404` con `R99`.
 - Error de formato: `400` con mensaje genérico, sin reflejar la entrada.
-- Valoración fuera de los años con calendario (2023-2027): el `POST` responde `422` con mensaje fijo, sin
-  devolver la fecha recibida, y no persiste la simulación.
+- Calendario sin cobertura (fuera de 2023-2027): el `422` aplica solo cuando hay que consultar el calendario,
+  es decir, con radicación desde el día 26. El `POST` responde con mensaje fijo, sin devolver la fecha
+  recibida, y no persiste la simulación. Hasta el día 25 la fecha de valoración es la de radicación (RN-12).
 - Los logs no incluyen saldos, embargos ni montos.
 
 ## 6. Casos borde
@@ -128,7 +129,7 @@ Contrato:
 | Monto y motivo inválidos a la vez | `R04` | No |
 | Afiliación posterior a la radicación | `VI`: `R02`; `ED`: continúa | No |
 | Saldo, embargos o matrícula negativos | `400` (nuevo; el legado no valida) | No |
-| Valoración fuera de los años con calendario (2023-2027) | Error explícito, sin fecha calculada | No |
+| Radicación desde el día 26 con valoración fuera de los años con calendario (2023-2027) | Error explícito, sin fecha calculada | No |
 
 Los casos sin cobertura en GOL requieren prueba unitaria propia. El calendario objetivo une la tabla
 del programa (2023-2024) con CAL (2025-2027).

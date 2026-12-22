@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.stream.Stream;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+
 import co.com.proteccion.cis.retiros.domain.model.SolicitudRetiro;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Digits;
@@ -17,17 +19,17 @@ import jakarta.validation.constraints.Size;
  * cero (R04) son resultados de negocio. Los límites de dígitos son los del registro legado.
  */
 public record SimulacionRequest(
-        @NotNull LocalDate fechaRadicacion,
-        @NotNull @Size(max = 2) @Pattern(regexp = SIN_CARACTER_NULO) String motivo,
-        @NotNull LocalDate fechaAfiliacion,
+        @NotNull @JsonDeserialize(using = FechaIsoDeserializer.class) LocalDate fechaRadicacion,
+        @NotNull @Size(max = 2) @Pattern(regexp = TEXTO_ALMACENABLE) String motivo,
+        @NotNull @JsonDeserialize(using = FechaIsoDeserializer.class) LocalDate fechaAfiliacion,
         @NotNull @PositiveOrZero @Digits(integer = DIGITOS_ENTEROS, fraction = 2) BigDecimal saldoDisponible,
         @NotNull @PositiveOrZero @Digits(integer = DIGITOS_ENTEROS, fraction = 2) BigDecimal valorEmbargos,
         @NotNull @PositiveOrZero @Digits(integer = DIGITOS_ENTEROS, fraction = 0) BigDecimal valorMatricula,
         @NotNull @Digits(integer = DIGITOS_ENTEROS, fraction = 0) BigDecimal montoSolicitado) {
 
     private static final int DIGITOS_ENTEROS = 13;
-    /** PostgreSQL no admite el carácter nulo en columnas de texto. */
-    private static final String SIN_CARACTER_NULO = "[^\\x00]*";
+    /** Excluye el carácter nulo, que PostgreSQL no admite, y los sustitutos UTF-16 sueltos, que se alteran al guardar. */
+    private static final String TEXTO_ALMACENABLE = "[^\\x00\\p{Cs}]*";
     private static final int ANIO_MINIMO = 1;
     private static final int ANIO_MAXIMO = 9999;
 
