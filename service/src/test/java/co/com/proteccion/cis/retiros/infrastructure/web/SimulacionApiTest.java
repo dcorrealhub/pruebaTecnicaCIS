@@ -62,6 +62,8 @@ class SimulacionApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.motivo").value("VI"))
                 .andExpect(jsonPath("$.codigoResultado").value("A00"))
+                .andExpect(jsonPath("$.montoAprobado").value(123456))
+                .andExpect(jsonPath("$.fechaValoracion").value("2025-06-10"))
                 .andExpect(content().string(not(containsString("saldoDisponible"))));
     }
 
@@ -84,6 +86,11 @@ class SimulacionApiTest {
             "valorEmbargos,   -1",
             "valorMatricula,  -1",
             "saldoDisponible, 1e1000000000",
+            "saldoDisponible, 1e2147483647",
+            "valorEmbargos,   1e2147483647",
+            "valorMatricula,  1e2147483647",
+            "montoSolicitado, 1e2147483647",
+            "motivo,          \"\\u0000\"",
             "montoSolicitado, 10.5",
             "motivo,          \"ABC\"",
             "motivo,          null",

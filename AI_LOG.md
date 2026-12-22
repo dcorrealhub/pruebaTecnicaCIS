@@ -19,6 +19,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R3 | La consulta devuelve fecha, motivo, código, monto aprobado y fecha de valoración, sin saldo, embargos, matrícula ni monto solicitado | No exponer datos financieros que la consulta no necesita |
 | R3 | La API solo acepta fechas con años de 1 a 9999 | Años mayores desbordan el cálculo de la fecha y la base de datos |
 | R3 | De un error inesperado solo se registra el tipo de la excepción | Los mensajes de la base de datos pueden incluir los valores de la fila. Cuesta diagnóstico |
+| R3 | `revisor-seguridad` (sobre `f093ef9`) rechazó la API y corregí sus dos hallazgos: un monto como `1e2147483647` burlaba `@Digits` y daba `500`; `motivo` admitía el carácter nulo, que PostgreSQL no guarda | Reproducidos con pruebas en rojo antes de corregir; las pruebas anteriores no cubrían esos extremos y H2 acepta el carácter nulo |
 
 ## Salidas de la IA que rechacé
 
