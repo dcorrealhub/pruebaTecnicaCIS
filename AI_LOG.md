@@ -9,12 +9,17 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R1 | Mandan el código legado y los casos dorados sobre el documento funcional | Coinciden entre sí en 200/200; el documento es de 2016 y está incompleto |
 | R1 | Corregir el `%ABS` del neto (4 casos) y los festivos vencidos (5 casos) | Son defectos: aprueba sin saldo y valora en festivos. Paridad esperada 191/200 |
 | R1 | Conservar el truncado y la antigüedad por meses del legado | Son ambigüedades, no defectos claros. Quedan como supuestos y preguntas al panel |
+| R2 | El hook revisa todo el árbol de trabajo, no solo el stage, y bloquea si no puede verificar | En `git add . && git commit` el stage aún está vacío cuando corre el hook |
+| R2 | El subagente revisor no tiene Bash | Con Bash podría modificar archivos. Recibe el diff en un archivo |
+| R2 | El comparador de paridad es un solo archivo Java sin dependencias | Java 21 ya es requisito. Archivos y columnas llegan por argumento, así sirve para otras migraciones |
+| R2 | Probar el hook con sesiones reales en clones temporales | Permite usar secretos falsos y pruebas rotas sin dejarlos en el historial. Un primer intento falló y dejó archivos de prueba en el stage de este repo; el hook impidió el commit y se limpiaron |
 
 ## Salidas de la IA que rechacé
 
 | Reto | Qué propuso la IA | Por qué la rechacé | Cómo lo verifiqué |
 | --- | --- | --- | --- |
-| | | | |
+| R1 | Trabajar sobre `main` y hacer ahí el commit `R1: 📝docs(MAIN): add RETCES01 specification` | Los 4 retos van en mi rama, sin commits ni push a `main` | `git status` y `git log origin/main..main`: sin commits míos en `main`. Trabajo en `prueba/saul-echeverri` |
+| R1 | Dar por lista la primera versión de la spec | Pedí la evidencia y los casos de cada contradicción, los 9 casos distintos por id y las reglas pendientes del panel marcadas | Simulación en Python de las reglas de la spec: 191/200, con exactamente esos 9 casos |
 
 ## Correcciones manuales al código
 

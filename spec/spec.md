@@ -1,6 +1,6 @@
 # Especificación: simulación de retiro parcial de cesantías (RETCES01)
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** ninguna
 > **Fecha:** 2026-12-22
 > **Objetivo:** Definir el servicio que reemplaza a `RETCES01` con paridad funcional demostrada contra los 200 casos dorados.
