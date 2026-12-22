@@ -38,8 +38,8 @@ Reglas que parecen errores pero son intencionales. No las "arregles":
 | | Objetivo (producción) | Legado (solo paridad) |
 | --- | --- | --- |
 | Embargos ≥ saldo | `R03` | `abs(saldo − embargos)`; `R03` solo si es 0 |
-| Festivos | 2023-2024 del programa + CSV 2025-2027 | Solo 2023-2024 |
-| Fuera de 2023-2027 | Error explícito | Solo excluye fines de semana |
+| Festivos que reconoce | 2023-2024 del programa + CSV 2025-2027 | Solo 2023-2024 del programa |
+| Años sin festivos cargados | Fuera de 2023-2027: error explícito | Antes de 2023 y desde 2025: salta solo fines de semana |
 | Golden esperado | 191/200 | 200/200 |
 
 - Los modos difieren **solo** en la política de saldo neto y en el calendario.
@@ -47,6 +47,8 @@ Reglas que parecen errores pero son intencionales. No las "arregles":
   entorno ni parámetro de API que lo active en el servicio: aprueba retiros sobre dinero embargado.
 - Las 9 diferencias del modo objetivo son C024, C030, C034, C061, C080, C109, C115, C170 y C188. La prueba
   de paridad falla si la lista cambia.
+- `reports/paridad.md` lo genera esa prueba con `mvn -B verify` en `service/target/` y falla si el versionado
+  difiere, indicando el comando para copiarlo. Debe hallar el golden sin depender de la carpeta de ejecución.
 
 ## Arquitectura
 
