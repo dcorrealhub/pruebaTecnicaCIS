@@ -7,6 +7,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | Reto | Decisión | Por qué |
 | --- | --- | --- |
 | R2 | El modo legado solo se puede activar desde las pruebas | Evitar que el modo legado, que aprueba retiros con embargos mayores al saldo, se pueda encender en producción |
+| R2 | La skill `paridad-golden` se redactó con `anthropic-skills:skill-creator` (de Anthropic) como guía, sin correr sus evaluaciones ni copiar archivos suyos al repo | Dejar trazable la herramienta. Las evaluaciones no tenían contra qué correr: la prueba de paridad llega en R3 |
 
 ## Salidas de la IA que rechacé
 
