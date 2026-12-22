@@ -10,6 +10,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R1 | Un rechazo de negocio (R01-R04) responde 201; datos mal formados, 400; id inexistente, 404 con R99. Propuesta de la IA, aprobada por el candidato. | Un rechazo es un resultado válido de la simulación, no un error de la petición. |
 | R1 | Del flujo de trabajo previo del candidato solo se toman buenas prácticas generales. | Decisión del candidato: el arnés debe ser propio de este repositorio. |
 | R1 | Precedencia: casos dorados > código > documento. Hipótesis del candidato, confirmada con evidencia. | Las reglas del RPG simuladas dan 200/200; las del documento rompen casos (ADR 0001). |
+| R1 | Replicar el legado en embargo, festivos, antigüedad y decimales (ADR 0001, opción A). Recomendación de la IA, aceptada por el candidato. | Una copia fiel permite que cualquier diferencia señale un error de la migración. |
 
 ## Salidas de la IA que rechacé
 
@@ -39,6 +40,22 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - **Resultado:** `spec/spec.md` y `docs/adr/0001-paridad-antes-que-correccion.md`, pendientes de revisión del candidato.
 - **Evidencia:** esqueleto compilado con `mvn verify`, 1 prueba en verde.
 - **No verificado:** los casos borde marcados "No" en la sección 6 salen de leer el código; no hay un AS400 donde ejecutarlos.
+
+### P-03 · Análisis de alternativas en el ADR
+
+- **Petición:** Analiza en el ADR las alternativas válidas para cada decisión, con rigor y cautela en lo que se afirma, y preséntalas para que yo decida cuáles aceptar.
+- **Prompt mejorado:** comparar por decisión las opciones reales, con recomendación y riesgo, y dejar la elección al candidato. *Añadido por la IA:* medir cada alternativa contra los 200 casos.
+- **Resultado:** ADR 0001 reescrito con una decisión general y cuatro puntuales. Vuelve a estado "propuesto": la primera versión decía "aceptado" sin aceptación explícita del candidato.
+- **Evidencia:** script temporal. Replicar 200/200; seguir el documento 167; corregir embargo, antigüedad y festivos 186.
+- **No verificado:** las cifras aún no se han confirmado con el servicio Java.
+
+### P-04 · Embargo mayor que el saldo (D-1)
+
+- **Petición:** Analiza a fondo la decisión D-1 y dame tu opinión. Acepto la opción A; retoma los entregables del Reto 1 para cerrarlo.
+- **Prompt mejorado:** examinar el valor absoluto del saldo neto, su origen y su efecto al crecer el embargo, y contrastar la especificación con lo que pide el reto. *Añadido por la IA:* contrastar la causa anotada en el comentario del programa.
+- **Resultado:** ADR 0001 aceptado con D-1 ampliado. En la especificación, caso borde CB-17 y pregunta P-1 más precisa.
+- **Evidencia:** cálculo con la fórmula del programa: con saldo de 10.000.000 y embargo de 30.000.000, el máximo es 18.000.000.
+- **No verificado:** la causa real de la caída de 2016.
 
 ## Prompts o patrones que funcionaron
 
