@@ -8,18 +8,21 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | --- | --- | --- |
 | R1 | Rama `feature/RETCES01-felipecano`. La IA propuso un nombre más largo; el candidato lo ajustó. | Identifica el programa y al autor, y no se confunde con la rama del PR del reto 4. |
 | R1 | Un rechazo de negocio (R01-R04) responde 201; datos mal formados, 400; id inexistente, 404 con R99. Propuesta de la IA, aprobada por el candidato. | Un rechazo es un resultado válido de la simulación, no un error de la petición. |
-| R1 | Del flujo de trabajo previo del candidato solo se toman buenas prácticas generales. | Decisión del candidato: el arnés debe ser propio de este repositorio. |
+| R1 | Del flujo de trabajo previo del candidato solo se toman buenas prácticas generales. | El candidato propuso usarlo como base y luego limitó su alcance: el arnés debe ser propio de este repositorio. La IA ya había excluido sus skills y agentes en el plan. |
 | R1 | Precedencia: casos dorados > código > documento. Hipótesis del candidato, confirmada con evidencia. | Las reglas del RPG simuladas dan 200/200; las del documento rompen casos (ADR 0001). |
 | R1 | Replicar el legado en embargo, festivos, antigüedad y decimales (ADR 0001, opción A). Recomendación de la IA, aceptada por el candidato. | Una copia fiel permite que cualquier diferencia señale un error de la migración. |
 | R2 | Tres skills, una por etapa: especificar, construir y verificar paridad. Propuesta de la IA, a quien el candidato delegó la cantidad. | El comando las encadena; ninguna queda sin uso. |
 | R2 | Dos subagentes en lugar de uno: paridad y arquitectura, y seguridad. La IA había recomendado uno solo y cambió su propuesta. | Un foco claro por revisor y motivos de rechazo que no se mezclan. |
 | R2 | Las validaciones del commit van en hooks de Git; el hook de Claude impide saltárselos. | También aplican a los commits hechos a mano. |
+| R3 | Corregir embargo mayor que el saldo y festivos; conservar la antigüedad (ADR 0002). Decisión del candidato, que reemplaza en parte la opción A. | No aprobar dinero sin saldo ni valorar en festivos; las 9 diferencias quedan explicadas. |
 
 ## Salidas de la IA que rechacé
 
 | Reto | Qué propuso la IA | Por qué la rechacé | Cómo lo verifiqué |
 | --- | --- | --- | --- |
-| | | | |
+| R1 | Replicar el valor absoluto del embargo y los festivos desactualizados (ADR 0001, opción A). | Aprobaba dinero sin saldo y valoraba en festivos. Primero acepté la recomendación; la cambié en el Reto 3 (ADR 0002). | `ParidadTest`: cambian 4 casos por embargo y 5 por festivos, explicados en `reports/paridad.md`. |
+| R1 | Las primeras preguntas al panel. | Pedí replantearlas para que no fueran obvias; la IA reconoció que dos se respondían leyendo el repositorio. | Las preguntas replanteadas tampoco quedaron bien: la revisión de negocio halló que una sugería la respuesta y que dos mezclaban preguntas. Se reescribieron (P-08). |
+| R2/R3 | Skills y `/migrar` atados a Spring Boot, Maven y Flyway. | Pedí que no se limitaran a Spring Boot, tras una observación del reviewer. | El método quedó general y lo propio del stack está en `CLAUDE.md` (`docs/deuda.md`, DA-1). |
 
 ## Correcciones manuales al código
 
@@ -110,6 +113,16 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - **Revisión con los agentes:** ambos aprueban con observaciones. *Aceptado:* fijar las fechas exactas tras un festivo, proteger la capa web, restringir el motivo en `V2` y corregir documentos desactualizados. *Descartado:* el posible error 500 por un cero con exponente enorme, porque en PostgreSQL responde 201; y limitar el año 9999, sin efecto práctico.
 - **Qué falló la IA y cómo se detectó:** generó mal el archivo de festivos; el servicio se negó a arrancar y las pruebas fallaron.
 - **No verificado:** la prueba de carga fue corta y en un solo equipo; no mide capacidad real.
+
+### P-11 · Reto 4, revisión del PR
+
+- **Petición:** Contrasta mis hallazgos sobre el PR de auditoría con los de los agentes, resume o descarta según la evidencia y documenta la revisión.
+- **Prompt mejorado:** lanzar los dos agentes en paralelo y separar lo que encontró cada quien. *Añadido por la IA:* comprobar los hallazgos ejecutando el PR en un clon desechable con PostgreSQL.
+- **Resultado:** `reviews/pr-auditoria.md` propone pedir cambios, con 17 hallazgos: 4 críticos, 8 altos y 5 medios o bajos.
+- **Evidencia:** un `POST` manipulado borró filas aunque respondió 500, y otro devolvió datos de la base. Al integrar el PR con esta rama fallan 61 de 114 pruebas.
+- **Qué corrigió el candidato:** la revisión afirmaba, también en su lista inicial, que el PR incumplía por no auditar simulaciones. La IA no había leído la descripción del PR. Esta dice que registra "cada consulta hecha por soporte". El incumplimiento real es que `/total` y las consultas fallidas no se registran; además, el título y la descripción no coinciden.
+- **Limitación:** el informe del agente de seguridad cita la lista del candidato; la comparación no es del todo independiente.
+- **No verificado:** si la contraseña sigue vigente y cómo se comporta el pipeline de GitHub con este PR.
 
 ## Prompts o patrones que funcionaron
 
