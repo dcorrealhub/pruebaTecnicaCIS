@@ -6,7 +6,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 
 | Reto | Decisión | Por qué |
 | --- | --- | --- |
-| | | |
+| R2 | El modo legado solo se puede activar desde las pruebas | Evitar que el modo legado, que aprueba retiros con embargos mayores al saldo, se pueda encender en producción |
 
 ## Salidas de la IA que rechacé
 
