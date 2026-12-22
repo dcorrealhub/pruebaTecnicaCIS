@@ -12,12 +12,17 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R1 | Antigüedad por meses calendario, como el RPG, y no por año cumplido. | "Un año" es ambiguo en el documento. Exigirlo exacto rechazaría 5 casos hoy aprobados. Yo elegí; queda como pregunta al negocio. |
 | R1 | Aceptar una paridad esperada de 191/200, con 9 diferencias explicadas. | Los casos dorados son la salida del legado e incluyen sus defectos. Es consecuencia de las dos primeras decisiones. |
 | R1 | Contrato propuesto por la IA: R01 a R04 responden 201, R99 es un 404, un año sin festivos da 422 y los saldos negativos dan 400. | El legado no define una API. Un rechazo es un resultado válido, y un calendario faltante no debe pasar en silencio. |
+| R2 | Arquitectura limpia con enfoque hexagonal, dominio primero, CQRS y SOLID como reglas en `CLAUDE.md`. | Lo definí yo: separa consultas de mutaciones y mantiene las reglas de negocio independientes del framework. |
+| R2 | Skill enfocada en paridad y en pruebas unitarias fuertes. | Lo definí yo: el dorado no cubre R03, R99 ni varios casos borde, así que la paridad sola no basta. |
+| R2 | El bloqueo de secretos corre en Claude Code y también como pre-commit de git. | Propuesta de la IA: un hook solo de Claude Code no cubre los commits hechos desde la terminal. |
+| R2 | Declarar las 9 diferencias aceptadas en `spec/diferencias-paridad.csv`. | Propuesta de la IA: el comparador falla ante cualquier diferencia que no esté declarada. |
 
 ## Salidas de la IA que rechacé
 
 | Reto | Qué propuso la IA | Por qué la rechacé | Cómo lo verifiqué |
 | --- | --- | --- | --- |
-| | | | |
+| R2 | Subagente revisor enfocado en paridad (`revisor-paridad`). | Prioricé la seguridad: el agente quedó como `revisor-seguridad`, y la paridad la cubre la skill. | El agente tiene lista OWASP y 8 criterios de rechazo. Aún no se ha ejecutado sobre código real. |
+| R2 | Hook que bloqueara commits con secretos **o con pruebas en rojo**. | Lo limité a secretos, un foco único. Las pruebas las exigen `/migrar-regla` y CI. | 9 pruebas automáticas y un bloqueo en vivo con un token falso, desde Claude Code y desde git. |
 
 ## Correcciones manuales al código
 
@@ -30,3 +35,4 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - R1: antes de escribir la especificación, pedir un modelo ejecutable del RPG y correrlo contra los 200 casos. Permitió medir cuántos casos cambia cada contradicción y decidir con datos.
 - R1: la IA presenta cada contradicción con opciones e impacto, y la decisión la tomo yo.
 - R1: verificar con un script que las tablas de la especificación coinciden con `golden/casos.csv`.
+- R2: pedirle a la IA que pruebe el arnés en vivo y no solo que lo escriba: un token falso para el hook y resultados alterados a propósito para el comparador.
