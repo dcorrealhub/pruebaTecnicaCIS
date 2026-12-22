@@ -19,6 +19,8 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R3 | Separar la lectura de la escritura también en los puertos: `RepositorioSimulaciones` guarda y `LectorSimulaciones` consulta. | Propuesta de la IA para cumplir CQRS: la consulta no pasa por las reglas del dominio. |
 | R3 | No convertir tipos en la entrada: un número como texto o una fecha con hora responden 400. | Pedí validar tipos y formatos. Por defecto Jackson los convierte en silencio. |
 | R3 | Corregir tres hallazgos de `revisor-seguridad`: límite del cuerpo, `no-store` y causa del error en el log. | La IA los verificó con pruebas que fallaban antes de la corrección. |
+| R4 | Rechazar el PR #1 de auditoría. | La IA lo recomendó y yo lo confirmé: expone una credencial publicada, permite leer y borrar la base sin autenticarse y no audita las simulaciones. |
+| R4 | Separar en `reviews/pr-auditoria.md` lo que encontré yo, el agente y el asistente. | Encontré cuatro hallazgos: dependencia de infraestructura, usuario sin columna, contraseña en el perfil dev y prueba desactivada. El agente también los reportó. |
 
 ## Salidas de la IA que rechacé
 
@@ -27,6 +29,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R2 | Subagente revisor enfocado en paridad (`revisor-paridad`). | Prioricé la seguridad: el agente quedó como `revisor-seguridad`, y la paridad la cubre la skill. | El agente tiene lista OWASP y 8 criterios de rechazo. En R3 revisó el servicio: 2 hallazgos medios y 3 bajos. |
 | R2 | Hook que bloqueara commits con secretos **o con pruebas en rojo**. | Lo limité a secretos, un foco único. Las pruebas las exigen `/migrar-regla` y CI. | 9 pruebas automáticas y un bloqueo en vivo con un token falso, desde Claude Code y desde git. |
 | R3 | `revisor-seguridad` pidió no registrar el id de la simulación en el log. | La IA propuso descartarlo y yo lo confirmé: el id es lo que permite rastrear una simulación y el log no lleva montos. El riesgo de fondo es la falta de autenticación. | Una prueba comprueba que el log no contiene montos, saldos ni valores recibidos. |
+| R4 | `revisor-seguridad` calificó como baja la dependencia de `application` hacia `infrastructure`. | La IA propuso subirla a media y yo lo confirmé: incumple una regla de arquitectura del proyecto. | Al integrar el PR con el servicio, `ArquitecturaTest` falla. |
 
 ## Correcciones manuales al código
 
@@ -42,3 +45,5 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - R2: pedirle a la IA que pruebe el arnés en vivo y no solo que lo escriba: un token falso para el hook y resultados alterados a propósito para el comparador.
 - R3: introducir errores a propósito y ver si las pruebas fallan. La paridad sola dejó pasar 2 de 12; las unitarias detectaron los 12.
 - R3: darle al agente revisor el alcance, no las conclusiones. Encontró que un texto de varios MB se cargaba en memoria antes de validarse.
+- R4: ejecutar los ataques en una base desechable, no solo leer el código. El borrado de la auditoría por inyección pasó de probable a confirmado.
+- R4: el hook de secretos bloqueó un commit por un falso positivo en la transcripción. En vez de evadirlo, la IA corrigió el patrón e hizo que la exportación censure con el mismo criterio del bloqueo, con pruebas.
