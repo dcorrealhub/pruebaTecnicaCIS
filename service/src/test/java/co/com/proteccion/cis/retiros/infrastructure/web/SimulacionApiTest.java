@@ -147,6 +147,15 @@ class SimulacionApiTest {
         assertThat(filas()).isEqualTo(filas);
     }
 
+    @Test
+    @DisplayName("AC-14: los mensajes de validación salen en español, sin importar el idioma del cliente o del servidor")
+    void mensajesEnEspanol() throws Exception {
+        mvc.perform(post(RUTA).contentType(MediaType.APPLICATION_JSON).header("Accept-Language", "en")
+                        .content(VALIDA.replace("22212395.12", "-1")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores[0].mensaje").value("debe ser mayor que o igual a 0"));
+    }
+
     @ParameterizedTest(name = "motivo {0}")
     @ValueSource(strings = {"'", "--", "';", "%"})
     @DisplayName("Inyección SQL: el motivo se guarda como dato y no altera la sentencia")
