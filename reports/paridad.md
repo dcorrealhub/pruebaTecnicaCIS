@@ -17,6 +17,10 @@ valoración de cada caso.
 La prueba falla si cambia el número de casos o si aparece una sola diferencia, e imprime el resultado:
 `PARIDAD: 200 casos, 200 coinciden, 0 difieren`.
 
+**Servicio completo.** El 22/12/2026 se ejecutó el caso C001 por la API contra PostgreSQL 16. Respondió
+`A01`, 98.798.321 y 24/09/2025, igual que el legado. Es una comprobación puntual del montaje; la paridad
+la demuestra la prueba automática.
+
 **Qué no prueba este 100%.** Ningún caso dorado ejercita `R03`, `R99` ni los festivos de 2023 y 2024
 (DT-10). Se cubren aparte:
 
