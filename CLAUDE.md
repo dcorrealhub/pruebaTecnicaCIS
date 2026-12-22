@@ -45,17 +45,19 @@ Clean Architecture con enfoque hexagonal, bajo `co.com.proteccion.cis.retiros`. 
 | --- | --- | --- |
 | `domain/model` | Entidades, value objects y reglas | Solo JDK |
 | `domain/port` | Interfaces que el dominio necesita: repositorio, festivos | `domain/model` |
+| `domain/service` | Reglas que combinan modelo y puertos: simulador, fecha de valoración | `domain` |
 | `application/command` | Handlers que modifican estado | `domain` |
-| `application/query` | Handlers de solo lectura | `domain` |
+| `application/query` | Handlers de solo lectura, modelo de lectura y su puerto | `domain` |
 | `infrastructure/web` | Controladores, DTOs, manejo de errores | `application`, `domain` |
-| `infrastructure/persistence` | Adaptadores de los puertos con JDBC | `domain` |
+| `infrastructure/persistence`, `calendario` | Adaptadores de los puertos: JDBC y CSV de festivos | `application`, `domain` |
+| `infrastructure/config` | Beans que conectan todo | Todas |
 
-- **Dominio puro:** sin Spring, Jackson, Jakarta ni JDBC. Los beans se declaran en `infrastructure`.
+- **Dominio puro:** sin Spring, Jackson, Jakarta ni JDBC. Los beans se declaran en `infrastructure/config`. `ArquitecturaTest` lo verifica.
 - **CQRS:** un comando cambia estado y no sirve para consultar; una consulta nunca escribe. Handlers, modelos y controladores separados. `POST /api/v1/retiros-parciales/simulaciones` es el comando y `GET .../simulaciones/{id}` la consulta.
 - **SOLID:** una razón de cambio por clase; un motivo o regla nueva se agrega sin modificar las demás; puertos pequeños; dependencias por constructor hacia abstracciones.
 - No agregar abstracciones sin un uso actual.
 - Los DTO no llegan al dominio ni las entidades salen en la respuesta.
-- Persistencia con `spring-boot-starter-jdbc`, no JPA. No modificar `V1`; las migraciones deben servir en H2 y PostgreSQL 16. Usar `V1_1`: la rama `feature/auditoria-simulaciones` ocupa `V2`.
+- Persistencia con `spring-boot-starter-jdbc`, no JPA. No modificar `V1`; las migraciones deben servir en H2 y PostgreSQL 16. La tabla está en `V1_1` porque la rama `feature/auditoria-simulaciones` ocupa `V2`.
 
 ## Pruebas
 

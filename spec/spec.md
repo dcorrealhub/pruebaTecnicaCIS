@@ -82,12 +82,14 @@ Los montos usan `BigDecimal`, nunca `double`.
 | Campo API | Campo legado | Tipo | Validación de formato |
 | --- | --- | --- | --- |
 | `fechaRadicacion` | SOFECRAD | fecha ISO | Obligatoria |
-| `motivo` | SOMOTIVO | texto(2) | Obligatorio, máximo 2 caracteres |
+| `motivo` | SOMOTIVO | texto(2) | Obligatorio, 1 o 2 letras o números. Cualquier otro texto es un 400, no un R01 |
 | `fechaAfiliacion` | SOFECAFI | fecha ISO | Obligatoria |
 | `saldoDisponible` | SOSALDO | decimal(15,2) | Obligatorio, ≥ 0 |
 | `valorEmbargos` | SOEMBARG | decimal(15,2) | Obligatorio, ≥ 0 |
 | `valorMatricula` | SOMATRIC | decimal(13,0) | Obligatorio, ≥ 0; 0 si no aplica |
 | `montoSolicitado` | SOMONSOL | decimal(13,0) | Obligatorio; se admite ≤ 0 porque produce R04 |
+
+Las fechas solo se aceptan como texto `AAAA-MM-DD`, los montos como número JSON y el motivo como texto: no se convierten tipos. El cuerpo no puede superar unos 10 KB.
 
 | Salida | Campo legado | Tipo | Nota |
 | --- | --- | --- | --- |
@@ -107,9 +109,9 @@ Tabla `simulacion_retiro`: las entradas, las salidas y `fecha_creacion`. La migr
 | | Se necesita un año sin calendario de festivos | 422, no se guarda |
 | `GET /api/v1/retiros-parciales/simulaciones/{id}` | Existe | 200 con entradas y resultado |
 | | No existe | 404 con código `R99` |
-| | El id no es un UUID | 400 |
+| | El id no es un UUID en formato canónico | 400 |
 
-Un rechazo de negocio (R01 a R04) es un resultado válido de la simulación, no un error HTTP. Los errores usan `application/problem+json` y no exponen detalles internos.
+Un rechazo de negocio (R01 a R04) es un resultado válido de la simulación, no un error HTTP. Los errores usan `application/problem+json`, indican el campo y no exponen detalles internos ni los valores recibidos. Las respuestas de éxito llevan `Cache-Control: no-store`.
 
 ## 7. Casos borde
 
