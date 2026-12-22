@@ -83,6 +83,14 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - **Evidencia:** los tres fallos del hook se reprodujeron antes de corregirlos. `bash .githooks/pruebas/probar.sh`, 25 de 25 comprobaciones.
 - **No verificado:** los subagentes y `/migrar` siguen sin usarse sobre código real.
 
+### P-08 · Revisor de reglas de negocio
+
+- **Petición:** Crea un revisor que reciba todo el contexto del negocio, valide si las discrepancias del Reto 1 siguen vigentes y evalúe si las preguntas abiertas están pendientes y no son evidentes.
+- **Prompt mejorado:** crear el subagente `revisor-negocio`, de solo lectura, conectarlo a `/migrar` y usarlo sobre este repositorio. *Añadido por la IA:* ejecutarlo sin darle conclusiones previas ni acceso a esta bitácora.
+- **Resultado:** "lista con ajustes". Dos de las tres preguntas redactadas por la IA se reescribieron: una sugería la respuesta y ambas mezclaban dos preguntas. También apareció el caso borde CB-18 y dos incoherencias entre documentos.
+- **Evidencia:** los hallazgos incorporados se comprobaron en las líneas citadas antes de proponerlos; el candidato aprobó los ajustes.
+- **No verificado:** esta primera revisión la hizo un agente general con las instrucciones del revisor, porque el nuevo aún no había cargado en la sesión.
+
 ## Prompts o patrones que funcionaron
 
 - Pedir a la IA que mida cada hipótesis contra los 200 casos, en lugar de aceptar su lectura del RPG.
