@@ -224,29 +224,34 @@ Las preguntas originales se conservan como registro:
 > Cuando los embargos superan el saldo, el documento de 2016 pide rechazar, pero el programa aprueba: con saldo de 10 millones y embargo de 30, permite retirar hasta 18. En esta entrega, ¿el servicio debe conservar ese resultado o rechazar la solicitud?
 
 - Lo que confirma el repositorio: la intención escrita es rechazar con R03 (DOC:25).
-- Lo que falta: si se corrige en esta entrega.
+- Resuelto: se corrige y responde R03 (ADR 0002, D-1).
 
 **P-3. Antigüedad en vivienda (CT-03)**
 
 > Quien se afilia el 31/01/2025 y radica el 01/01/2026 se aprueba con 335 días. Quien se afilia el 01/01/2025 y radica el 31/12/2025 se rechaza con 364. ¿El negocio acepta ese efecto de contar meses calendario, o el año debe cumplirse por fecha exacta?
 
 - Lo que confirma el repositorio: se exige "mínimo un año" (DOC:22), sin decir cómo se cuenta.
-- Lo que falta: la forma de contarlo.
+- Resuelto: se cuenta por año y mes, como el legado (ADR 0002, D-3).
 
 **P-2. Vigencia del calendario (CT-04)**
 
 > Una solicitud radicada el 30/04/2026 se valora hoy el 01/05/2026, que es festivo, porque el programa solo tiene festivos hasta 2024. ¿El servicio debe reproducir esas fechas o usar los festivos de 2025 a 2027, aunque el resultado cambie frente al programa actual?
 
 - Lo que confirma el repositorio: FEST es el calendario "de referencia" (README).
-- Lo que falta: si reemplaza al del programa. Qué hacer cuando falte un año es el supuesto S-6.
+- Resuelto: se usa FEST para 2025 a 2027 (ADR 0002, D-2). Qué hacer cuando falte un año es el supuesto S-6.
 
 Lo que no tiene respuesta replica el legado (`docs/adr/0001-paridad-antes-que-correccion.md`).
 
-## 10. Supuestos sin confirmar
+## 10. Supuestos
 
-- **S-1.** Se conserva el truncamiento (CT-02): impacto máximo de 1 peso por solicitud.
-- **S-2.** Saldo, embargos o matrícula negativos responden 400. El legado los procesaría, pero GOLD no tiene casos. Es una decisión de contrato, no una regla del legado.
-- **S-3.** Todos los campos de entrada son obligatorios; en vivienda la matrícula se envía en 0, como en GOLD.
-- **S-4.** No se replica el cálculo de fin de semana para fechas anteriores al 2000-01-02: allí `%rem` da valores negativos y el programa no reconoce los sábados.
-- **S-5.** Si el máximo calculado es 0 pesos, se devuelve A01 con monto 0, como el legado (CB-12, CB-18). Ninguna fuente dice si debería ser un rechazo. Es la pregunta de reserva para el panel.
-- **S-6.** Si el calendario no tiene festivos de un año, solo se saltan fines de semana, como el legado. El calendario del servicio cubre de 2023 a 2027.
+Revisados el 22/12/2026, con el servicio construido. **Confirmado:** lo demuestran las fuentes. **Decidido:** ninguna fuente lo fija; se eligió y tiene pruebas. Ninguno bloquea esta entrega.
+
+| ID | Supuesto | Estado | Evidencia o lo que falta |
+| --- | --- | --- | --- |
+| S-1 | El 90 % se trunca a pesos (CT-02) | Confirmado | GOLD: con redondeo cambian 21 casos. Aceptado en el ADR 0001, D-4 |
+| S-2 | Saldo, embargos o matrícula negativos responden 400 | Decidido | GOLD no tiene negativos y el legado los procesaría. Prueba de AC-14 |
+| S-3 | Todos los campos son obligatorios | Decidido | GOLD siempre los trae todos. Prueba de AC-13 |
+| S-3 | En vivienda la matrícula se envía en 0 | Confirmado | GOLD: así llega en todos los casos de vivienda |
+| S-4 | Antes del 02/01/2000 se saltan los sábados, que el legado no reconoce | Decidido | No afecta GOLD, que es de 2025 y 2026. Prueba `valoraFueraDelCalendario` |
+| S-5 | Si el máximo es 0 pesos, responde A01 con monto 0 (CB-12, CB-18) | Confirmado | RPG y DOC coinciden: si se pide más del máximo, se aprueba el máximo (RPG:89-96, DOC:31). R03 solo aplica cuando no queda saldo neto (RPG:118, DOC:25). Hay pruebas; GOLD no tiene casos |
+| S-6 | En un año sin festivos cargados solo se saltan fines de semana | Decidido | Se mantiene como RPG:171, que solo salta las fechas cargadas. No afecta de 2023 a 2027. Antes de 2028 se debe cargar el calendario siguiente (`docs/deuda.md`, DL-4). Prueba `valoraFueraDelCalendario` |
