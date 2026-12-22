@@ -103,6 +103,7 @@ El legado actualiza la misma solicitud en cada ejecución. El servicio crea una 
 | CB-14 | Afiliación posterior a la radicación, vivienda | R02 (meses negativos) | No |
 | CB-15 | Motivo en minúsculas (`vi`) | R01 | No |
 | CB-16 | Radicación después del 25 con festivo de 2023-2024 | Salta el festivo | No: GOLD solo tiene 2025-2026 |
+| CB-17 | Embargo mayor que unas 2,1 veces el saldo | El máximo a retirar supera el propio saldo (CT-01) | No |
 
 Los marcados "No" se cubren en R3 con pruebas unitarias derivadas del RPG. Son lectura de código, no comportamiento observado.
 
@@ -200,11 +201,11 @@ Característica: Simulación de retiro parcial de cesantías
 
 Para el panel, por prioridad:
 
-- **P-1 (CT-01).** Cuando los embargos superan el saldo, el programa aprueba dinero. ¿El servicio debe conservarlo o rechazar con R03?
+- **P-1 (CT-01).** Cuando los embargos superan el saldo, el programa aprueba dinero, y a mayor embargo, mayor monto. ¿El servicio debe conservarlo o rechazar con R03?
 - **P-2 (CT-04).** El programa no tiene festivos posteriores a 2024. ¿El servicio debe conservar ese calendario o usar el de 2025-2027?
 - **P-3 (CT-03).** ¿"Mínimo un año" significa el año cumplido día a día o 12 meses calendario, como hoy?
 
-Mientras no haya respuesta se replica el legado. Un cambio aprobado actualiza primero esta especificación y se reporta como diferencia deliberada en `reports/paridad.md`.
+Mientras no haya respuesta se replica el legado (`docs/adr/0001-paridad-antes-que-correccion.md`). Un cambio aprobado actualiza primero esta especificación y se reporta como diferencia deliberada en `reports/paridad.md`.
 
 ## 10. Supuestos sin confirmar
 
