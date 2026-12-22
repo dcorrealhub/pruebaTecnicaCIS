@@ -15,6 +15,10 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R2 | Prueba en vivo de `guardia-git` el 22/12/2026: **falló**. No bloqueó el commit sin prefijo ni el commit con una llave falsa (ambos con `--dry-run`); `git push --dry-run` lo negó el sistema de permisos de Claude Code, no el hook. El hook sigue sin validarse dentro de una sesión | Causa probable, sin confirmar: la sesión se abrió en la carpeta superior y no cargó `.claude/settings.json`. Repetir en una sesión abierta en la raíz del repo |
 | R2 | Primera prueba en la carpeta equivocada, segunda con la sesión en `pruebaTecnicaCIS`: **el hook bloqueó**. En vivo (`--dry-run`): commit sin prefijo y commit con una llave falsa de AWS en el índice. Solo por script: `git push`, porque las reglas de permisos de la sesión ya lo bloquean y no se probó en vivo contra el hook | Confirma la causa de la primera prueba: el hook solo carga si la carpeta de la sesión es la raíz del repo |
 | R3 | `revisor-seguridad` (sobre `fc5e095`) encontró dos hallazgos medios en el código generado y los corregí: la antigüedad en `int` se desbordaba con fechas extremas y aprobaba en vez de dar `R02`; el dominio aceptaba saldo, embargos o matrícula negativos | Las pruebas y la paridad pasaban en verde y no los detectaban: el golden no tiene esos datos |
+| R3 | Si la valoración cae fuera de los años con calendario, el `POST` responde `422` con mensaje fijo y no persiste | La petición está bien formada, pero no se puede calcular sin inventar una fecha |
+| R3 | La consulta devuelve fecha, motivo, código, monto aprobado y fecha de valoración, sin saldo, embargos, matrícula ni monto solicitado | No exponer datos financieros que la consulta no necesita |
+| R3 | La API solo acepta fechas con años de 1 a 9999 | Años mayores desbordan el cálculo de la fecha y la base de datos |
+| R3 | De un error inesperado solo se registra el tipo de la excepción | Los mensajes de la base de datos pueden incluir los valores de la fila. Cuesta diagnóstico |
 
 ## Salidas de la IA que rechacé
 

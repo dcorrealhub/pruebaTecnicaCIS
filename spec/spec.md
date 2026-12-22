@@ -109,6 +109,8 @@ Contrato:
   como en rechazo de negocio (`R01` a `R04`).
 - `GET /api/v1/retiros-parciales/simulaciones/{id}` (consulta): `200`, o `404` con `R99`.
 - Error de formato: `400` con mensaje genérico, sin reflejar la entrada.
+- Valoración fuera de los años con calendario (2023-2027): el `POST` responde `422` con mensaje fijo, sin
+  devolver la fecha recibida, y no persiste la simulación.
 - Los logs no incluyen saldos, embargos ni montos.
 
 ## 6. Casos borde
