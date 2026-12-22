@@ -91,6 +91,26 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - **Evidencia:** los hallazgos incorporados se comprobaron en las líneas citadas antes de proponerlos; el candidato aprobó los ajustes.
 - **No verificado:** esta primera revisión la hizo un agente general con las instrucciones del revisor, porque el nuevo aún no había cargado en la sesión.
 
+### P-09 · Reto 3, servicio con paridad
+
+- **Petición:** Construye el microservicio replicando el legado, según el ADR 0001, y registra las discrepancias y deudas detectadas para revisarlas al cerrar el reto.
+- **Prompt mejorado:** dominio puro con los 200 casos primero; después migración, JDBC, casos de uso y API. *Añadido por la IA:* una prueba que protege las capas, los 200 casos por HTTP contra PostgreSQL y errores introducidos a propósito para evaluar las pruebas.
+- **Resultado:** servicio en `service/`, `reports/paridad.md` y `docs/deuda.md`.
+- **Evidencia:** 91 pruebas en verde; 200/200 en el dominio y por HTTP con PostgreSQL 16. Las pruebas detectaron los 6 errores introducidos; uno de ellos pasaba los 200 casos dorados.
+- **Qué falló la IA y cómo se detectó:** los dos revisores rechazaron la primera versión. `revisor-seguridad` encontró que `1e2147483647` pasaba la validación; se reprodujo con pruebas (error 500) y se corrigió. También se aceptaban un carácter nulo en el motivo y fechas como número o con hora.
+- **Qué se descartó de los revisores:** pedir un `Clock` para `creada_en`, porque es un dato técnico que asigna la base y ninguna regla lo usa.
+- **No verificado:** el RPG no se ejecutó, y la prueba con PostgreSQL no está en el pipeline.
+
+### P-10 · Correcciones sobre el legado
+
+- **Petición:** Rechaza con R03 el embargo mayor que el saldo, usa los festivos actualizados y conserva la antigüedad por año y mes como el legado. Documenta cada diferencia y revisa con rigor la concurrencia, la inyección SQL y la calidad de las migraciones. Corrige lo que esté al alcance y registra el resto como deuda.
+- **Prompt mejorado:** cambiar solo RN-04, RN-05 y RN-15, con un ADR que reemplace las decisiones anteriores. *Añadido por la IA:* la prueba acepta diferencias por condición y no por identificador de caso.
+- **Resultado:** 191/200 con 9 diferencias explicadas. La antigüedad se mantiene como el legado. La migración ahora impide guardar montos o fechas incoherentes con el código. Las skills ya no dependen de Spring Boot.
+- **Evidencia:** 112 pruebas en verde. En PostgreSQL 16: migraciones aplicadas, 2.000 peticiones con 64 clientes simultáneos sin mezclar resultados y textos de inyección guardados como datos. Las pruebas detectaron 8 de 8 errores introducidos.
+- **Revisión con los agentes:** ambos aprueban con observaciones. *Aceptado:* fijar las fechas exactas tras un festivo, proteger la capa web, restringir el motivo en `V2` y corregir documentos desactualizados. *Descartado:* el posible error 500 por un cero con exponente enorme, porque en PostgreSQL responde 201; y limitar el año 9999, sin efecto práctico.
+- **Qué falló la IA y cómo se detectó:** generó mal el archivo de festivos; el servicio se negó a arrancar y las pruebas fallaron.
+- **No verificado:** la prueba de carga fue corta y en un solo equipo; no mide capacidad real.
+
 ## Prompts o patrones que funcionaron
 
 - Pedir a la IA que mida cada hipótesis contra los 200 casos, en lugar de aceptar su lectura del RPG.
