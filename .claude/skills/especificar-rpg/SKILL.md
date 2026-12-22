@@ -17,6 +17,7 @@ Produce o actualiza `spec/spec.md`. No escribe código de producción.
 6. **Marca lo que los casos dorados no cubren.** Es lectura de código, no comportamiento observado.
 7. **Registra las contradicciones**: qué dice cada fuente, cuál manda y por qué.
 8. **Prioriza las preguntas de negocio.** Una pregunta sirve si ninguna fuente la responde y su respuesta cambia lo que se construye.
+9. **Lleva los defectos a un ADR.** Compara replicar y corregir, con los casos que rompe cada opción. Queda "propuesto" hasta que una persona lo acepte.
 
 ## Trampas de RPG
 

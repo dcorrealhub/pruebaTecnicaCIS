@@ -13,7 +13,9 @@ Sigue las etapas en orden. En cada **pausa**, muestra el resultado y espera un "
 
 Usa la skill `especificar-rpg`. Si ya existe `spec/spec.md`, actualiza solo lo que cambia.
 
-**Pausa:** reglas nuevas o modificadas, contradicciones, preguntas y supuestos.
+Si hay que elegir entre alternativas, regístralas en un ADR en `docs/adr/` con estado "propuesto". Solo la persona las acepta.
+
+**Pausa:** reglas nuevas o modificadas, contradicciones, preguntas, supuestos y decisiones por aceptar.
 
 ## 2. Construir
 
@@ -31,7 +33,7 @@ Usa la skill `verificar-paridad` y actualiza `reports/paridad.md`.
 
 Lanza en paralelo los agentes `revisor-paridad-arquitectura` y `revisor-seguridad` sobre los cambios frente a `main`, incluidos los que no tienen commit. Dales el alcance, no tus conclusiones.
 
-Comprueba cada hallazgo en su línea antes de aceptarlo. Con un `RECHAZAR` confirmado, corrige y repite desde la etapa 2.
+Comprueba cada hallazgo en su línea antes de aceptarlo. Con un `RECHAZAR` confirmado, corrige y repite desde la etapa 2. Tras dos rechazos seguidos, detente y consulta.
 
 **Pausa:** veredictos, hallazgos aceptados y hallazgos descartados con su motivo.
 
