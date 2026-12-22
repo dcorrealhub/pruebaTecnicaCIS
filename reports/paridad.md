@@ -21,6 +21,8 @@ La prueba falla si cambia el número de casos o si aparece una sola diferencia, 
 `A01`, 98.798.321 y 24/09/2025, igual que el legado. Es una comprobación puntual del montaje; la paridad
 la demuestra la prueba automática.
 
+![Caso C001 ejecutado por la API: A01, 98798321 y 2025-09-24](evidencias/c001-postgresql.png)
+
 **Qué no prueba este 100%.** Ningún caso dorado ejercita `R03`, `R99` ni los festivos de 2023 y 2024
 (DT-10). Se cubren aparte:
 
