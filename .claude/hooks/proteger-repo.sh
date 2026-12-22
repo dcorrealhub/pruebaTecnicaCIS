@@ -18,11 +18,12 @@ bloquear() {
   exit 2
 }
 
-# Valor de un campo de texto del JSON, con las barras de Windows normalizadas.
+# Valor de un campo de texto del JSON, con las barras de Windows normalizadas
+# y cada salto de línea convertido en separador de comandos.
 campo() {
   printf '%s' "$entrada" | tr '\n' ' ' \
     | sed -nE "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"(([^\"\\\\]|\\\\.)*)\".*/\1/p" \
-    | sed -E 's#\\\\#/#g'
+    | sed -E 's#\\\\#/#g; s#\\[nr]#;#g; s#\\t# #g'
 }
 
 revisar_archivo() {
@@ -44,7 +45,9 @@ revisar_comando() {
   sin_textos=$(printf '%s' "$1" | sed -E "s/\\\\\"[^\"]*\\\\\"//g; s/'[^']*'//g")
   printf '%s' "$sin_textos" | grep -qE '(^|[^[:alnum:]_-])git([[:space:]]|[[:space:]].*[[:space:]])commit([[:space:]]|$|[;&|\\])' || return 0
 
-  if printf '%s' "$sin_textos" | grep -qE 'commit.*[[:space:]](--no-verify|-[a-zA-Z]*n[a-zA-Z]*)([[:space:]]|$|[;&|\\])|core\.hookspath'; then
+  # Las opciones se buscan solo dentro del propio commit, sin pasar al comando siguiente.
+  if printf '%s' "$sin_textos" | grep -qE 'commit[^;&|]*[[:space:]](--no-verify|-[a-zA-Z]*n[a-zA-Z]*)([[:space:]]|$|[;&|\\])' \
+    || printf '%s' "$sin_textos" | grep -qiE -e '-c[[:space:]]*core\.hookspath'; then
     bloquear "no se permite saltarse los hooks de Git. Corrige lo que reportan."
   fi
   if [ "$(git config --get core.hooksPath)" != ".githooks" ]; then

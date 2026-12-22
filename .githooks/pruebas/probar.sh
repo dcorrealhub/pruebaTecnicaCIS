@@ -80,7 +80,10 @@ comprobar 'crear migración nueva'           pasa    ''                 claude "
 comprobar 'editar código del servicio'      pasa    ''                 claude '{"tool_name":"Edit","tool_input":{"file_path":"C:\\repo\\service\\A.java"}}'
 comprobar 'commit con --no-verify'          bloquea 'saltarse'         claude '{"tool_name":"Bash","tool_input":{"command":"git commit -m \"R2: docs: x\" --no-verify"}}'
 comprobar 'commit con -n'                   bloquea 'saltarse'         claude '{"tool_name":"PowerShell","tool_input":{"command":"git -C repo commit -n -m \"R2: docs: x\""}}'
-comprobar 'commit normal'                   pasa    ''                 claude '{"tool_name":"Bash","tool_input":{"command":"git commit -m \"R2: docs: explica --no-verify\""}}'
+comprobar 'desactivar hooks con -c'         bloquea 'saltarse'         claude '{"tool_name":"Bash","tool_input":{"command":"git -c core.hooksPath=/dev/null commit -m \"R2: docs: x\""}}'
+comprobar 'saltarse en varias líneas'       bloquea 'saltarse'         claude '{"tool_name":"Bash","tool_input":{"command":"cd repo\ngit commit --no-verify -m \"R2: docs: x\""}}'
+comprobar 'commit seguido de log -n'        pasa    ''                 claude '{"tool_name":"Bash","tool_input":{"command":"git commit -m \"R2: docs: x\" && git log -n 3"}}'
+comprobar 'commit normal'                   pasa   ''                 claude '{"tool_name":"Bash","tool_input":{"command":"git commit -m \"R2: docs: explica --no-verify\""}}'
 comprobar 'commit con hooks inactivos'      bloquea 'no están activos' sin_hooks '{"tool_name":"Bash","tool_input":{"command":"git commit -m \"R2: docs: x\""}}'
 comprobar 'comando sin relación'            pasa    ''                 claude '{"tool_name":"Bash","tool_input":{"command":"git log -n 5"}}'
 

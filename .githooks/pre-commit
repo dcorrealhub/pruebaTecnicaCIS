@@ -43,6 +43,10 @@ done < <(git diff --cached --name-only --diff-filter=d -z)
 
 # 4. Pruebas en verde, solo si cambió el servicio
 if ! git diff --cached --quiet -- service; then
+  # Maven prueba la carpeta de trabajo, no solo lo preparado para el commit.
+  if ! git diff --quiet -- service || [ -n "$(git ls-files --others --exclude-standard -- service)" ]; then
+    echo "AVISO: hay cambios en service/ fuera de este commit; las pruebas también los incluyen." >&2
+  fi
   command -v mvn >/dev/null || bloquear "se necesita Maven para probar los cambios de service/."
   registro=$(mktemp)
   echo "Ejecutando pruebas de service/..." >&2
