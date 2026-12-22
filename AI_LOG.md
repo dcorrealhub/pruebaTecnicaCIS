@@ -9,6 +9,9 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R1 | El servicio replica el legado y sus defectos se reportan como deuda técnica en `reports/paridad.md` | Corregirlos es una decisión de negocio posterior a la migración (ADR 0001) |
 | R1 | `R01` a `R04` responden 201 y se guardan; no son errores HTTP | El legado también los graba como resultado |
 | R1 | El `POST` devuelve solo el `id`; el resultado se lee con el `GET` | Separación CQRS |
+| R2 | El subagente revisor se enfoca solo en seguridad OWASP | Un foco claro da criterios de rechazo verificables; arquitectura y paridad se cubren con `CLAUDE.md` y la skill |
+| R2 | El hook bloquea secretos y cambios en `golden/`, pero no ejecuta las pruebas | La compilación completa tardó casi 2 minutos; en cada commit invitaría a saltarse el hook. Las pruebas las exige el CI |
+| R2 | El mismo control corre en Claude Code y en Git | Los commits también se hacen a mano desde la terminal |
 
 ## Salidas de la IA que rechacé
 
