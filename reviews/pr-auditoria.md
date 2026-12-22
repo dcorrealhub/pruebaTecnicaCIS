@@ -187,10 +187,11 @@ este PR porque todo el servicio carece hoy de una capa de seguridad (no hay
 `spring-boot-starter-security` en `pom.xml`) — es una condición preexistente, no una
 regresión. Vale la pena registrarlo para cuando se priorice.
 
-## Comentarios listos para pegar en el PR (pendiente de acceso a GitHub)
+## Comentarios publicados en el PR
 
-> Formato: archivo · línea · comentario. Cuando tengas `gh auth login` listo, estos se pueden
-> publicar con `gh pr review` o pegando cada uno en la UI sobre la línea correspondiente.
+Publicados como una revisión de GitHub ("Changes requested") vía `gh api`, con los 8
+comentarios anclados a su línea exacta:
+https://github.com/dcorrealhub/pruebaTecnicaCIS/pull/1#pullrequestreview-6464457342
 
 1. `service/src/main/java/co/com/proteccion/cis/retiros/infrastructure/persistence/AuditoriaJdbcRepository.java:33`
    > **[Crítico] Inyección SQL.** `motivo` se concatena directo en el `WHERE`. Usa `?` con
@@ -230,7 +231,3 @@ regresión. Vale la pena registrarlo para cuando se priorice.
    > de `numeroDocumento` (documento del afiliado). Agrega un campo propio para no mezclar los
    > dos significados.
 
-## Pendiente
-
-- Publicar estos comentarios y la revisión (`Request changes`) en GitHub — bloqueado por
-  permisos de acceso al repositorio (`gh auth login` pendiente de tu lado).
