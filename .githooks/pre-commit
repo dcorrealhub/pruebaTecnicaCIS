@@ -1,0 +1,3 @@
+#!/bin/sh
+# Mismo control que usa Claude Code, para los commits hechos desde la terminal o el IDE.
+exec node .claude/hooks/validar-commit.mjs --staged
