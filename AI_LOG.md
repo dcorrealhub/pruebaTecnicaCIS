@@ -9,12 +9,15 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R2 | El modo legado solo se puede activar desde las pruebas | Evitar que el modo legado, que aprueba retiros con embargos mayores al saldo, se pueda encender en producción |
 | R2 | La skill `paridad-golden` se redactó con `anthropic-skills:skill-creator` (de Anthropic) como guía, sin correr sus evaluaciones ni copiar archivos suyos al repo | Dejar trazable la herramienta. Las evaluaciones no tenían contra qué correr: la prueba de paridad llega en R3 |
 | R2 | Las skills `analisis-rpg` y `revision-diff` se redactaron con la misma herramienta y condiciones: `anthropic-skills:skill-creator` como guía, sin evaluaciones ni archivos copiados | Mantener el arnés autocontenido y trazable; quedan sin probar |
+| R2 | El subagente `revisor-seguridad` solo tiene `Read`, `Grep` y `Glob`; el diff se lo entrega quien lo invoca | Con `Bash` podría modificar archivos; un revisor no debe editar lo que revisa |
+| R2 | El subagente, el comando `/migrar-rpg` y el hook `guardia-git` se escribieron con el agente, sin skill de apoyo | Son piezas cortas con criterios ya definidos |
+| R2 | `guardia-git` probado con 22 casos sobre un repo temporal. Falta probarlo dentro de una sesión de Claude Code | La sesión de trabajo se abrió en la carpeta superior y no carga el hook; la sesión sin interfaz falló por autenticación |
 
 ## Salidas de la IA que rechacé
 
 | Reto | Qué propuso la IA | Por qué la rechacé | Cómo lo verifiqué |
 | --- | --- | --- | --- |
-| | | | |
+| R2 | Un hook que bloqueara el commit cuando fallara `mvn -B verify` | Demora cada commit y en R3 puede impedir commits intermedios. Se cambió por prefijo de reto, `.env` o credenciales y `git push` | Decisión de diseño, sin ejecución |
 
 ## Correcciones manuales al código
 
