@@ -16,3 +16,9 @@ management:
     web:
       exposure:
         include: health,info
+
+# ADR 0001: false = comportamiento corregido (por defecto); true = replica exacta del legado
+retiros:
+  paridad:
+    neto-absoluto: false
+    festivos-legado: false
