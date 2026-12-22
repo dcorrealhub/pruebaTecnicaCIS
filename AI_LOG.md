@@ -28,7 +28,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 
 | Archivo | Qué cambié a mano | Por qué no lo hizo el agente |
 | --- | --- | --- |
-| | | |
+| Ninguno registrado | El código y las pruebas los generó la IA bajo mi dirección | No aplica |
 
 ## Registro de peticiones
 
@@ -43,9 +43,9 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 
 - **Petición:** Ajusta el plan con las decisiones sobre la rama, la API y el uso del flujo previo, propón hooks y límites para el repositorio según el README, e inicia el Reto 1.
 - **Prompt mejorado:** producir `spec/spec.md` con cada regla atada a su línea de origen y un ADR de paridad, sin código de producción. *Añadido por la IA:* señalar qué ramas del código no prueban los casos dorados.
-- **Resultado:** `spec/spec.md` y `docs/adr/0001-paridad-antes-que-correccion.md`, pendientes de revisión del candidato.
+- **Resultado:** `spec/spec.md` y `docs/adr/0001-paridad-antes-que-correccion.md`, revisados después por el candidato, que aceptó el ADR 0001 (P-04).
 - **Evidencia:** esqueleto compilado con `mvn verify`, 1 prueba en verde.
-- **No verificado:** los casos borde marcados "No" en la sección 6 salen de leer el código; no hay un AS400 donde ejecutarlos.
+- **Verificado después (P-12):** los casos borde sin casos dorados tienen prueba automática y se comprobaron por HTTP. Lo esperado sale de leer el RPG, porque no hay un AS400 donde ejecutarlo.
 
 ### P-03 · Análisis de alternativas en el ADR
 
@@ -53,7 +53,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - **Prompt mejorado:** comparar por decisión las opciones reales, con recomendación y riesgo, y dejar la elección al candidato. *Añadido por la IA:* medir cada alternativa contra los 200 casos.
 - **Resultado:** ADR 0001 reescrito con una decisión general y cuatro puntuales. Vuelve a estado "propuesto": la primera versión decía "aceptado" sin aceptación explícita del candidato.
 - **Evidencia:** script temporal. Replicar 200/200; seguir el documento 167; corregir embargo, antigüedad y festivos 186.
-- **No verificado:** las cifras aún no se han confirmado con el servicio Java.
+- **Verificado después (P-09, P-10):** el servicio Java confirmó el 200/200 al replicar, los 4 casos del embargo, los 5 de festivos y los 21 del redondeo. El 167 y el 186 siguen siendo cifras del script.
 
 ### P-04 · Embargo mayor que el saldo (D-1)
 
@@ -69,7 +69,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - **Prompt mejorado:** crear `CLAUDE.md`, skills, subagentes, comando, hooks y permisos propios, sin código del servicio. *Añadido por la IA:* hooks de Git además del hook de Claude y una prueba automática de cada bloqueo.
 - **Resultado:** `CLAUDE.md`, 3 skills, 2 subagentes, el comando `/migrar` y hooks en `.githooks/` y `.claude/hooks/`, con permisos en `.claude/settings.json`.
 - **Evidencia:** `bash .githooks/pruebas/probar.sh`, 22 de 22 comprobaciones. El comparador de paridad reconoce 200/200 con datos iguales y detecta las 3 diferencias introducidas a propósito. En la sesión real, el hook de Claude bloqueó un commit de prueba que intentaba saltarse los hooks de Git.
-- **No verificado:** los subagentes y el comando completo aún no se han usado sobre código real.
+- **Verificado después (P-09 a P-11):** los revisores de seguridad y de paridad se usaron sobre el servicio y sobre el PR.
 
 ### P-06 · Revisión de CLAUDE.md
 
@@ -84,7 +84,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - **Prompt mejorado:** buscar fallos en el arnés, reproducir cada sospecha antes de corregirla y agregarla a la demostración. *Añadido por la IA:* comprobar que los revisores sirvan para una rama ajena.
 - **Resultado:** el hook de Claude se podía rodear de dos formas (`-c core.hooksPath` y comandos de varias líneas) y bloqueaba un comando legítimo; corregido. Los revisores ahora leen archivos sin versionar y ramas ajenas, y sus criterios ya no comparten identificador con la especificación.
 - **Evidencia:** los tres fallos del hook se reprodujeron antes de corregirlos. `bash .githooks/pruebas/probar.sh`, 25 de 25 comprobaciones.
-- **No verificado:** los subagentes y `/migrar` siguen sin usarse sobre código real.
+- **Verificado después (P-09 a P-11):** se usaron los dos revisores, la skill `construir-servicio` y el comparador de paridad. `/migrar` no se ha ejecutado de principio a fin.
 
 ### P-08 · Revisor de reglas de negocio
 
@@ -92,7 +92,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - **Prompt mejorado:** crear el subagente `revisor-negocio`, de solo lectura, conectarlo a `/migrar` y usarlo sobre este repositorio. *Añadido por la IA:* ejecutarlo sin darle conclusiones previas ni acceso a esta bitácora.
 - **Resultado:** "lista con ajustes". Dos de las tres preguntas redactadas por la IA se reescribieron: una sugería la respuesta y ambas mezclaban dos preguntas. También apareció el caso borde CB-18 y dos incoherencias entre documentos.
 - **Evidencia:** los hallazgos incorporados se comprobaron en las líneas citadas antes de proponerlos; el candidato aprobó los ajustes.
-- **No verificado:** esta primera revisión la hizo un agente general con las instrucciones del revisor, porque el nuevo aún no había cargado en la sesión.
+- **Limitación:** esta revisión la hizo un agente general con las instrucciones de `revisor-negocio`, porque el nuevo aún no había cargado en la sesión. El agente definitivo se usó después (P-14).
 
 ### P-09 · Reto 3, servicio con paridad
 
@@ -102,7 +102,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - **Evidencia:** 91 pruebas en verde; 200/200 en el dominio y por HTTP con PostgreSQL 16. Las pruebas detectaron los 6 errores introducidos; uno de ellos pasaba los 200 casos dorados.
 - **Qué falló la IA y cómo se detectó:** los dos revisores rechazaron la primera versión. `revisor-seguridad` encontró que `1e2147483647` pasaba la validación; se reprodujo con pruebas (error 500) y se corrigió. También se aceptaban un carácter nulo en el motivo y fechas como número o con hora.
 - **Qué se descartó de los revisores:** pedir un `Clock` para `creada_en`, porque es un dato técnico que asigna la base y ninguna regla lo usa.
-- **No verificado:** el RPG no se ejecutó, y la prueba con PostgreSQL no está en el pipeline.
+- **Verificado después (P-12):** la comparación con PostgreSQL ya se repite con un script y se agregó al pipeline (P-13). El RPG no se ejecutó.
 
 ### P-10 · Correcciones sobre el legado
 
@@ -118,13 +118,56 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 
 - **Petición:** Contrasta mis hallazgos sobre el PR de auditoría con los de los agentes, resume o descarta según la evidencia y documenta la revisión.
 - **Prompt mejorado:** lanzar los dos agentes en paralelo y separar lo que encontró cada quien. *Añadido por la IA:* comprobar los hallazgos ejecutando el PR en un clon desechable con PostgreSQL.
-- **Resultado:** `reviews/pr-auditoria.md` propone pedir cambios, con 17 hallazgos: 4 críticos, 8 altos y 5 medios o bajos.
+- **Resultado:** `reviews/pr-auditoria.md` pide cambios, con 17 hallazgos: 4 críticos, 8 altos y 5 medios o bajos.
 - **Evidencia:** un `POST` manipulado borró filas aunque respondió 500, y otro devolvió datos de la base. Al integrar el PR con esta rama fallan 61 de 114 pruebas.
 - **Qué corrigió el candidato:** la revisión afirmaba, también en su lista inicial, que el PR incumplía por no auditar simulaciones. La IA no había leído la descripción del PR. Esta dice que registra "cada consulta hecha por soporte". El incumplimiento real es que `/total` y las consultas fallidas no se registran; además, el título y la descripción no coinciden.
+- **Publicación:** el candidato publicó en GitHub la revisión con Request changes y 11 comentarios sobre el diff.
 - **Limitación:** el informe del agente de seguridad cita la lista del candidato; la comparación no es del todo independiente.
 - **No verificado:** si la contraseña sigue vigente y cómo se comporta el pipeline de GitHub con este PR.
 
+### P-12 · Evidencia de la API y supuestos
+
+- **Petición:** Valida si falta algo por demostrar del Reto 3, con comandos y registros del `POST` y el `GET`, y revisa qué supuestos de la especificación ya se pueden confirmar.
+- **Prompt mejorado:** ejecutar las peticiones contra el servicio con PostgreSQL y documentar solo lo observado. *Añadido por la IA:* un script repetible y una prueba para los supuestos S-4 y S-6, que no tenían.
+- **Resultado:** `reports/probar-api.ps1`, una sección con imágenes de la salida en `reports/paridad.md` y los supuestos clasificados en confirmados, decididos y pendientes. S-5 quedó confirmado porque el programa y el documento coinciden; S-6, como decisión para esta entrega.
+- **Comprobaciones cerradas:** los 200 casos por HTTP ya se repiten con `reports/probar-paridad.ps1` (191 iguales y los mismos 9 casos), y las 12 reglas sin casos dorados respondieron lo esperado con PostgreSQL.
+- **No verificado:** el RPG no se ejecutó y el pipeline de GitHub aún no corre con estos cambios.
+- **Evidencia:** 115 pruebas en verde y 11 peticiones con el resultado esperado. El candidato repitió las 11 en su terminal, con los mismos códigos, montos y fechas.
+- **Qué falló la IA y cómo se detectó:** la primera versión del script mostraba los errores 400 y 404 como números; se vio al ejecutarlo. Además, la ejecución del candidato mostró un mensaje de validación en inglés, porque el idioma dependía del equipo; se reprodujo con una prueba y se fijó en español.
+
+### P-13 · Pipeline
+
+- **Petición:** Valida si el pipeline cumple el mínimo del README (build, pruebas y detección de secretos con gitleaks) y amplíalo según lo que pide la prueba.
+- **Prompt mejorado:** conservar los trabajos existentes y agregar solo lo que demuestre la paridad. *Añadido por la IA:* ensayar los pasos localmente antes del push y ejecutar gitleaks sobre el historial.
+- **Resultado:** el mínimo ya venía en el repositorio. Se agregó un resumen de paridad y el trabajo `paridad-postgresql`, que envía los 200 casos por HTTP y exige el mismo resultado que `ParidadTest`.
+- **Evidencia:** ensayo local, 200 de 200 iguales a `ParidadTest`. gitleaks no encontró fugas en 33 commits, pero tampoco detectó la contraseña del PR (`docs/deuda.md`, DS-8).
+- **No verificado:** la ejecución real en GitHub Actions, hasta hacer el push.
+
+### P-14 · Validación final
+
+- **Petición:** Valida punto por punto los Retos 1 a 4 frente al README, confirma que todo esté documentado y prepara el push.
+- **Prompt mejorado:** comprobar cada requisito con un comando y no de memoria. *Añadido por la IA:* un contraste final con `revisor-negocio`, sin darle conclusiones.
+- **Resultado:** requisitos cubiertos. El agente recalculó 191 y 9, sin errores en las reglas; se corrigieron tres imprecisiones de redacción.
+- **Evidencia:** 115 pruebas en verde, todas las reglas y criterios citados en alguna prueba, bloqueos de los hooks demostrados y fuentes sin cambios. El detector de secretos bloqueó un commit de la IA por la contraseña efímera de `ci.yml`; se cambió por una variable, sin saltarlo.
+- **No verificado:** el pipeline en GitHub, hasta hacer el push.
+
 ## Prompts o patrones que funcionaron
 
-- Pedir a la IA que mida cada hipótesis contra los 200 casos, en lugar de aceptar su lectura del RPG.
-- Probar el arnés sobre sí mismo: en su primer uso real, el detector de secretos bloqueó su propio archivo por el nombre de una variable. La IA renombró la variable sin relajar la regla.
+Solicitudes mías que cambiaron el resultado. Están resumidas, no son citas:
+
+| Solicitud | Qué produjo |
+| --- | --- |
+| Confirma la precedencia de las fuentes con evidencia. | La IA midió cada regla contra los 200 casos en lugar de confiar en su lectura: el programa coincide en 200 y el documento en 167. |
+| Analiza alternativas en el ADR; yo decido cuáles acepto. | Opciones con su costo en casos dorados. Con esas cifras pude cambiar después dos decisiones (ADR 0002). |
+| Revisa que las preguntas al panel no sean obvias y crea un revisor de reglas de negocio. | Un agente que leyó las fuentes sin conocer las conclusiones previas. Halló preguntas mal planteadas y un caso borde nuevo (CB-18). |
+| Revisa otra vez los comandos, hooks, agentes y skills. | Se reprodujeron y corrigieron dos formas de saltarse el hook y un bloqueo indebido (P-07). |
+| Sé muy veraz con la concurrencia y la inyección SQL; revisa si las migraciones son óptimas. | Pruebas con PostgreSQL, 2.000 peticiones simultáneas y restricciones nuevas en `V2`, separando lo demostrado de lo que no. |
+| Contrasta mis hallazgos con los de los agentes y descarta según la evidencia. | Al ejecutar el PR apareció algo que ninguna lista traía: un `POST` sin autenticación borró filas. |
+| Dime si queda alguna comprobación pendiente. | Los 200 casos por HTTP pasaron de un script temporal a `reports/probar-paridad.ps1`, y se comprobaron 12 reglas sin casos dorados. |
+
+Patrones que repetiría:
+
+- **Pedir que se distinga lo verificado de lo no verificado.** Obliga a mostrar evidencia y deja visibles los límites.
+- **Ejecutar yo el resultado.** Al probar la API en mi terminal apareció un mensaje en inglés que las pruebas no detectaban.
+- **Introducir errores a propósito.** Dos de ocho pasaban los 200 casos dorados y solo los detectaron las pruebas unitarias.
+- **Probar el arnés sobre sí mismo.** El detector de secretos bloqueó su propio archivo por el nombre de una variable; se renombró sin relajar la regla.
