@@ -176,4 +176,4 @@ Se introdujeron ocho errores, uno a la vez, en una copia del código. Todos hici
 ## Límites de esta evidencia
 
 - **El programa RPG no se ejecutó**, porque no hay un AS400 disponible. La referencia es `golden/casos.csv`, que contiene su salida.
-- **El trabajo `paridad-postgresql` del pipeline** compara los 200 casos por HTTP con PostgreSQL. Sus pasos se ensayaron en un equipo local. Las 11 peticiones de `probar-api.ps1` se ejecutan a mano.
+- **El trabajo `paridad-postgresql` del pipeline** compara los 200 casos por HTTP con PostgreSQL. Terminó en verde en [GitHub Actions](https://github.com/dcorrealhub/pruebaTecnicaCIS/actions/runs/51111117221). Las 11 peticiones de `probar-api.ps1` se ejecutan a mano.

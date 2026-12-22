@@ -131,7 +131,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - **Prompt mejorado:** ejecutar las peticiones contra el servicio con PostgreSQL y documentar solo lo observado. *Añadido por la IA:* un script repetible y una prueba para los supuestos S-4 y S-6, que no tenían.
 - **Resultado:** `reports/probar-api.ps1`, una sección con imágenes de la salida en `reports/paridad.md` y los supuestos clasificados en confirmados, decididos y pendientes. S-5 quedó confirmado porque el programa y el documento coinciden; S-6, como decisión para esta entrega.
 - **Comprobaciones cerradas:** los 200 casos por HTTP ya se repiten con `reports/probar-paridad.ps1` (191 iguales y los mismos 9 casos), y las 12 reglas sin casos dorados respondieron lo esperado con PostgreSQL.
-- **No verificado:** el RPG no se ejecutó y el pipeline de GitHub aún no corre con estos cambios.
+- **No verificado:** el RPG no se ejecutó.
 - **Evidencia:** 115 pruebas en verde y 11 peticiones con el resultado esperado. El candidato repitió las 11 en su terminal, con los mismos códigos, montos y fechas.
 - **Qué falló la IA y cómo se detectó:** la primera versión del script mostraba los errores 400 y 404 como números; se vio al ejecutarlo. Además, la ejecución del candidato mostró un mensaje de validación en inglés, porque el idioma dependía del equipo; se reprodujo con una prueba y se fijó en español.
 
@@ -141,7 +141,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - **Prompt mejorado:** conservar los trabajos existentes y agregar solo lo que demuestre la paridad. *Añadido por la IA:* ensayar los pasos localmente antes del push y ejecutar gitleaks sobre el historial.
 - **Resultado:** el mínimo ya venía en el repositorio. Se agregó un resumen de paridad y el trabajo `paridad-postgresql`, que envía los 200 casos por HTTP y exige el mismo resultado que `ParidadTest`.
 - **Evidencia:** ensayo local, 200 de 200 iguales a `ParidadTest`. gitleaks no encontró fugas en 33 commits, pero tampoco detectó la contraseña del PR (`docs/deuda.md`, DS-8).
-- **No verificado:** la ejecución real en GitHub Actions, hasta hacer el push.
+- **Verificado después del push:** los tres trabajos terminaron en verde en [GitHub Actions](https://github.com/dcorrealhub/pruebaTecnicaCIS/actions/runs/51111117221).
 
 ### P-14 · Validación final
 
@@ -149,7 +149,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - **Prompt mejorado:** comprobar cada requisito con un comando y no de memoria. *Añadido por la IA:* un contraste final con `revisor-negocio`, sin darle conclusiones.
 - **Resultado:** requisitos cubiertos. El agente recalculó 191 y 9, sin errores en las reglas; se corrigieron tres imprecisiones de redacción.
 - **Evidencia:** 115 pruebas en verde, todas las reglas y criterios citados en alguna prueba, bloqueos de los hooks demostrados y fuentes sin cambios. El detector de secretos bloqueó un commit de la IA por la contraseña efímera de `ci.yml`; se cambió por una variable, sin saltarlo.
-- **No verificado:** el pipeline en GitHub, hasta hacer el push.
+- **Verificado después del push:** pipeline en verde (P-13).
 
 ## Prompts o patrones que funcionaron
 
