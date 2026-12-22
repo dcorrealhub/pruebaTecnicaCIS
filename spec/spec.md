@@ -18,7 +18,7 @@ El servicio recibe una solicitud de retiro parcial y devuelve un código de resu
 - Pasos de construcción. Se definen en el Reto 3.
 - Retiro por calamidad doméstica (`CA`), pendiente de Jurídica según el código legado.
 - Auditoría de simulaciones. Pertenece al PR que se revisa en el Reto 4.
-- Autenticación y autorización. Ningún archivo del repositorio las define.
+- Autenticación y autorización. Ningún archivo del repositorio las define. El riesgo se acepta solo para esta prueba en el [ADR 0002](../docs/adr/0002-sin-control-de-acceso-en-la-prueba.md).
 
 Orden de precedencia cuando las fuentes se contradicen:
 
@@ -59,6 +59,10 @@ Estas reglas son nuevas y no existen en el legado. Una entrada que las incumple 
 - Un campo falta, tiene un formato inválido o excede la precisión de la tabla.
 - `saldoDisponible`, `valorEmbargos` o `valorMatricula` es negativo. El legado no lo valida: una matrícula negativa aprobaría un monto negativo.
 - `motivo` está ausente, vacío o no tiene exactamente 2 caracteres.
+- `motivo` son dos espacios: equivale a vacío en un campo 2A.
+- `motivo` contiene caracteres de control o que PostgreSQL no puede guardar.
+- Un monto llega entre comillas: `"1000"` no es un número JSON.
+- Una fecha no tiene el formato `AAAA-MM-DD`: incluye hora, llega como número o su año no tiene 4 dígitos.
 
 **No** son errores 400:
 
@@ -297,6 +301,10 @@ Característica: Simulación de retiro parcial de cesantías
       | motivo          | vacío      |
       | motivo          | VIV        |
       | fechaRadicacion | 2025-02-30 |
+      | fechaRadicacion | 2025-02-03T00:00:00Z |
+      | saldoDisponible | "1000"     |
+      | motivo          | dos espacios |
+      | motivo          | un carácter de control |
 
   Escenario: Motivo en minúscula
     Dada una solicitud válida en la que motivo se cambia por vi

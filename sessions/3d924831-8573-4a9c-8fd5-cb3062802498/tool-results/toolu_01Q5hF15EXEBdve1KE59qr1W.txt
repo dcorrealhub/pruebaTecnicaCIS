@@ -1,0 +1,400 @@
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:1:package co.com.proteccion.cis.retiros.infrastructure.calendario;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:2:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:3:import co.com.proteccion.cis.retiros.domain.port.CalendarioFestivos;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:4:import co.com.proteccion.cis.retiros.domain.port.CalendarioNoDisponibleException;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:5:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:6:import java.io.BufferedReader;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:7:import java.io.IOException;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:8:import java.io.InputStream;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:9:import java.io.InputStreamReader;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:10:import java.io.UncheckedIOException;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:11:import java.nio.charset.StandardCharsets;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:12:import java.time.LocalDate;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:13:import java.util.Set;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:14:import java.util.stream.Collectors;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:15:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:16:/** Festivos de un CSV {@code fecha,nombre}. Los años cubiertos son los que aparecen en el archivo. */
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:17:public final class CalendarioFestivosCsv implements CalendarioFestivos {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:18:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:19:    private final Set<LocalDate> festivos;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:20:    private final Set<Integer> aniosCubiertos;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:21:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:22:    public CalendarioFestivosCsv(String recurso) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:23:        this.festivos = leer(recurso);
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:24:        this.aniosCubiertos = festivos.stream().map(LocalDate::getYear).collect(Collectors.toUnmodifiableSet());
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:25:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:26:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:27:    @Override
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:28:    public boolean esFestivo(LocalDate fecha) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:29:        if (!aniosCubiertos.contains(fecha.getYear())) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:30:            throw new CalendarioNoDisponibleException(fecha.getYear());
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:31:        }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:32:        return festivos.contains(fecha);
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:33:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:34:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:35:    private static Set<LocalDate> leer(String recurso) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:36:        InputStream entrada = CalendarioFestivosCsv.class.getResourceAsStream(recurso);
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:37:        if (entrada == null) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:38:            throw new IllegalStateException("No existe el calendario de festivos " + recurso);
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:39:        }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:40:        try (var lector = new BufferedReader(new InputStreamReader(entrada, StandardCharsets.UTF_8))) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:41:            return lector.lines()
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:42:                    .skip(1)
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:43:                    .filter(linea -> !linea.isBlank())
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:44:                    .map(linea -> LocalDate.parse(linea.split(",", 2)[0].trim()))
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:45:                    .collect(Collectors.toUnmodifiableSet());
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:46:        } catch (IOException e) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:47:            throw new UncheckedIOException(e);
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:48:        }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:49:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\CalendarioFestivosCsv.java:50:}
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\package-info.java:1:/**
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\package-info.java:2: * Adaptador de salida: calendario de festivos leído de un CSV del classpath.
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\package-info.java:3: */
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\calendario\package-info.java:4:package co.com.proteccion.cis.retiros.infrastructure.calendario;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:1:package co.com.proteccion.cis.retiros.infrastructure.configuracion;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:2:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:3:import co.com.proteccion.cis.retiros.application.command.SimularRetiroHandler;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:4:import co.com.proteccion.cis.retiros.application.query.ConsultarSimulacionHandler;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:5:import co.com.proteccion.cis.retiros.domain.model.ReglaEducacion;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:6:import co.com.proteccion.cis.retiros.domain.model.ReglaMotivo;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:7:import co.com.proteccion.cis.retiros.domain.model.ReglaVivienda;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:8:import co.com.proteccion.cis.retiros.domain.model.SimuladorRetiro;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:9:import co.com.proteccion.cis.retiros.domain.port.CalendarioFestivos;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:10:import co.com.proteccion.cis.retiros.domain.port.ConsultaSimulaciones;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:11:import co.com.proteccion.cis.retiros.domain.port.RegistroSimulaciones;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:12:import co.com.proteccion.cis.retiros.infrastructure.calendario.CalendarioFestivosCsv;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:13:import org.springframework.context.annotation.Bean;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:14:import org.springframework.context.annotation.Configuration;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:15:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:16:import java.util.List;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:17:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:18:@Configuration(proxyBeanMethods = false)
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:19:class ConfiguracionRetiros {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:20:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:21:    @Bean
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:22:    CalendarioFestivos calendarioFestivos() {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:23:        return new CalendarioFestivosCsv("/festivos-colombia-2025-2027.csv");
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:24:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:25:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:26:    /** Un motivo nuevo se activa con un bean nuevo. */
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:27:    @Bean
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:28:    ReglaMotivo reglaVivienda() {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:29:        return new ReglaVivienda();
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:30:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:31:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:32:    @Bean
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:33:    ReglaMotivo reglaEducacion() {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:34:        return new ReglaEducacion();
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:35:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:36:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:37:    @Bean
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:38:    SimuladorRetiro simuladorRetiro(List<ReglaMotivo> reglas) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:39:        return new SimuladorRetiro(reglas);
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:40:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:41:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:42:    @Bean
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:43:    SimularRetiroHandler simularRetiroHandler(SimuladorRetiro simulador, CalendarioFestivos calendario,
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:44:                                              RegistroSimulaciones registro) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:45:        return new SimularRetiroHandler(simulador, calendario, registro);
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:46:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:47:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:48:    @Bean
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:49:    ConsultarSimulacionHandler consultarSimulacionHandler(ConsultaSimulaciones simulaciones) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:50:        return new ConsultarSimulacionHandler(simulaciones);
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:51:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\ConfiguracionRetiros.java:52:}
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\package-info.java:1:/**
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\package-info.java:2: * Declaración de los beans de dominio y aplicación, que no conocen Spring.
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\package-info.java:3: */
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\configuracion\package-info.java:4:package co.com.proteccion.cis.retiros.infrastructure.configuracion;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:1:package co.com.proteccion.cis.retiros.infrastructure.persistence;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:2:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:3:import co.com.proteccion.cis.retiros.domain.model.CodigoResultado;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:4:import co.com.proteccion.cis.retiros.domain.model.ResultadoSimulacion;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:5:import co.com.proteccion.cis.retiros.domain.port.ConsultaSimulaciones;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:6:import org.springframework.jdbc.core.simple.JdbcClient;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:7:import org.springframework.stereotype.Repository;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:8:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:9:import java.time.LocalDate;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:10:import java.util.Optional;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:11:import java.util.UUID;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:12:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:13:@Repository
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:14:class ConsultaSimulacionesJdbc implements ConsultaSimulaciones {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:15:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:16:    private static final String BUSCAR = """
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:17:            SELECT codigo_resultado, monto_aprobado, fecha_valoracion
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:18:            FROM simulacion_retiro
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:19:            WHERE id = :id
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:20:            """;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:21:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:22:    private final JdbcClient jdbc;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:23:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:24:    ConsultaSimulacionesJdbc(JdbcClient jdbc) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:25:        this.jdbc = jdbc;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:26:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:27:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:28:    @Override
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:29:    public Optional<ResultadoSimulacion> buscarResultado(UUID id) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:30:        return jdbc.sql(BUSCAR)
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:31:                .param("id", id)
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:32:                .query((fila, numero) -> new ResultadoSimulacion(
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:33:                        CodigoResultado.valueOf(fila.getString("codigo_resultado")),
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:34:                        fila.getBigDecimal("monto_aprobado"),
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:35:                        fila.getObject("fecha_valoracion", LocalDate.class)))
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:36:                .optional();
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:37:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\ConsultaSimulacionesJdbc.java:38:}
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:1:package co.com.proteccion.cis.retiros.infrastructure.persistence;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:2:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:3:import co.com.proteccion.cis.retiros.domain.model.Simulacion;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:4:import co.com.proteccion.cis.retiros.domain.port.RegistroSimulaciones;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:5:import org.springframework.jdbc.core.simple.JdbcClient;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:6:import org.springframework.stereotype.Repository;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:7:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:8:import java.sql.Types;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:9:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:10:@Repository
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:11:class RegistroSimulacionesJdbc implements RegistroSimulaciones {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:12:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:13:    private static final String INSERTAR = """
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:14:            INSERT INTO simulacion_retiro (
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:15:                id, fecha_radicacion, motivo, fecha_afiliacion, saldo_disponible, valor_embargos,
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:16:                valor_matricula, monto_solicitado, codigo_resultado, monto_aprobado, fecha_valoracion)
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:17:            VALUES (
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:18:                :id, :fechaRadicacion, :motivo, :fechaAfiliacion, :saldoDisponible, :valorEmbargos,
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:19:                :valorMatricula, :montoSolicitado, :codigoResultado, :montoAprobado, :fechaValoracion)
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:20:            """;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:21:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:22:    private final JdbcClient jdbc;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:23:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:24:    RegistroSimulacionesJdbc(JdbcClient jdbc) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:25:        this.jdbc = jdbc;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:26:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:27:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:28:    @Override
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:29:    public void guardar(Simulacion simulacion) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:30:        var solicitud = simulacion.solicitud();
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:31:        var resultado = simulacion.resultado();
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:32:        jdbc.sql(INSERTAR)
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:33:                .param("id", simulacion.id())
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:34:                .param("fechaRadicacion", solicitud.fechaRadicacion())
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:35:                .param("motivo", solicitud.motivo())
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:36:                .param("fechaAfiliacion", solicitud.fechaAfiliacion())
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:37:                .param("saldoDisponible", solicitud.saldoDisponible())
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:38:                .param("valorEmbargos", solicitud.valorEmbargos())
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:39:                .param("valorMatricula", solicitud.valorMatricula())
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:40:                .param("montoSolicitado", solicitud.montoSolicitado())
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:41:                .param("codigoResultado", resultado.codigoResultado().name())
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:42:                .param("montoAprobado", resultado.montoAprobado())
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:43:                .param("fechaValoracion", resultado.fechaValoracion(), Types.DATE)
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:44:                .update();
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:45:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\RegistroSimulacionesJdbc.java:46:}
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\package-info.java:1:/**
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\package-info.java:2: * Adaptadores de salida: implementación de los puertos con PostgreSQL.
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\package-info.java:3: */
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\persistence\package-info.java:4:package co.com.proteccion.cis.retiros.infrastructure.persistence;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\IdInvalidoException.java:1:package co.com.proteccion.cis.retiros.infrastructure.web;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\IdInvalidoException.java:2:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\IdInvalidoException.java:3:/** El id consultado no es un UUID. */
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\IdInvalidoException.java:4:class IdInvalidoException extends RuntimeException {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\IdInvalidoException.java:5:}
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:1:package co.com.proteccion.cis.retiros.infrastructure.web;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:2:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:3:import co.com.proteccion.cis.retiros.domain.model.SolicitudInvalidaException;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:4:import co.com.proteccion.cis.retiros.domain.port.CalendarioNoDisponibleException;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:5:import org.slf4j.Logger;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:6:import org.slf4j.LoggerFactory;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:7:import org.springframework.http.HttpStatus;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:8:import org.springframework.http.ProblemDetail;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:9:import org.springframework.web.bind.annotation.ExceptionHandler;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:10:import org.springframework.web.bind.annotation.RestControllerAdvice;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:11:import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:12:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:13:/** Traduce los errores a {@link ProblemDetail}. Los de Spring MVC los resuelve la clase base. */
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:14:@RestControllerAdvice
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:15:class ManejadorErrores extends ResponseEntityExceptionHandler {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:16:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:17:    private static final Logger LOG = LoggerFactory.getLogger(ManejadorErrores.class);
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:18:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:19:    /** R99 solo existe en la consulta (spec, sección 4). */
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:20:    private static final String SOLICITUD_NO_EXISTE = "R99";
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:21:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:22:    @ExceptionHandler
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:23:    ProblemDetail solicitudInvalida(SolicitudInvalidaException error) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:24:        var problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, error.getMessage());
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:25:        problema.setProperty("campo", error.campo());
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:26:        return problema;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:27:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:28:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:29:    @ExceptionHandler
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:30:    ProblemDetail idInvalido(IdInvalidoException error) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:31:        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "id: debe ser un UUID");
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:32:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:33:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:34:    @ExceptionHandler
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:35:    ProblemDetail noEncontrada(SimulacionNoEncontradaException error) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:36:        var problema = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "La simulación no existe");
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:37:        problema.setProperty("codigoResultado", SOLICITUD_NO_EXISTE);
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:38:        return problema;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:39:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:40:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:41:    @ExceptionHandler
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:42:    ProblemDetail calendarioNoDisponible(CalendarioNoDisponibleException error) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:43:        LOG.warn(error.getMessage());
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:44:        return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_ENTITY, error.getMessage());
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:45:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:46:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:47:    /**
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:48:     * Registra tipos y ubicación, nunca mensajes: los de PostgreSQL pueden incluir la fila con saldos y embargos.
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:49:     */
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:50:    @ExceptionHandler
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:51:    ProblemDetail errorInesperado(Exception error) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:52:        Throwable raiz = error;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:53:        while (raiz.getCause() != null && raiz.getCause() != raiz) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:54:            raiz = raiz.getCause();
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:55:        }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:56:        StackTraceElement[] pila = raiz.getStackTrace();
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:57:        LOG.error("Error inesperado tipo={} causa={} en={}", error.getClass().getName(), raiz.getClass().getName(),
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:58:                pila.length == 0 ? "desconocido" : pila[0]);
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:59:        return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno");
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:60:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\ManejadorErrores.java:61:}
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:1:package co.com.proteccion.cis.retiros.infrastructure.web;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:2:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:3:import co.com.proteccion.cis.retiros.application.command.SimularRetiroCommand;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:4:import co.com.proteccion.cis.retiros.application.command.SimularRetiroHandler;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:5:import org.slf4j.Logger;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:6:import org.slf4j.LoggerFactory;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:7:import org.springframework.http.HttpStatus;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:8:import org.springframework.web.bind.annotation.PostMapping;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:9:import org.springframework.web.bind.annotation.RequestBody;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:10:import org.springframework.web.bind.annotation.RequestMapping;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:11:import org.springframework.web.bind.annotation.ResponseStatus;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:12:import org.springframework.web.bind.annotation.RestController;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:13:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:14:@RestController
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:15:@RequestMapping("/api/v1/retiros-parciales/simulaciones")
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:16:class SimulacionCommandController {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:17:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:18:    private static final Logger LOG = LoggerFactory.getLogger(SimulacionCommandController.class);
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:19:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:20:    private final SimularRetiroHandler handler;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:21:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:22:    SimulacionCommandController(SimularRetiroHandler handler) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:23:        this.handler = handler;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:24:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:25:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:26:    @PostMapping
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:27:    @ResponseStatus(HttpStatus.CREATED)
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:28:    SimulacionResponse simular(@RequestBody SimulacionRequest peticion) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:29:        var simulacion = handler.ejecutar(new SimularRetiroCommand(peticion.aSolicitud()));
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:30:        LOG.info("Simulación registrada id={} codigo={}", simulacion.id(), simulacion.resultado().codigoResultado());
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:31:        return SimulacionResponse.de(simulacion.id(), simulacion.resultado());
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:32:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionCommandController.java:33:}
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionNoEncontradaException.java:1:package co.com.proteccion.cis.retiros.infrastructure.web;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionNoEncontradaException.java:2:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionNoEncontradaException.java:3:/** No existe una simulación con el id consultado. */
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionNoEncontradaException.java:4:class SimulacionNoEncontradaException extends RuntimeException {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionNoEncontradaException.java:5:}
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:1:package co.com.proteccion.cis.retiros.infrastructure.web;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:2:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:3:import co.com.proteccion.cis.retiros.application.query.ConsultarSimulacionHandler;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:4:import co.com.proteccion.cis.retiros.application.query.ConsultarSimulacionQuery;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:5:import org.springframework.web.bind.annotation.GetMapping;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:6:import org.springframework.web.bind.annotation.PathVariable;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:7:import org.springframework.web.bind.annotation.RequestMapping;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:8:import org.springframework.web.bind.annotation.RestController;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:9:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:10:import java.util.UUID;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:11:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:12:@RestController
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:13:@RequestMapping("/api/v1/retiros-parciales/simulaciones")
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:14:class SimulacionQueryController {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:15:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:16:    private final ConsultarSimulacionHandler handler;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:17:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:18:    SimulacionQueryController(ConsultarSimulacionHandler handler) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:19:        this.handler = handler;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:20:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:21:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:22:    @GetMapping("/{id}")
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:23:    SimulacionResponse consultar(@PathVariable("id") String id) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:24:        UUID uuid = aUuid(id);
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:25:        return handler.ejecutar(new ConsultarSimulacionQuery(uuid))
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:26:                .map(resultado -> SimulacionResponse.de(uuid, resultado))
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:27:                .orElseThrow(SimulacionNoEncontradaException::new);
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:28:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:29:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:30:    /** {@link UUID#fromString} admite textos incompletos como {@code 1-1-1-1-1}; aquí se exige el formato completo. */
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:31:    private static UUID aUuid(String id) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:32:        try {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:33:            UUID uuid = UUID.fromString(id);
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:34:            if (uuid.toString().equalsIgnoreCase(id)) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:35:                return uuid;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:36:            }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:37:        } catch (IllegalArgumentException e) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:38:            throw new IdInvalidoException();
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:39:        }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:40:        throw new IdInvalidoException();
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:41:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionQueryController.java:42:}
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:1:package co.com.proteccion.cis.retiros.infrastructure.web;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:2:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:3:import co.com.proteccion.cis.retiros.domain.model.SolicitudRetiro;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:4:import com.fasterxml.jackson.annotation.JsonFormat;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:5:import com.fasterxml.jackson.annotation.OptBoolean;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:6:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:7:import java.math.BigDecimal;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:8:import java.time.LocalDate;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:9:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:10:/** Cuerpo del POST. La validación estructural vive en {@link SolicitudRetiro}. */
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:11:record SimulacionRequest(
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:12:        @JsonFormat(lenient = OptBoolean.FALSE) LocalDate fechaRadicacion,
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:13:        String motivo,
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:14:        @JsonFormat(lenient = OptBoolean.FALSE) LocalDate fechaAfiliacion,
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:15:        BigDecimal saldoDisponible,
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:16:        BigDecimal valorEmbargos,
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:17:        BigDecimal valorMatricula,
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:18:        BigDecimal montoSolicitado) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:19:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:20:    SolicitudRetiro aSolicitud() {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:21:        return new SolicitudRetiro(fechaRadicacion, motivo, fechaAfiliacion, saldoDisponible, valorEmbargos,
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:22:                valorMatricula, montoSolicitado);
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:23:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:24:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:25:    /** Spring escribe este texto en DEBUG al leer el cuerpo. */
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:26:    @Override
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:27:    public String toString() {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:28:        return "SimulacionRequest[datos omitidos]";
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:29:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionRequest.java:30:}
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:1:package co.com.proteccion.cis.retiros.infrastructure.web;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:2:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:3:import co.com.proteccion.cis.retiros.domain.model.ResultadoSimulacion;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:4:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:5:import java.math.BigDecimal;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:6:import java.time.LocalDate;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:7:import java.util.UUID;
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:8:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:9:/** Resultado, igual en el POST y en el GET. */
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:10:record SimulacionResponse(UUID id, String codigoResultado, BigDecimal montoAprobado, LocalDate fechaValoracion) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:11:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:12:    static SimulacionResponse de(UUID id, ResultadoSimulacion resultado) {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:13:        return new SimulacionResponse(id, resultado.codigoResultado().name(), resultado.montoAprobado(),
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:14:                resultado.fechaValoracion());
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:15:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:16:
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:17:    /** Spring escribe este texto en DEBUG al enviar la respuesta. */
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:18:    @Override
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:19:    public String toString() {
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:20:        return "SimulacionResponse[id=" + id + ", codigoResultado=" + codigoResultado + "]";
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:21:    }
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\SimulacionResponse.java:22:}
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\package-info.java:1:/**
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\package-info.java:2: * Adaptadores de entrada: controladores REST, DTOs y manejo de errores.
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\package-info.java:3: */
+src\main\java\co\com\proteccion\cis\retiros\infrastructure\web\package-info.java:4:package co.com.proteccion.cis.retiros.infrastructure.web;

@@ -38,6 +38,8 @@ Paquete base: `co.com.proteccion.cis.retiros`, en `service/`.
 | `application/query` | Casos de uso que leen | `domain` |
 | `infrastructure/web` | Controladores, DTO y manejo de errores | `application`, `domain` |
 | `infrastructure/persistence` | Adaptadores JDBC de los puertos | `domain` |
+| `infrastructure/calendario` | Calendario de festivos desde CSV | `domain` |
+| `infrastructure/configuracion` | Declaración de los beans | Todas |
 
 **Clean Architecture**
 - Las dependencias apuntan hacia adentro.
