@@ -201,9 +201,26 @@ Característica: Simulación de retiro parcial de cesantías
 
 Para el panel, por prioridad:
 
-- **P-1 (CT-01).** Cuando los embargos superan el saldo, el programa aprueba dinero, y a mayor embargo, mayor monto. ¿El servicio debe conservarlo o rechazar con R03?
-- **P-2 (CT-04).** El programa no tiene festivos posteriores a 2024. ¿El servicio debe conservar ese calendario o usar el de 2025-2027?
-- **P-3 (CT-03).** ¿"Mínimo un año" significa el año cumplido día a día o 12 meses calendario, como hoy?
+**P-1. Embargo mayor que el saldo (CT-01)**
+
+> Con un saldo de 10 millones, un embargo de 10 millones se rechaza, pero uno de 30 millones permite retirar hasta 18, más que el propio saldo. ¿Algún control posterior depende de ese resultado, o podemos tratarlo como defecto y rechazar con R03?
+
+- Lo que confirma el repositorio: la intención escrita es rechazar con R03 (DOC:25).
+- Lo que falta: si la regla sigue vigente y si corregirla afecta a otro proceso.
+
+**P-2. Vigencia del calendario (CT-04)**
+
+> El calendario del programa terminó en 2024 y desde entonces valora en festivos. ¿Adoptamos el calendario 2025-2027? Y cuando falte el de un año, ¿el servicio calcula solo con fines de semana, como hoy, o rechaza la simulación?
+
+- Lo que confirma el repositorio: FEST es el calendario "de referencia" (README) y termina en 2027.
+- Lo que falta: si reemplaza al del programa y qué hacer desde 2028.
+
+**P-3. Antigüedad en vivienda (CT-03)**
+
+> Quien se afilia el 31/01/2025 y radica el 01/01/2026 se aprueba con 335 días. Quien se afilia el 01/01/2025 y radica el 31/12/2025 se rechaza con 364. ¿El negocio acepta ese efecto de contar meses calendario, o el año debe cumplirse por fecha exacta?
+
+- Lo que confirma el repositorio: se exige "mínimo un año" (DOC:22), sin decir cómo se cuenta.
+- Lo que falta: la forma de contarlo.
 
 Mientras no haya respuesta se replica el legado (`docs/adr/0001-paridad-antes-que-correccion.md`). Un cambio aprobado actualiza primero esta especificación y se reporta como diferencia deliberada en `reports/paridad.md`.
 
@@ -213,3 +230,5 @@ Mientras no haya respuesta se replica el legado (`docs/adr/0001-paridad-antes-qu
 - **S-2.** Saldo, embargos o matrícula negativos responden 400. El legado los procesaría, pero GOLD no tiene casos. Es una decisión de contrato, no una regla del legado.
 - **S-3.** Todos los campos de entrada son obligatorios; en vivienda la matrícula se envía en 0, como en GOLD.
 - **S-4.** No se replica el cálculo de fin de semana para fechas anteriores al 2000-01-02: allí `%rem` da valores negativos y el programa no reconoce los sábados.
+- **S-5.** Educación con matrícula 0 devuelve A01 con monto 0, como el legado (CB-12). Ninguna fuente dice si debería rechazarse; en GOLD la matrícula de educación siempre es mayor que 0. Es la pregunta de reserva para el panel.
+- **S-6.** Si el calendario no tiene festivos de un año, solo se saltan fines de semana, como el legado (P-2).
