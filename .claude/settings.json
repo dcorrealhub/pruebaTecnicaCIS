@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/check-commit.js",
+            "timeout": 120,
+            "statusMessage": "Verificando secretos y pruebas antes del commit..."
+          }
+        ]
+      }
+    ]
+  }
+}
