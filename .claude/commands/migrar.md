@@ -15,6 +15,8 @@ Usa la skill `especificar-rpg`. Si ya existe `spec/spec.md`, actualiza solo lo q
 
 Si hay que elegir entre alternativas, regístralas en un ADR en `docs/adr/` con estado "propuesto". Solo la persona las acepta.
 
+Lanza el agente `revisor-negocio` para contrastar la especificación con las fuentes y evaluar las preguntas abiertas. Comprueba sus hallazgos antes de aceptarlos.
+
 **Pausa:** reglas nuevas o modificadas, contradicciones, preguntas, supuestos y decisiones por aceptar.
 
 ## 2. Construir
