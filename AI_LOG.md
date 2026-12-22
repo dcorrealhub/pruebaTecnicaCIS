@@ -75,6 +75,14 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - **Resultado:** se conserva "Antes de trabajar" y se agrega un mapa breve por carpetas. También se agregan los códigos de resultado y una lista explícita de prohibiciones de seguridad.
 - **Evidencia:** menos de 150 líneas y rutas principales comprobadas.
 
+### P-07 · Segunda revisión del arnés
+
+- **Petición:** Revisa de nuevo comandos, hooks, agentes y skills para confirmar que no haya discrepancias ni detalles importantes omitidos.
+- **Prompt mejorado:** buscar fallos en el arnés, reproducir cada sospecha antes de corregirla y agregarla a la demostración. *Añadido por la IA:* comprobar que los revisores sirvan para una rama ajena.
+- **Resultado:** el hook de Claude se podía rodear de dos formas (`-c core.hooksPath` y comandos de varias líneas) y bloqueaba un comando legítimo; corregido. Los revisores ahora leen archivos sin versionar y ramas ajenas, y sus criterios ya no comparten identificador con la especificación.
+- **Evidencia:** los tres fallos del hook se reprodujeron antes de corregirlos. `bash .githooks/pruebas/probar.sh`, 25 de 25 comprobaciones.
+- **No verificado:** los subagentes y `/migrar` siguen sin usarse sobre código real.
+
 ## Prompts o patrones que funcionaron
 
 - Pedir a la IA que mida cada hipótesis contra los 200 casos, en lugar de aceptar su lectura del RPG.
