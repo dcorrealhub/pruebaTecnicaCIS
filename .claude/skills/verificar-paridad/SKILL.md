@@ -7,8 +7,8 @@ description: Compara la salida de un servicio migrado con los casos dorados del 
 
 ## Pasos
 
-1. **Ejecuta todos los casos dorados** contra la lógica real del servicio, desde una prueba automática. La prueba escribe lo obtenido en `service/target/paridad/obtenidos.csv`, con el identificador del caso y una columna por campo comparado.
-2. **Compara** con la herramienta de esta skill. Solo necesita Java 21 y sirve para cualquier programa:
+1. **Ejecuta todos los casos dorados** contra la lógica real del servicio, desde una prueba automática. La prueba escribe lo obtenido en un CSV dentro de la carpeta de compilación, con el identificador del caso y una columna por campo comparado.
+2. **Compara** con la herramienta de esta skill. Solo necesita Java 21 y sirve para cualquier programa. En este repositorio:
 
    ```bash
    java .claude/skills/verificar-paridad/CompararCsv.java \
@@ -31,6 +31,7 @@ description: Compara la salida de un servicio migrado con los casos dorados del 
 ## Reglas
 
 - La prueba y el comparador deben dar el mismo total. Si no, uno de los dos está mal.
+- Una diferencia aprobada se acepta por la **condición** de su decisión, con el número exacto de casos esperado. Nunca por el identificador del caso.
 - Se comparan todos los campos de salida, no solo el código.
 - Un caso ausente o repetido cuenta como diferencia.
 - Está prohibido modificar los casos dorados, excluir casos o programar una excepción para un `caso_id`.

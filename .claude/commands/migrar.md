@@ -23,7 +23,7 @@ Lanza el agente `revisor-negocio` para contrastar la especificación con las fue
 
 Usa la skill `construir-servicio` sobre las reglas aprobadas. Las pruebas van primero.
 
-Continúa solo si `mvn -B -f service/pom.xml verify` está en verde. Si falla, informa el error; no relajes la prueba.
+Continúa solo si la verificación completa de `CLAUDE.md` está en verde. Si falla, informa el error; no relajes la prueba.
 
 ## 3. Verificar paridad
 
