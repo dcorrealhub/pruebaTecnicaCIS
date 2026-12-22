@@ -41,3 +41,63 @@ jobs:
         with:
           name: jacoco
           path: service/target/site/jacoco/
+      - name: Resumir la paridad
+        if: always()
+        working-directory: .
+        # El comparador sale con 1 porque lista las 9 diferencias aceptadas; quien aprueba o falla es ParidadTest.
+        run: |
+          java .claude/skills/verificar-paridad/CompararCsv.java \
+            golden/casos.csv service/target/paridad/obtenidos.csv \
+            caso_id esperado_codigo=codigo esperado_monto_aprobado=monto_aprobado \
+            esperado_fecha_valoracion=fecha_valoracion >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Publicar el servicio y la paridad
+        uses: actions/upload-artifact@v4
+        with:
+          name: servicio
+          path: |
+            service/target/*-SNAPSHOT.jar
+            service/target/paridad/obtenidos.csv
+
+  paridad-postgresql:
+    name: Paridad por HTTP con PostgreSQL
+    needs: build-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DB_USER: retiros_ci
+      # Base efímera: el valor solo existe durante esta ejecución.
+      DB_PASSWORD: ${{ github.run_id }}
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: retiros
+          POSTGRES_USER: retiros_ci
+          POSTGRES_PASSWORD: ${{ github.run_id }}
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U retiros_ci -d retiros" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/download-artifact@v4
+        with:
+          name: servicio
+          path: service/target
+      - name: Iniciar el servicio
+        run: |
+          java -jar service/target/*-SNAPSHOT.jar > servicio.log 2>&1 &
+          curl --silent --fail --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8080/actuator/health
+      - name: Enviar los 200 casos
+        run: pwsh -File reports/probar-paridad.ps1
+      - name: Comparar con el resultado de ParidadTest
+        run: |
+          java .claude/skills/verificar-paridad/CompararCsv.java \
+            service/target/paridad/obtenidos.csv service/target/paridad/obtenidos-http.csv \
+            caso_id codigo=codigo monto_aprobado=monto_aprobado fecha_valoracion=fecha_valoracion
+      - name: Mostrar el log si algo falla
+        if: failure()
+        run: cat servicio.log
