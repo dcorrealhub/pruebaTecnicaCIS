@@ -32,4 +32,5 @@ El ADR 0001 replicaba el legado completo de forma provisional. Este ADR resuelve
 - La paridad es de **191 de 200, con 9 diferencias explicadas** en `reports/paridad.md`.
 - `ParidadTest` acepta una diferencia solo si cumple la condición de D-1 o D-2, y exige que sean exactamente 4 y 5. Cualquier otra la hace fallar.
 - Si se comparan servicio y programa en paralelo, estas diferencias aparecerán y son esperadas.
+- Aparte de estas correcciones, el servicio difiere del legado en S-2 y S-4 (`spec/spec.md`, sección 10). No afectan ningún caso dorado.
 - El calendario debe ampliarse antes de 2028 (`docs/deuda.md`, DL-4).

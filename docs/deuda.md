@@ -9,7 +9,7 @@ Estados: **resuelta**, **negocio** (espera una respuesta), **técnica** (la deci
 | ID | Qué ocurre | Riesgo | Corrección posible | Estado |
 | --- | --- | --- | --- | --- |
 | DL-1 | Un embargo mayor que el saldo aprobaba dinero (CT-01) | Alto | Aplicada: responde R03; cambiaron 4 casos | Resuelta, ADR 0002 |
-| DL-2 | La antigüedad cuenta año y mes, sin mirar el día: 335 días cumplen y 364 no (CT-03) | Medio: aprueba antes del año | Comparar con la fecha de afiliación más un año; cambiarían 5 casos | Técnica: se mantiene por decisión (ADR 0002); cambiarla requiere aprobación de negocio |
+| DL-2 | La antigüedad cuenta año y mes, sin mirar el día: 335 días cumplen y 364 no (CT-03) | Medio: aprueba antes del año | Comparar con la fecha de afiliación más un año; cambiarían 5 casos | Negocio; se conserva por decisión (ADR 0002, D-3) |
 | DL-3 | La tabla de festivos terminaba en 2024 y se valoraba en festivos (CT-04) | Medio | Aplicada: calendario de 2023 a 2027; cambiaron 5 casos | Resuelta, ADR 0002 |
 | DL-4 | El calendario termina en 2027 y nadie se entera si falta un año (S-6) | Medio. Vence en 2028 | Avisar o rechazar cuando el año no tenga festivos, y asignar quién lo actualiza | Técnica: cargar 2028 antes de que empiece. Falta asignar responsable |
 | DL-5 | El 90 % se trunca aunque el documento pide redondear (CT-02) | Bajo, 1 peso | `RoundingMode.HALF_UP`; cambian 21 casos | Negocio; se conserva por decisión (ADR 0001, D-4) |

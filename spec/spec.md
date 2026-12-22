@@ -4,7 +4,7 @@ Estado: v2 (22/12/2026), incorpora las decisiones del ADR 0002 (sección 9). Dat
 
 ## 1. Objetivo y alcance
 
-Llevar `RETCES01` a un microservicio que devuelva **el mismo resultado que el legado** (código, monto aprobado y fecha de valoración), salvo dos correcciones decididas: embargo mayor que el saldo y festivos (ADR 0002).
+Llevar `RETCES01` a un microservicio que devuelva **el mismo resultado que el legado** (código, monto aprobado y fecha de valoración), salvo dos correcciones decididas: embargo mayor que el saldo y festivos (ADR 0002). También difiere en dos situaciones que los casos dorados no incluyen: valores negativos (S-2) y fechas anteriores al 02/01/2000 (S-4).
 
 - **Incluye:** simular (comando), consultar una simulación (consulta), guardar el resultado y medir la paridad contra `golden/casos.csv`.
 - **No incluye:** calamidad doméstica (CA), autenticación, auditoría (PR aparte), radicación real ni otras correcciones al legado.
@@ -250,8 +250,8 @@ Revisados el 22/12/2026, con el servicio construido. **Confirmado:** lo demuestr
 | --- | --- | --- | --- |
 | S-1 | El 90 % se trunca a pesos (CT-02) | Confirmado | GOLD: con redondeo cambian 21 casos. Aceptado en el ADR 0001, D-4 |
 | S-2 | Saldo, embargos o matrícula negativos responden 400 | Decidido | GOLD no tiene negativos y el legado los procesaría. Prueba de AC-14 |
-| S-3 | Todos los campos son obligatorios | Decidido | GOLD siempre los trae todos. Prueba de AC-13 |
-| S-3 | En vivienda la matrícula se envía en 0 | Confirmado | GOLD: así llega en todos los casos de vivienda |
+| S-3a | Todos los campos son obligatorios | Decidido | GOLD siempre los trae todos. Prueba de AC-13 |
+| S-3b | En vivienda la matrícula se envía en 0 | Confirmado | GOLD: así llega en todos los casos de vivienda |
 | S-4 | Antes del 02/01/2000 se saltan los sábados, que el legado no reconoce | Decidido | No afecta GOLD, que es de 2025 y 2026. Prueba `valoraFueraDelCalendario` |
-| S-5 | Si el máximo es 0 pesos, responde A01 con monto 0 (CB-12, CB-18) | Confirmado | RPG y DOC coinciden: si se pide más del máximo, se aprueba el máximo (RPG:89-96, DOC:31). R03 solo aplica cuando no queda saldo neto (RPG:118, DOC:25). Hay pruebas; GOLD no tiene casos |
+| S-5 | Si el máximo es 0 pesos, responde A01 con monto 0 (CB-12, CB-18) | Confirmado | RPG y DOC coinciden: si se pide más del máximo, se aprueba el máximo (RPG:89-96, DOC:31), y en educación el máximo incluye la matrícula (RPG:145-148, DOC:23). R03 solo aplica cuando no queda saldo neto (RPG:118, DOC:25). Hay pruebas; GOLD no tiene casos |
 | S-6 | En un año sin festivos cargados solo se saltan fines de semana | Decidido | Se mantiene como RPG:171, que solo salta las fechas cargadas. No afecta de 2023 a 2027. Antes de 2028 se debe cargar el calendario siguiente (`docs/deuda.md`, DL-4). Prueba `valoraFueraDelCalendario` |
