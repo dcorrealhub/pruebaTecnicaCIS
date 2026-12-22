@@ -114,8 +114,12 @@ con el siguiente número libre al momento de fusionar.
 
 ## 3. Quién encontró qué
 
-Se hicieron dos lecturas independientes: la del subagente `revisor-seguridad`, que solo recibió la rama, y
-otra terminada antes de ver su informe.
+Se hicieron dos lecturas independientes, ambas con IA: la del subagente `revisor-seguridad`, que solo recibió
+la rama, y la del agente principal de Claude Code, terminada antes de ver ese informe.
+
+**Aporte del desarrollador:** no agregó hallazgos propios sobre este PR; publicó la revisión en GitHub. Su
+análisis se concentró en los defectos del legado: señaló el retiro sobre un saldo inexistente y el conteo de
+antigüedad por meses, y decidió dejarlos como deuda técnica (`reports/paridad.md`, DT-01 a DT-03).
 
 | Origen | Hallazgos |
 | --- | --- |

@@ -31,7 +31,10 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 
 | Archivo | Qué cambié a mano | Por qué no lo hizo el agente |
 | --- | --- | --- |
-| | | |
+| Ninguno | No hubo correcciones manuales | Todo el código de producción y de pruebas salió de Claude Code |
+
+En `sessions/` se corrigieron con Claude Code la ortografía de los mensajes y los títulos, sin cambiar decisiones.
+Las transcripciones omiten las salidas de herramientas y los datos personales.
 
 ## Prompts o patrones que funcionaron
 
