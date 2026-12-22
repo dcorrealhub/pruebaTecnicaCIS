@@ -1,0 +1,2 @@
+# Los scripts de shell fallan en Git Bash si quedan con CRLF.
+*.sh text eol=lf
