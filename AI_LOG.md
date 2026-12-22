@@ -19,9 +19,10 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 
 ## Correcciones manuales al código
 
-| Archivo | Qué cambié a mano | Por qué no lo hizo el agente |
-| --- | --- | --- |
-| | Ninguna | Todo el código de producción y de pruebas salió de Claude Code, incluida la corrección de bugs propios (como el hook que bloqueaba commits cuando `mvn` no estaba en el PATH) |
+Ninguna. Todo el código de producción y de pruebas salió de Claude Code, incluida la
+corrección de bugs propios del arnés (como el hook que bloqueaba cualquier commit a
+`service/` cuando `mvn` no estaba en el PATH del proceso, confundiendo un problema de entorno
+con una prueba realmente rota).
 
 ## Prompts o patrones que funcionaron
 
