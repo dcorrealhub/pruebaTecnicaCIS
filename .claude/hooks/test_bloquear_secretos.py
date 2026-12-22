@@ -10,6 +10,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from exportar_transcripcion import censurar
+from patrones_secretos import buscar
+
 HOOK = Path(__file__).with_name("bloquear_secretos.py")
 TOKEN = "gh" + "p_" + "a1B2" * 9
 CLAVE = "pass" + "word"
@@ -80,6 +83,20 @@ class BloqueoDeSecretos(unittest.TestCase):
         self.escribir("Lector.java", "var token = leerToken();\n", agregar=True)
         self.assertEqual(self.staged().returncode, 0, self.staged().stderr)
         self.assertEqual(self.claude().returncode, 0)
+
+    def test_distingue_comilla_de_cierre_de_un_valor(self):
+        self.escribir("buscar.py", f"linea.startswith('{CLAVE}=')][0].split('=')\n", agregar=True)
+        self.assertEqual(self.staged().returncode, 0, self.staged().stderr)
+        self.escribir("datos.py", f"{{'{CLAVE}': 'Sup3rClave'}}\n", agregar=True)
+        self.assertIn("datos.py", self.staged().stderr)
+
+    def test_la_sesion_exportada_no_activa_el_bloqueo(self):
+        texto = f"{CLAVE}: 'Sup3rClave'\nx = '{CLAVE}=\" otro: texto\"' {TOKEN}\nnormal"
+        self.assertTrue(buscar(texto, "sesion.md"))
+        censurado = censurar(texto)
+        self.assertEqual([buscar(linea, "sesion.md") for linea in censurado.split("\n")], [[], [], []])
+        self.assertNotIn("Sup3rClave", censurado)
+        self.assertIn("normal", censurado)
 
     def test_permite_eliminar_un_secreto(self):
         self.escribir("notas.md", TOKEN, agregar=True)

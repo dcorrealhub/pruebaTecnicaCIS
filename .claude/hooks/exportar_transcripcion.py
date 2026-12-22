@@ -14,7 +14,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from patrones_secretos import CREDENCIAL_EN_URL, TOKENS
+from patrones_secretos import CREDENCIAL_EN_URL, TOKENS, censurar_credenciales
 
 RAIZ = Path(__file__).resolve().parents[2]
 MAX_ENTRADA = 3000
@@ -31,6 +31,7 @@ CENSURAS = [(patron, f"[{nombre.upper()} CENSURADO]") for nombre, patron in TOKE
 def censurar(texto):
     for patron, reemplazo in CENSURAS:
         texto = patron.sub(reemplazo, texto)
+    texto = censurar_credenciales(texto)
     return texto.replace(str(RAIZ), ".").replace(str(Path.home()), "~")
 
 

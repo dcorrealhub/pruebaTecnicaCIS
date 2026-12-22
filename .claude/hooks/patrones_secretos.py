@@ -15,7 +15,7 @@ CREDENCIAL_EN_URL = re.compile(r"(://[^\s:/@]+:)([^\s@/]+)@")
 
 # clave = valor, clave: valor, "clave": "valor"
 ASIGNACION = re.compile(
-    r"""(?i)[\w.-]*(?:password|passwd|contrasena|secret|api[_-]?key|token)["']?\s*[:=]\s*(?P<valor>"[^"]*"|'[^']*'|[^\s,;#]+)"""
+    r"""(?i)(?P<abre>["']?)[\w.-]*(?:password|passwd|contrasena|secret|api[_-]?key|token)(?P<cierra>["']?)\s*[:=]\s*(?P<valor>"[^"]*"|'[^']*'|[^\s,;#]+)"""
 )
 MARCADORES = re.compile(r"(?i)cambia-|changeme|ejemplo|example|censurad|<[^>]+>|^\*+$|^x+$")
 CONFIGURACION = (".yml", ".yaml", ".properties", ".env", ".toml", ".ini", ".conf", ".json", ".xml", ".sh")
@@ -31,6 +31,22 @@ def es_literal(valor, es_configuracion):
     return entre_comillas or es_configuracion
 
 
+def cierra_texto(asignacion):
+    """En 'CLAVE=' la comilla tras el signo cierra el texto que contiene la clave; no abre un valor."""
+    abre = asignacion.group("abre")
+    return bool(abre) and not asignacion.group("cierra") and asignacion.group("valor").startswith(abre)
+
+
+def censurar_credenciales(texto):
+    """Reemplaza, línea por línea, los mismos valores que `buscar` reporta como credencial literal."""
+    def reemplazar(m):
+        if cierra_texto(m) or not es_literal(m.group("valor"), False):
+            return m.group()
+        return m.group()[: m.start("valor") - m.start()] + "[CENSURADO]"
+
+    return "\n".join(ASIGNACION.sub(reemplazar, linea) for linea in texto.split("\n"))
+
+
 def buscar(texto, archivo=""):
     """Devuelve los tipos de secreto que hay en el texto, sin exponer su valor."""
     hallazgos = [nombre for nombre, patron in TOKENS if patron.search(texto)]
@@ -38,6 +54,6 @@ def buscar(texto, archivo=""):
         hallazgos.append("credencial en URL")
     nombre = archivo.rsplit("/", 1)[-1]
     es_configuracion = nombre.endswith(CONFIGURACION) or nombre.startswith(".env")
-    if any(es_literal(m.group("valor"), es_configuracion) for m in ASIGNACION.finditer(texto)):
+    if any(not cierra_texto(m) and es_literal(m.group("valor"), es_configuracion) for m in ASIGNACION.finditer(texto)):
         hallazgos.append("credencial literal")
     return hallazgos
