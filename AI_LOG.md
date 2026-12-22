@@ -32,3 +32,17 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - Pedirle a la IA que **ejecute** la lógica legada contra los casos dorados, en vez de solo leer el código. Así salieron contradicciones que en el documento no se ven (truncamiento, `%abs`, festivos).
 - Exigir para cada contradicción: casos afectados, qué fuente manda y por qué.
 - Probar cada hook con un caso que debe bloquear y otro que debe permitir.
+
+
+
+## Evidencias de ejecución (R3)
+
+Servicio corriendo contra PostgreSQL 15 local, con las migraciones Flyway V1–V3 aplicadas.
+
+**GET por id** (lado de consulta de CQRS, leyendo de la base de datos):
+![GET por id](reports/evidencias/03-get-por-id.png)
+
+![Health](reports/evidencias/04-health.png)
+
+**Decisiones D-01 y D-02 en vivo**: C034 → R03 (el legado lo aprobaba con embargos > saldo) y C030 → valoración 2026-06-30 (el legado valoraba en el festivo del 29):
+![C034 y C030](reports/evidencias/05-c034-c030.png)
