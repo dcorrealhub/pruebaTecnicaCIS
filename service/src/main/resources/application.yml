@@ -16,3 +16,15 @@ management:
     web:
       exposure:
         include: health,info
+
+---
+# PostgreSQL añade a algunos errores todos los valores de la fila; sin esto llegarían a los logs.
+# No aplica al perfil test: H2 no admite esta propiedad.
+spring:
+  config:
+    activate:
+      on-profile: "!test"
+  datasource:
+    hikari:
+      data-source-properties:
+        logServerErrorDetail: false

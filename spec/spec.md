@@ -615,3 +615,4 @@ Son decisiones técnicas ya confirmadas, no preguntas al negocio.
 | **C-10** | `motivo` vacío (`""`) | `201` con `R01`. Ausente o `null`, `400` | Un texto vacío cabe en `SOMOTIVO` y el RPG lo rechazaría en L71-74 |
 | **C-11** | `1000.0` en un campo sin decimales | Se acepta | Su valor es entero y no se pierde nada |
 | **C-12** | Datos que se guardan | La entrada y el resultado. El `GET` solo devuelve el resultado (C-7) y la entrada no se escribe en los logs. **Sin definir:** el plazo de conservación y quién accede a los datos de entrada (sección 9) | Permite explicar cada resultado y ubicar las simulaciones afectadas por P1 a P3. `RETCESPF` también tiene ambos en el mismo registro |
+| **C-13** | Fecha y hora de creación | La base de datos la asigna al guardar. No interviene en ninguna regla y el `GET` no la devuelve | El RPG no la tiene. Hará falta para aplicar un plazo de conservación y para saber qué simulaciones son anteriores a un cambio de regla |

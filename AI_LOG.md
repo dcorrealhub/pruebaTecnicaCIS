@@ -21,6 +21,9 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R3 | Pedí que el `toString` de `SolicitudRetiro` y `Simulacion` no muestre datos financieros, con una prueba. Después lo extendí a `ResultadoSimulacion` y `SimulacionConsultada` | Un log accidental los expondría: un `record` muestra todos sus campos por defecto |
 | R3 | Un puerto de escritura y otro de lectura, cada uno con su modelo, sobre la misma tabla | Separa CQRS en el código sin cambiar las dependencias de `CLAUDE.md` |
 | R3 | El handler del comando genera el UUID; la consulta de un id inexistente devuelve vacío y la API lo convertirá en `R99` | El caso de uso no depende de la base de datos para tener el id, y no encontrar un id no es un fallo |
+| R3 | La base de datos asigna la fecha de creación (C-13), y un importe con decimales de más da error | Hará falta para el plazo de conservación. PostgreSQL redondearía el importe sin avisar |
+| R3 | Las mismas pruebas de persistencia corren en H2 y en un PostgreSQL 16 temporal, sin dependencias nuevas | H2 ocultaba un problema real: PostgreSQL incluía todos los valores de la fila en el mensaje de error. Se corrigió con `logServerErrorDetail: false` |
+| R3 | El servicio se detiene antes de conectarse si `DB_USER` o `DB_PASSWORD` faltan o están vacías, y el mensaje solo nombra la variable | Hallazgo corregido: Claude Code supuso que Spring lo detectaría. Al probarlo vio que enviaba el texto literal `${DB_PASSWORD}` y que solo lo frenaba el rechazo de PostgreSQL |
 
 ## Salidas de la IA que rechacé
 
@@ -54,6 +57,13 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 
 **Comando `/migrar`**
 - Solo se probó la primera etapa, en una sesión no interactiva. La pausa es una instrucción, no un bloqueo.
+
+## Límites conocidos del servicio (R3)
+
+**Prueba de PostgreSQL**
+- `PersistenciaPostgresTest` **no corre en el commit ni en el CI**: sin `PRUEBA_POSTGRES=true` aparece como omitida. Un cambio que solo falle en PostgreSQL pasaría esos controles; hay que ejecutarla a mano al tocar la persistencia.
+- Resultado real del 2026-12-26, en un contenedor temporal `postgres:16` (16.16): la primera ejecución dio 17 de 20, con 3 fallos porque el error mostraba los datos de la fila. Tras el ajuste del driver, 20 de 20.
+- El ajuste cubre los logs del servicio. El log propio del servidor PostgreSQL se configura aparte y puede seguir mostrando esos datos.
 
 ## Prompts o patrones que funcionaron
 
