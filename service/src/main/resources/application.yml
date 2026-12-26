@@ -7,6 +7,10 @@ spring:
     password: ${DB_PASSWORD}
   flyway:
     enabled: true
+  mvc:
+    formcontent:
+      filter:
+        enabled: false  # El servicio no usa formularios y este filtro lee el cuerpo completo en memoria
 
 server:
   port: 8080
