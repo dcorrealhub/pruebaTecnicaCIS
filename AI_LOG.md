@@ -33,6 +33,10 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R3 | Los 200 casos dorados pasan también por el `POST` y el `GET` | La prueba anterior llamaba al dominio y no detectaría un error al leer el JSON |
 | R3 | Apruebo la generación de RETCES01 (commits `00dbebd` a `ba3e752`) para pasar a revisión | Revisé cada parte antes de su commit; falta la revisión independiente del subagente |
 | R3 | Dos revisiones de `revisor-paridad`: `RECHAZADO` sobre `ba3e752` y, tras corregir, `SIN HALLAZGOS BLOQUEANTES` sobre `80c2c2f` | La segunda la hizo una instancia nueva, con evidencia generada sobre el commit corregido |
+| R4 | Dos revisiones del PR 1 por separado: primero la mía y después la de Claude Code, sin mostrarle la mía. Luego las comparamos | Quería ver qué encontraba cada una. Detalle en [reviews/pr-auditoria.md](reviews/pr-auditoria.md) |
+| R4 | **Los dos** vimos la inyección SQL, la credencial, el usuario suplantable, los datos personales en el log, el dinero en `double` y la prueba desactivada. **Solo yo:** el id de simulación "N/A" y la falta de contexto para investigar. **Solo Claude Code:** no se audita ninguna simulación, el choque de migraciones V2, el total que no es diario y los endpoints fuera de la spec | El chat también me dio la pista del choque de V2. La dependencia de `application` hacia `infrastructure` no cuenta como hallazgo mío: la había visto en un comentario ajeno |
+| R4 | Dictamen: solicitar cambios. `double` baja de Crítico a Alto; el usuario suplantable y el log quedan en Crítico; `SELECT *` y la zona horaria son mejoras | Hoy los montos son pesos enteros. Suplantar al usuario anula la auditoría, y el log expone documentos |
+| R4 | Aprobé los 10 comentarios y autoricé publicarlos en una sola [revisión](https://github.com/dcorrealhub/pruebaTecnicaCIS/pull/1#pullrequestreview-6517140156) con mi cuenta | Los leí antes de publicarlos. Se comprobó que las líneas existían en el diff y que la contraseña no aparecía |
 
 ## Salidas de la IA que rechacé
 
@@ -46,6 +50,8 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R2 | Un lote de prueba "correcto" para el revisor | No lo rechacé yo: el subagente halló que faltaba C-3 (neto que no cabe en `wNeto`). Los 200 casos dorados no lo cubren | Se completó solo en ese lote y el revisor lo dejó pasar |
 | R3 | La API generada, que yo ya había aprobado. `revisor-paridad` la dejó en `RECHAZADO` por dos bordes: un id sin el cero inicial de un grupo devolvía la simulación (C-5), y `100E2147483647` respondía `500` en vez de `400` | Contradecían la spec. No los detectaron las pruebas, ni Claude Code, ni mi revisión con el chat. Claude Code sí había visto que la lectura del id era permisiva, pero no me avisó; la revisión con el chat también lo vio y lo consideró menor | Primero se escribieron las pruebas: 6 fallaron por la causa que indicó el revisor, y pasaron tras corregir |
 | R3 | Un comando para reproducir los hallazgos, con 36 líneas ocultas y un `rm -rf` al final | No podía leerlo completo y la regla ya estaba en `CLAUDE.md`: Claude Code la incumplió | Lo rechacé antes de que se ejecutara. Tampoco ejecuté el script que lo reemplazó: pedí las pruebas en el repositorio |
+| R4 | Un comando para probar los supuestos de su revisión, con 57 líneas ocultas | No podía leerlo completo. Claude Code volvió a incumplir la regla de `CLAUDE.md` | Lo guardó en un archivo temporal, lo revisé completo y aprobé ejecutarlo una vez |
+| R4 | Tres supuestos de su revisión: deducir datos con una condición en `orden`, falsificar líneas del log y contar `1.35E7` como defecto | El primero no se confirmó, el segundo no se probó y el tercero es un número válido | Con el resultado de la prueba, descrito en "Límites conocidos de la revisión (R4)" |
 
 ## Correcciones manuales al código
 
@@ -83,9 +89,16 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - Los logs se probaron con el nivel por defecto. Con `DEBUG` en Spring podrían aparecer datos de la solicitud.
 - Las pruebas usan MockMvc, no un servidor real: los errores que Tomcat rechaza antes de llegar a Spring no tienen prueba. El revisor señaló dos casos sin comprobar: un id seguido de `;x=1` y uno con `%2F`.
 
+## Límites conocidos de la revisión (R4)
+
+- La prueba se ejecutó una vez, en H2 en memoria y con copias del SQL del PR. Confirmó que se puede leer un saldo de otra tabla y borrar simulaciones, que Flyway se detiene con dos V2, que las entradas inválidas fallan y que `double` no suma exacto.
+- No confirmó la deducción de datos mediante `orden`: falló con la condición cierta y con la falsa, así que la prueba no distinguía los casos.
+- No se compiló el PR ni se probó en PostgreSQL o por HTTP. El `500` ante entradas inválidas se deduce del código.
+- No se comprobó si la credencial sigue vigente ni si hay un gateway que autentique antes del servicio.
+
 ## Prompts o patrones que funcionaron
 
-Los prompts de los Retos 1, 2 y 3 se prepararon con apoyo de Claude (chat), que además me ayudó a revisar el código y los scripts.
+Los prompts de los Retos 1 a 4 se prepararon con apoyo de Claude (chat), que además me ayudó a revisar el código y los scripts. En el Reto 4 también me ayudó a cruzar los dos informes y resumió el mío para pasárselo a Claude Code.
 
 - R1: pedir primero el análisis solo del RPG y su DDS, y después contrastarlo con el documento y los casos dorados.
 - R1: exigir números de línea y separar lo demostrado de lo supuesto. Así pude verificar a mano las líneas 116, 123 y 164-176 del RPG.
