@@ -13,6 +13,10 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R2 | Maven corre solo si el commit cambia `service/`, sin memoria de ejecuciones anteriores | Debo poder explicar cada control |
 | R2 | Acepté los cuatro vacíos que `/migrar` halló al contrastar la spec: saldo negativo, fechas límite, motivo vacío y detalles del `400` | El saldo negativo también aprueba dinero: se reproduce por paridad y amplía P1 y el bloqueo de producción |
 | R3 | Apruebo la spec, con C-1 a C-11, para generar | Quedó contrastada con el RPG y los 200 casos; P1 a P3 siguen abiertas |
+| R3 | Dividí la generación en cuatro partes (cálculo, casos de uso, persistencia y API), con mi visto bueno y commit en cada una | Cambios pequeños que puedo revisar |
+| R3 | Precisé que C-3 se comprueba en RN-05: un neto que no cabe va antes que `R02`. C-8 va después de los cuatro rechazos | La lista propuesta no aclaraba el orden de C-3 frente a `R02`. Hay una prueba para cada orden |
+| R3 | La prueba de paridad solo admite las diferencias de la tabla "Diferencias aprobadas" de `reports/paridad.md` | Nombrar un caso en otra parte del reporte no debe ocultar una diferencia |
+| R3 | `R99` no está en los códigos de la simulación, y el dominio siempre recibe una matrícula | `R99` solo aplica a la consulta; la matrícula ausente se resuelve en la API |
 
 ## Salidas de la IA que rechacé
 

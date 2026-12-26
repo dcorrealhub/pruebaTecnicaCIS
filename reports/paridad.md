@@ -1,0 +1,82 @@
+# Paridad de RETCES01
+
+| | |
+|---|---|
+| Resultado | **200 de 200 casos coinciden** en código, monto y fecha |
+| Fecha | 2026-12-26 |
+| Código evaluado | Parte 1 del Reto 3 (cálculo), sobre el commit base `fdddd31` |
+| Fuentes | `legacy/RETCES01.rpgle`, `golden/casos.csv`, [spec](../spec/spec.md), [ADR 0001](../docs/adr/0001-fuente-de-verdad.md) |
+
+Coincidir demuestra que Java hace lo mismo que el legado en estos 200 casos, no que las reglas sean correctas.
+
+> **No apto para producción.** Se aprueba dinero cuando los embargos superan el saldo (C034, C061, C170 y C188) y cuando el saldo es negativo. Se reproduce por paridad; la pregunta P1 sigue abierta.
+
+## Diferencias aprobadas
+
+La prueba de paridad exige que los casos que difieren sean exactamente los de esta tabla. Hoy no hay ninguno.
+
+| Caso | Regla | Esperado | Obtenido | ADR |
+|---|---|---|---|---|
+
+## Cómo se comprobó
+
+```bash
+mvn -B -f service/pom.xml clean verify
+python3 .claude/skills/paridad-rpg/comparar.py \
+  --esperado golden/casos.csv --obtenido service/target/paridad/resultados.csv --clave caso_id \
+  --texto esperado_codigo=codigo esperado_fecha_valoracion=fecha_valoracion \
+  --numero esperado_monto_aprobado=monto_aprobado
+```
+
+- Pruebas: 75 ejecutadas, 0 fallos, 0 omitidas.
+- Script: `Casos esperados: 200. Obtenidos: 200. Coinciden: 200.` Salida 0.
+- Aviso del script: solo quedaron sin comparar las siete columnas de entrada. Ninguna es de resultado.
+
+**¿Detecta errores?** Se probó con copias temporales, fuera del repositorio:
+
+| Cambio | Resultado |
+|---|---|
+| Un peso más en C001, en el CSV obtenido | El script señala C001 y sale con 1 |
+| Redondear en vez de truncar (RN-07) | La prueba de paridad falla en los 21 casos que la spec anuncia en CT-3 |
+
+## Relación de reglas
+
+`L` son líneas de `RETCES01.rpgle`.
+
+| Regla | RPG | Clase | Prueba |
+|---|---|---|---|
+| RN-01 | L53-58 | **Pendiente** (consulta) | **Pendiente** |
+| RN-02 | L60-62 | `ResultadoSimulacion` | `SimuladorRetiroTest` |
+| RN-03 | L65-68 | `SimuladorRetiro` | `SimuladorRetiroTest` |
+| RN-04 | L71-74 | `Motivo`, `SimuladorRetiro` | `SimuladorRetiroTest` |
+| RN-05 | L77, L116 | `SaldoNeto` | `SaldoNetoTest`, `SimuladorRetiroTest` |
+| RN-06 | L118-121 | `SaldoNeto`, `SimuladorRetiro` | `SaldoNetoTest`, `SimuladorRetiroTest` |
+| RN-07 | L31, L123 | `SaldoNeto` | `SaldoNetoTest`, `SimuladorRetiroTest` |
+| RN-08 | L32, L81-82, L130-136 | `SolicitudRetiro`, `SimuladorRetiro` | `SolicitudRetiroTest`, `SimuladorRetiroTest` |
+| RN-09 | L138 | `SimuladorRetiro` | `SimuladorRetiroTest` |
+| RN-10 | L83-84, L145-148 | `SimuladorRetiro` | `SimuladorRetiroTest` |
+| RN-11 | L88-91, L99 | `SimuladorRetiro` | `SimuladorRetiroTest` |
+| RN-12 | L93-97 | `SimuladorRetiro` | `SimuladorRetiroTest` |
+| RN-13 | L33, L165-167 | `CalculadoraFechaValoracion` | `CalculadoraFechaValoracionTest` |
+| RN-14 | L167-174, L189-224 | `CalculadoraFechaValoracion`, `CalendarioFestivosRpg` | `CalculadoraFechaValoracionTest`, `CalendarioFestivosRpgTest` |
+| RN-15 | L104, L182-185 | **Pendiente** (guardado) | **Pendiente** |
+
+`srCalamidad` (L155-157) no se migró: nadie la invoca.
+
+**Sin resultado del RPG que reproducir.** El cálculo lanza una excepción en dos casos, que la API convertirá en `400`:
+- **C-3:** el neto no cabe en `wNeto`. Se comprueba en RN-05: solo `R04` y `R01` van antes.
+- **C-8:** la fecha de valoración pasa del 9999-12-31. Los cuatro rechazos van antes.
+
+## Lo que los casos dorados no cubren
+
+Estos comportamientos solo se apoyan en la lectura del RPG, que no se ha ejecutado en IBM i.
+
+**Con prueba por regla en Java:**
+- `R03` y la precedencia de los rechazos.
+- Aprobaciones por 0 o por monto negativo, y monto solicitado igual al tope.
+- Saldo, embargos o matrícula negativos, C-3 y C-8.
+- `ED` sin antigüedad y afiliación posterior a la radicación.
+- Motivo vacío o en minúsculas.
+- Los 36 festivos del RPG, que se comparan con su fuente, y los sábados anteriores al 2000-01-02.
+
+**Todavía sin prueba:** `R99`, el guardado, el envío repetido y el contrato REST.
