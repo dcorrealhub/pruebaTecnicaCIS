@@ -69,6 +69,20 @@ cd service && mvn -B test                        # pruebas
 cd service && mvn -B verify                      # lo mismo que el CI; falla en Windows si el jar está en uso
 ```
 
+Para arrancar el servicio en `http://localhost:8080`, con PostgreSQL encendido y desde la raíz. Spring no lee `.env`: primero hay que cargarlo como variables de entorno.
+
+```bash
+set -a; . ./.env; set +a
+mvn -f service/pom.xml spring-boot:run
+```
+
+```powershell
+Get-Content .env | Where-Object { $_ -match '^\w+=' } | ForEach-Object { $k, $v = $_ -split '=', 2; Set-Item "env:$k" $v }
+mvn -f service/pom.xml spring-boot:run
+```
+
+La sección 5.1 de la spec trae una solicitud de ejemplo. `GET /actuator/health` confirma que está arriba.
+
 Requisitos: Java 21, Maven 3.9+, Docker, Git y **gitleaks** (`winget install Gitleaks.Gitleaks`, `brew install gitleaks` o su página de versiones en GitHub).
 
 ## Arnés
