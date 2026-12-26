@@ -217,6 +217,8 @@ Un saldo, embargo o matrícula negativos se rechazan con `400`. El legado no los
 | B16 | Afiliación posterior a la radicación | Vivienda: R02. Educación: no se valida, como el legado | No |
 | B17 | Varios rechazos a la vez | Gana el orden de RN-01 | No |
 
+Ningún caso dorado espera R03: en los 4 casos con embargo mayor que el saldo, el legado aprueba (X1). Ese código solo lo prueban las pruebas propias y las diferencias declaradas.
+
 Las filas marcadas "No" necesitan pruebas unitarias propias: **pasar los 200 casos no demuestra que estén bien**.
 
 ## 7. Paridad esperada
@@ -430,7 +432,7 @@ Característica: Simular un retiro parcial de cesantías
 
 ## 9. Preguntas para el dueño de negocio
 
-**Se plantearán al panel en la defensa.** No se enviaron durante el desarrollo, por falta de tiempo y por las festividades. Para no detener la construcción, el candidato ya tomó una decisión en cada punto con la evidencia disponible: código, documento y casos dorados. El servicio funciona con esas decisiones, que aún no están confirmadas por el negocio. Si la respuesta es otra, cada regla se cambia en un solo punto del código.
+**Se plantearán al panel en la defensa.** No se enviaron durante el desarrollo: el candidato prefirió no detener la construcción esperando respuestas en fechas de festividades. Ya tomó una decisión en cada punto con la evidencia disponible: código, documento y casos dorados. El servicio funciona con esas decisiones, que aún no están confirmadas por el negocio. El candidato quiere preguntarlas al negocio para confirmarlas o corregirlas. Las correcciones ya están identificadas: la última columna dice qué regla cambia y cómo queda la paridad. Cada regla se cambia en un solo punto del código del servicio; después hay que actualizar esta spec, sus ejemplos, las pruebas y `diferencias-aceptadas.csv`.
 
 | # | Pregunta | Decisión | Por qué | Si el negocio dice lo contrario |
 | --- | --- | --- | --- | --- |

@@ -13,8 +13,8 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R2 | Revisor con foco en seguridad OWASP, no en paridad ni arquitectura | La paridad ya la mide una prueba con los 200 casos; el revisor cubre lo que esa prueba no ve |
 | R2 | El hook bloquea secretos y pruebas en rojo, y también cambios en `golden/` y `legacy/` | El repositorio es público y el CI avisa de un secreto cuando ya se subió |
 | R2 | Las reglas propias de gitleaks viven junto al hook y no en la raíz | En la raíz las toma el CI, que revisa todas las ramas y quedaría en rojo por un commit del PR del Reto 4. A cambio, el CI no detecta contraseñas simples |
-| R2 | Dejar para el Reto 3 la prueba de generación y revisión de `/migrar-rpg` | **Esas fases quedaron sin probar.** Solo se comprobó que el comando especifica y se detiene a pedir aprobación |
-| R3 | Construir con decisiones propias en los 3 puntos dudosos y plantear las preguntas al panel en la defensa | No las envié durante el desarrollo por falta de tiempo y por las festividades. Tomé la mejor decisión posible en cada punto con la evidencia disponible: código, documento y casos dorados. El negocio aún no las confirma; por eso cada regla se cambia en un solo punto |
+| R2 | Dejar para el Reto 3 la prueba de generación y revisión de `/migrar-rpg` | En R2 solo se comprobó que el comando especifica y se detiene a pedir aprobación. Las otras fases se ejecutaron por primera vez en R3, con `RETCES01` |
+| R3 | Construir con decisiones propias en los 3 puntos dudosos y plantear las preguntas al panel en la defensa | Preferí no detener la construcción esperando respuestas en fechas de festividades. Tomé la mejor decisión posible en cada punto con la evidencia disponible: código, documento y casos dorados. El negocio aún no las confirma y me gustaría preguntárselas. Si alguna respuesta es otra, la corrección ya está identificada en la sección 9 de la spec: qué regla cambia y cómo queda la paridad |
 | R4 | Solicitar cambios en el PR de auditoría, no aprobar ni rechazar del todo | Más allá de la seguridad, no cumple su objetivo: no audita ninguna simulación. La necesidad es válida y cada hallazgo tiene corrección |
 | R4 | No entregar hallazgos antes de ver los de la IA: ella los presentó y yo los revisé uno por uno | Quedan registrados como de la IA. Mío es el 16, que las pruebas nunca ejercitan el handler. El detalle está en `reviews/pr-auditoria.md` |
 
@@ -41,7 +41,7 @@ Al analizar el repositorio, una sesión de IA leyó en `main` la spec, el ADR, l
 
 | Archivo | Qué cambié a mano | Por qué no lo hizo el agente |
 | --- | --- | --- |
-| | | |
+| Ninguno | No hubo correcciones manuales al código | |
 
 ## Prompts o patrones que funcionaron
 
