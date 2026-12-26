@@ -1,0 +1,10 @@
+caso_id,codigo,monto_aprobado,fecha_valoracion,causa
+C024,A01,7755000,2026-05-04,X2: Día del Trabajo
+C030,A00,31824000,2026-06-30,X2: San Pedro y San Pablo
+C034,R03,0,,X1: embargo mayor que el saldo
+C061,R03,0,,X1: embargo mayor que el saldo
+C080,A01,17963000,2026-11-03,X2: Todos los Santos
+C109,A00,48942000,2025-07-01,X2: Sagrado Corazón / San Pedro y San Pablo
+C115,A01,2559000,2026-06-30,X2: San Pedro y San Pablo
+C170,R03,0,,X1: embargo mayor que el saldo
+C188,R03,0,,X1: embargo mayor que el saldo
