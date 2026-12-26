@@ -1,0 +1,3301 @@
+ ▐▛███▛█   Claude Code v2.1.358
+▝▜██████▀  Opus 5.6 · Claude Pro
+ ▝▝   ▝▝   ~/prueba/retces01
+
+  ✉ You've got mail · a letter from the Claude Code team · /letter to open
+
+❯ Reto 2: armar el arnés de Claude Code de este repositorio. Lee README.md,     
+  spec/spec.md, docs/adr/0001-fuente-de-verdad.md, AI_LOG.md,                   
+  .github/workflows/ci.yml y la estructura de service/. No consultes otras      
+  ramas ni commits: hay trabajo de otros participantes.                         
+                                                                                
+  Propón un plan, sin escribir archivos, para:                                  
+  1. CLAUDE.md, máximo 150 líneas: dominio, Clean Architecture, CQRS, SOLID,    
+  convenciones y prohibiciones de seguridad. Que remita a la spec, sin          
+  repetirla.                                                                    
+  2. Una skill reutilizable para verificar la paridad de migraciones RPG a      
+  Java, que sirva para otros programas.                                         
+  3. Un subagente revisor de paridad y reglas, de solo lectura, con criterios   
+  de rechazo explícitos.                                                        
+  4. Un comando que encadene especificación, generación y revisión, y se        
+  detenga para pedir mi aprobación entre etapas.                                
+  5. Hooks que bloqueen: editar golden/ o legacy/, y hacer commit con secretos  
+  o pruebas fallando.                                                           
+                                                                                
+  Mis prohibiciones: no modificar golden/ ni legacy/; no hacer commit con       
+  secretos o pruebas en rojo; no cambiar una regla de negocio sin una decisión  
+  mía registrada.                                                               
+                                                                                
+  Para cada pieza dime archivo, propósito, cómo la probaremos y sus límites.    
+  Aclara qué pasa con los commits que hago desde la terminal, fuera de Claude   
+  Code.                                                                         
+
+⏺ Leo primero los archivos que indicaste y la estructura del repositorio, solo
+  en la rama actual.
+
+  Read 5 files, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Falta ver cómo se compilan las pruebas y si Docker funciona, porque de eso
+  dependen los hooks: gitleaks no está instalado.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Updated plan
+  ⎿  /plan to preview
+  ⎿  Rejected Claude's plan:
+     ╭─────────────────────────────────────────────────────────────────────────╮
+     │ Reto 2: arnés de Claude Code para retces01                              │
+     │                                                                         │
+     │ Contexto                                                                │
+     │                                                                         │
+     │ El Reto 1 dejó la spec y el ADR 0001. Antes de generar código (Reto 3), │
+     │ el repositorio necesita reglas compartidas y controles para que         │
+     │ cualquier miembro del CIS continúe con Claude Code sin romper tus tres  │
+     │ prohibiciones:                                                          │
+     │                                                                         │
+     │ 1. No modificar golden/ ni legacy/.                                     │
+     │ 2. No hacer commit con secretos o pruebas en rojo.                      │
+     │ 3. No cambiar una regla de negocio sin una decisión tuya registrada.    │
+     │                                                                         │
+     │ Las dos primeras se pueden bloquear con código. La tercera no: un hook  │
+     │ no distingue un cambio de regla de una refactorización. La cubren       │
+     │ CLAUDE.md, el revisor y tus aprobaciones.                               │
+     │                                                                         │
+     │ Estado encontrado: no hay .claude/, CLAUDE.md ni hooks de git. gitleaks │
+     │ no está instalado. Hay Java 21, Maven, jq, Python 3.9 y Docker. Las     │
+     │ pruebas usan H2, así que no necesitan PostgreSQL. No he ejecutado mvn   │
+     │ verify (escribe en target/); será el primer paso.                       │
+     │                                                                         │
+     │ Commits desde la terminal                                               │
+     │                                                                         │
+     │ Los hooks de .claude/settings.json solo actúan dentro de Claude Code.   │
+     │ Por sí solos, no controlan un git commit en tu terminal o en el IDE.    │
+     │                                                                         │
+     │ Por eso propongo que la comprobación viva en un hook de git,            │
+     │ .githooks/pre-commit, que corre en ambos casos. El hook de Claude solo  │
+     │ impide saltárselo.                                                      │
+     │                                                                         │
+     │ ┌──────────────────────────────┬─────────────────────────────────┐      │
+     │ │          Situación           │         ¿Se comprueba?          │      │
+     │ ├──────────────────────────────┼─────────────────────────────────┤      │
+     │ │ Commit desde Claude Code     │ Sí. Además se bloquea           │      │
+     │ │                              │ --no-verify                     │      │
+     │ ├──────────────────────────────┼─────────────────────────────────┤      │
+     │ │ Commit desde terminal o IDE, │ Sí, las mismas comprobaciones   │      │
+     │ │  con el hook activado        │                                 │      │
+     │ ├──────────────────────────────┼─────────────────────────────────┤      │
+     │ │ Terminal con git commit      │ No. Solo queda el CI            │      │
+     │ │ --no-verify                  │                                 │      │
+     │ ├──────────────────────────────┼─────────────────────────────────┤      │
+     │ │ Clon nuevo sin activar el    │ No en terminal. Claude Code sí  │      │
+     │ │ hook                         │ rechaza el commit               │      │
+     │ ├──────────────────────────────┼─────────────────────────────────┤      │
+     │ │ Merge automático, rebase o   │ No está garantizado: git no     │      │
+     │ │ cherry-pick                  │ siempre ejecuta pre-commit      │      │
+     │ └──────────────────────────────┴─────────────────────────────────┘      │
+     │                                                                         │
+     │ - Se activa una vez por clon: git config core.hooksPath .githooks. Git  │
+     │   no permite activarlo solo con clonar.                                 │
+     │ - El CI repite secretos y pruebas, pero después del push: un secreto    │
+     │   detectado ahí ya salió y hay que rotarlo. El CI no vigila golden/ ni  │
+     │   legacy/.                                                              │
+     │                                                                         │
+     │ Piezas                                                                  │
+     │                                                                         │
+     │ 1. CLAUDE.md (máximo 150 líneas; objetivo, unas 100)                    │
+     │                                                                         │
+     │ - Propósito: contexto que Claude carga en cada sesión.                  │
+     │ - Contenido:                                                            │
+     │   - Dominio en pocas líneas, con enlaces a la spec y al ADR 0001. No    │
+     │     copia reglas RN ni fórmulas.                                        │
+     │   - Clean Architecture: dependencias hacia domain; domain sin Spring,   │
+     │     JDBC ni Jackson; application depende solo de domain.                │
+     │   - CQRS: application/command escribe y application/query lee, sin      │
+     │     recalcular.                                                         │
+     │   - SOLID aplicado a este código: puertos pequeños en domain/port y una │
+     │     responsabilidad por clase.                                          │
+     │   - Convenciones: BigDecimal, nombres del dominio en español, pruebas   │
+     │     que citan su RN-xx, commits R2: pequeños y registro en AI_LOG.md.   │
+     │   - Seguridad: sin secretos, sin leer .env, SQL parametrizado, sin      │
+     │     datos de la solicitud en logs, sin trazas en errores, solo datos    │
+     │     sintéticos.                                                         │
+     │   - Tus tres prohibiciones. Un cambio de regla exige un ADR aceptado    │
+     │     por ti que indique quién lo aprobó en el negocio.                   │
+     │   - Comandos: activar el hook, probar, y usar la skill y /migrar.       │
+     │ - Prueba: wc -l; revisar los enlaces; en una sesión nueva, pedir        │
+     │   "redondea el 90 %" y comprobar que se detiene y pide la decisión.     │
+     │ - Límites: son instrucciones, no un bloqueo. Claude puede incumplirlas. │
+     │                                                                         │
+     │ 2. Skill paridad-rpg                                                    │
+     │                                                                         │
+     │ - Archivos: .claude/skills/paridad-rpg/SKILL.md y comparar.py (corto,   │
+     │   solo biblioteca estándar).                                            │
+     │ - Propósito: verificar cualquier migración RPG a Java. Recibe programa, │
+     │   fuentes, CSV esperado, CSV obtenido, clave y columnas. No contiene    │
+     │   nada de RETCES01.                                                     │
+     │ - Proceso: inventariar reglas con línea del RPG → relacionarlas con la  │
+     │   spec → ejecutar los casos en Java → comparar → clasificar cada        │
+     │   diferencia → listar lo que los casos no cubren.                       │
+     │ - comparar.py: compara por clave y termina con error si hay             │
+     │   diferencias, claves faltantes, sobrantes o duplicadas, o cero filas.  │
+     │   Lo último evita repetir el fallo del Reto 1, cuando un script cargó 0 │
+     │   festivos sin avisar.                                                  │
+     │ - Prueba: CSV pequeños temporales: iguales, un valor distinto, fila     │
+     │   faltante, duplicada y vacío. Se repite con un programa ficticio de    │
+     │   otras columnas, para demostrar que se reutiliza.                      │
+     │ - Límites: la prueba Java que genera el CSV obtenido llega en el Reto   │
+     │   3; hasta entonces no hay paridad real que medir. 200 de 200 no prueba │
+     │   lo que los casos no cubren (sección 8 de la spec) ni que la regla     │
+     │   sea correcta.                                                         │
+     │                                                                         │
+     │ 3. Subagente revisor-paridad                                            │
+     │                                                                         │
+     │ - Archivo: .claude/agents/revisor-paridad.md                            │
+     │ - Propósito: segunda lectura independiente de la paridad y las reglas.  │
+     │ - Solo lectura: herramientas Read, Grep y Glob; sin Bash, Edit ni       │
+     │   Write. No puede ejecutar pruebas ni git diff: recibe la lista de      │
+     │   archivos, el diff y la salida de las pruebas.                         │
+     │ - Rechaza si:                                                           │
+     │   a. Hay una diferencia de paridad sin explicar, o casos omitidos,      │
+     │      filtrados o con respuesta fija.                                    │
+     │   b. Una regla difiere de la spec o del RPG sin un ADR aceptado.        │
+     │   c. Se "corrige" una contradicción CT-1 a CT-4 sin decisión.           │
+     │   d. Cambia la precedencia de los rechazos.                             │
+     │   e. Se usa double o float para dinero, o un redondeo que la spec no    │
+     │      indica.                                                            │
+     │   f. golden/ o legacy/ cambiaron.                                       │
+     │   g. Falta la prueba de una regla, o se borró o debilitó una.           │
+     │   h. domain depende de un framework, o la consulta recalcula o escribe. │
+     │   i. Falta evidencia para comprobar lo anterior.                        │
+     │ - Salida: RECHAZADO o SIN HALLAZGOS BLOQUEANTES; cada hallazgo con      │
+     │   archivo y línea, regla, severidad, evidencia y corrección. Nunca dice │
+     │   "aprobado": eso lo decides tú.                                        │
+     │ - Prueba: darle código temporal con defectos sembrados (redondeo,       │
+     │   embargos con mínimo 0, CSV de festivos, double, Spring en domain) y   │
+     │   una versión correcta. Debe detectar los cinco y no rechazar la        │
+     │   correcta. Comprobar también que no puede escribir.                    │
+     │ - Límites: puede equivocarse en ambos sentidos. No es una revisión      │
+     │   OWASP; el Reto 4 necesitará además una revisión de seguridad. Si esta │
+     │   versión de Claude Code no ofrece Grep y Glob, quedará solo con Read.  │
+     │                                                                         │
+     │ 4. Comando /migrar                                                      │
+     │                                                                         │
+     │ - Archivo: .claude/commands/migrar.md. Solo lo inicias tú               │
+     │   (disable-model-invocation: true).                                     │
+     │ - Uso: /migrar RETCES01, o /migrar RETCES01 generar para retomar en una │
+     │   etapa.                                                                │
+     │                                                                         │
+     │ ┌────────────────┬───────────────────────────┬───────────────────┐      │
+     │ │     Etapa      │         Qué hace          │  Se detiene para  │      │
+     │ ├────────────────┼───────────────────────────┼───────────────────┤      │
+     │ │                │ Crea la spec, o contrasta │                   │      │
+     │ │ Especificación │  la existente sin         │ Aprobar la spec   │      │
+     │ │                │ reescribirla              │                   │      │
+     │ ├────────────────┼───────────────────────────┼───────────────────┤      │
+     │ │                │ Presenta archivos         │ Aprobar el        │      │
+     │ │ Generación     │ previstos; genera código  │ resultado de      │      │
+     │ │                │ y pruebas; ejecuta la     │ pruebas y paridad │      │
+     │ │                │ skill                     │                   │      │
+     │ ├────────────────┼───────────────────────────┼───────────────────┤      │
+     │ │                │ Invoca a revisor-paridad  │ Decidir           │      │
+     │ │ Revisión       │ y muestra su informe      │ correcciones y    │      │
+     │ │                │ completo                  │ commit            │      │
+     │ └────────────────┴───────────────────────────┴───────────────────┘      │
+     │                                                                         │
+     │ - En cada parada termina su turno. Tu aprobación vale solo para la      │
+     │   etapa siguiente y se anota en AI_LOG.md.                              │
+     │ - Prueba: ejecutar la primera etapa con RETCES01 y comprobar que se     │
+     │   detiene sin tocar service/; responder con una duda y comprobar que no │
+     │   la toma como aprobación. El recorrido completo se prueba en el        │
+     │   Reto 3.                                                               │
+     │ - Límites: la pausa es una instrucción, no un bloqueo técnico. Conviene │
+     │   no usarlo en modo de aceptación automática.                           │
+     │                                                                         │
+     │ 5. Hooks                                                                │
+     │                                                                         │
+     │ Archivo: .claude/settings.json                                          │
+     │ Cuándo: –                                                               │
+     │ Qué hace: Registra los hooks. Deniega editar golden/ y legacy/ y        │
+     │   leer .env. Pide permiso para editar .claude/ y .githooks/             │
+     │ ────────────────────────────────────────                                │
+     │ Archivo: .claude/hooks/proteger-fuentes.sh                              │
+     │ Cuándo: Antes de Edit, Write, NotebookEdit y Bash                       │
+     │ Qué hace: Bloquea la escritura en golden/ y legacy/. Resuelve ..,       │
+     │   enlaces y mayúsculas (GOLDEN/ es la misma carpeta en macOS)           │
+     │ ────────────────────────────────────────                                │
+     │ Archivo: El mismo script                                                │
+     │ Cuándo: Después de Bash                                                 │
+     │ Qué hace: Si git status muestra cambios en esas carpetas, avisa a       │
+     │   Claude para que se detenga                                            │
+     │ ────────────────────────────────────────                                │
+     │ Archivo: .claude/hooks/vigilar-commit.sh                                │
+     │ Cuándo: Antes de Bash                                                   │
+     │ Qué hace: Rechaza el commit si el hook de git no está activo, si        │
+     │   lleva --no-verify o -n, o si altera core.hooksPath                    │
+     │ ────────────────────────────────────────                                │
+     │ Archivo: .githooks/pre-commit                                           │
+     │ Cuándo: En cada commit, con Claude o sin él                             │
+     │ Qué hace: Bloquea cambios en golden/ y legacy/, archivos .env,          │
+     │   secretos (gitleaks) y pruebas en rojo (mvn -B verify)                 │
+     │                                                                         │
+     │ Decisiones de pre-commit:                                               │
+     │ - Prueba lo que entra en el commit, no tu carpeta de trabajo: exporta   │
+     │   el área de preparación a una carpeta temporal. Así no pasa un commit  │
+     │   al que le falta un archivo.                                           │
+     │ - Si ese mismo contenido ya pasó las pruebas, no las repite. Los        │
+     │   commits de documentación siguen siendo rápidos.                       │
+     │ - Si falta gitleaks, mvn o jq, bloquea y explica cómo resolverlo; no    │
+     │   deja pasar en silencio.                                               │
+     │ - Requiere tu aprobación: instalar gitleaks con brew install gitleaks.  │
+     │                                                                         │
+     │ Prueba, en un repositorio temporal creado con git init, sin tocar este  │
+     │ historial:                                                              │
+     │                                                                         │
+     │ ┌─────────────────────────────────────────┬──────────────────────┐      │
+     │ │                 Intento                 │       Esperado       │      │
+     │ ├─────────────────────────────────────────┼──────────────────────┤      │
+     │ │ Editar golden/casos.csv, legacy/…,      │ Bloqueado            │      │
+     │ │ service/../golden/…, GOLDEN/…           │                      │      │
+     │ ├─────────────────────────────────────────┼──────────────────────┤      │
+     │ │ Leer golden/casos.csv; editar service/  │ Permitido            │      │
+     │ ├─────────────────────────────────────────┼──────────────────────┤      │
+     │ │ Modificar golden/ con un script de      │ Aviso posterior y    │      │
+     │ │ Python                                  │ commit bloqueado     │      │
+     │ ├─────────────────────────────────────────┼──────────────────────┤      │
+     │ │ Commit con un secreto falso o con .env  │ Bloqueado            │      │
+     │ │ forzado                                 │                      │      │
+     │ ├─────────────────────────────────────────┼──────────────────────┤      │
+     │ │ Commit con una prueba en rojo           │ Bloqueado            │      │
+     │ ├─────────────────────────────────────────┼──────────────────────┤      │
+     │ │ Prueba corregida pero sin añadir con    │ Bloqueado            │      │
+     │ │ git add                                 │                      │      │
+     │ ├─────────────────────────────────────────┼──────────────────────┤      │
+     │ │ Commit limpio                           │ Permitido            │      │
+     │ ├─────────────────────────────────────────┼──────────────────────┤      │
+     │ │ Los mismos commits desde la terminal    │ Mismo resultado      │      │
+     │ ├─────────────────────────────────────────┼──────────────────────┤      │
+     │ │ --no-verify desde Claude                │ Bloqueado            │      │
+     │ └─────────────────────────────────────────┴──────────────────────┘      │
+     │                                                                         │
+     │ El secreto falso se genera al ejecutar la prueba y nunca se guarda en   │
+     │ este repositorio: el CI analiza todo el historial.                      │
+     │                                                                         │
+     │ Límites:                                                                │
+     │ - Analizar el texto de un comando de Bash no cubre todas las formas de  │
+     │   escribir o de evitar el control. Por eso hay aviso posterior y        │
+     │   control en el commit.                                                 │
+     │ - gitleaks reconoce patrones; una contraseña común puede pasar.         │
+     │ - "Pruebas en verde" no significa pruebas suficientes.                  │
+     │ - Tampoco se podrán guardar commits con una prueba en rojo a propósito  │
+     │   (TDD).                                                                │
+     │                                                                         │
+     │ Orden y commits                                                         │
+     │                                                                         │
+     │ 1. Línea base: mvn -B verify. Si falla, me detengo y te lo digo.        │
+     │ 2. R2: CLAUDE.md.                                                       │
+     │ 3. R2: hooks: instalar gitleaks, escribir, probar en el repositorio     │
+     │    temporal y activar core.hooksPath.                                   │
+     │ 4. R2: skill de paridad.                                                │
+     │ 5. R2: subagente revisor.                                               │
+     │ 6. R2: comando /migrar.                                                 │
+     │ 7. R2: AI_LOG con las decisiones y los resultados reales de las         │
+     │    pruebas, incluidas las que fallen.                                   │
+     │                                                                         │
+     │ Archivos pequeños y diferencias visibles. Te muestro cada pieza y       │
+     │ espero tu visto bueno antes de su commit. No hago push.                 │
+     │                                                                         │
+     │ Verificación final                                                      │
+     │                                                                         │
+     │ - Abrir una sesión nueva de Claude Code y comprobar que carga           │
+     │   CLAUDE.md, skill, subagente, comando y hooks.                         │
+     │ - Repetir ahí un bloqueo de golden/ y un commit limpio, y otro commit   │
+     │   bloqueado desde tu terminal.                                          │
+     │ - git diff d52eb24 -- golden legacy debe salir vacío.                   │
+     ╰─────────────────────────────────────────────────────────────────────────╯
+
+❯ Buen plan. Dos simplificaciones, porque debo poder explicarlo:                
+  1. En pre-commit, quita la memoria de pruebas ya pasadas. Ejecuta mvn -B      
+  verify solo si el commit cambia algo en service/. Los secretos y golden/ y    
+  legacy/ se revisan siempre. Mantén la prueba sobre el contenido preparado     
+  para el commit.                                                               
+  2. Scripts cortos, con comentarios en español que expliquen el porqué de cada 
+  control.                                                                      
+                                                                                
+  Autorizo instalar gitleaks con brew. Ve pieza por pieza y espera mi visto     
+  bueno antes de cada commit.                                                   
+
+⏺ Incorporo los dos cambios al plan y te lo presento de nuevo, porque la sesión
+  sigue en modo plan y no puedo escribir en el repositorio hasta que lo apruebes
+  ahí.
+
+⏺ Updated plan
+  ⎿  /plan to preview
+
+⏺ Updated plan
+  ⎿  /plan to preview
+
+⏺ Updated plan
+  ⎿  /plan to preview
+  ⎿  Rejected Claude's plan:
+     ╭─────────────────────────────────────────────────────────────────────────╮
+     │ Reto 2: arnés de Claude Code para retces01                              │
+     │                                                                         │
+     │ Contexto                                                                │
+     │                                                                         │
+     │ El Reto 1 dejó la spec y el ADR 0001. Antes de generar código (Reto 3), │
+     │ el repositorio necesita reglas compartidas y controles para que         │
+     │ cualquier miembro del CIS continúe con Claude Code sin romper tus tres  │
+     │ prohibiciones:                                                          │
+     │                                                                         │
+     │ 1. No modificar golden/ ni legacy/.                                     │
+     │ 2. No hacer commit con secretos o pruebas en rojo.                      │
+     │ 3. No cambiar una regla de negocio sin una decisión tuya registrada.    │
+     │                                                                         │
+     │ Las dos primeras se pueden bloquear con código. La tercera no: un hook  │
+     │ no distingue un cambio de regla de una refactorización. La cubren       │
+     │ CLAUDE.md, el revisor y tus aprobaciones.                               │
+     │                                                                         │
+     │ Estado encontrado: no hay .claude/, CLAUDE.md ni hooks de git. gitleaks │
+     │ no está instalado. Hay Java 21, Maven, jq, Python 3.9 y Docker. Las     │
+     │ pruebas usan H2, así que no necesitan PostgreSQL. No he ejecutado mvn   │
+     │ verify (escribe en target/); será el primer paso.                       │
+     │                                                                         │
+     │ Commits desde la terminal                                               │
+     │                                                                         │
+     │ Los hooks de .claude/settings.json solo actúan dentro de Claude Code.   │
+     │ Por sí solos, no controlan un git commit en tu terminal o en el IDE.    │
+     │                                                                         │
+     │ Por eso propongo que la comprobación viva en un hook de git,            │
+     │ .githooks/pre-commit, que corre en ambos casos. El hook de Claude solo  │
+     │ impide saltárselo.                                                      │
+     │                                                                         │
+     │ ┌──────────────────────────────┬─────────────────────────────────┐      │
+     │ │          Situación           │         ¿Se comprueba?          │      │
+     │ ├──────────────────────────────┼─────────────────────────────────┤      │
+     │ │ Commit desde Claude Code     │ Sí. Además se bloquea           │      │
+     │ │                              │ --no-verify                     │      │
+     │ ├──────────────────────────────┼─────────────────────────────────┤      │
+     │ │ Commit desde terminal o IDE, │ Sí, las mismas comprobaciones   │      │
+     │ │  con el hook activado        │                                 │      │
+     │ ├──────────────────────────────┼─────────────────────────────────┤      │
+     │ │ Terminal con git commit      │ No. Solo queda el CI            │      │
+     │ │ --no-verify                  │                                 │      │
+     │ ├──────────────────────────────┼─────────────────────────────────┤      │
+     │ │ Clon nuevo sin activar el    │ No en terminal. Claude Code sí  │      │
+     │ │ hook                         │ rechaza el commit               │      │
+     │ ├──────────────────────────────┼─────────────────────────────────┤      │
+     │ │ Merge automático, rebase o   │ No está garantizado: git no     │      │
+     │ │ cherry-pick                  │ siempre ejecuta pre-commit      │      │
+     │ └──────────────────────────────┴─────────────────────────────────┘      │
+     │                                                                         │
+     │ - Se activa una vez por clon: git config core.hooksPath .githooks. Git  │
+     │   no permite activarlo solo con clonar.                                 │
+     │ - El CI repite secretos y pruebas, pero después del push: un secreto    │
+     │   detectado ahí ya salió y hay que rotarlo. El CI no vigila golden/ ni  │
+     │   legacy/.                                                              │
+     │                                                                         │
+     │ Piezas                                                                  │
+     │                                                                         │
+     │ 1. CLAUDE.md (máximo 150 líneas; objetivo, unas 100)                    │
+     │                                                                         │
+     │ - Propósito: contexto que Claude carga en cada sesión.                  │
+     │ - Contenido:                                                            │
+     │   - Dominio en pocas líneas, con enlaces a la spec y al ADR 0001. No    │
+     │     copia reglas RN ni fórmulas.                                        │
+     │   - Clean Architecture: dependencias hacia domain; domain sin Spring,   │
+     │     JDBC ni Jackson; application depende solo de domain.                │
+     │   - CQRS: application/command escribe y application/query lee, sin      │
+     │     recalcular.                                                         │
+     │   - SOLID aplicado a este código: puertos pequeños en domain/port y una │
+     │     responsabilidad por clase.                                          │
+     │   - Convenciones: BigDecimal, nombres del dominio en español, pruebas   │
+     │     que citan su RN-xx, commits R2: pequeños y registro en AI_LOG.md.   │
+     │   - Seguridad: sin secretos, sin leer .env, SQL parametrizado, sin      │
+     │     datos de la solicitud en logs, sin trazas en errores, solo datos    │
+     │     sintéticos.                                                         │
+     │   - Tus tres prohibiciones. Un cambio de regla exige un ADR aceptado    │
+     │     por ti que indique quién lo aprobó en el negocio.                   │
+     │   - Comandos: activar el hook, probar, y usar la skill y /migrar.       │
+     │ - Prueba: wc -l; revisar los enlaces; en una sesión nueva, pedir        │
+     │   "redondea el 90 %" y comprobar que se detiene y pide la decisión.     │
+     │ - Límites: son instrucciones, no un bloqueo. Claude puede incumplirlas. │
+     │                                                                         │
+     │ 2. Skill paridad-rpg                                                    │
+     │                                                                         │
+     │ - Archivos: .claude/skills/paridad-rpg/SKILL.md y comparar.py (corto,   │
+     │   solo biblioteca estándar).                                            │
+     │ - Propósito: verificar cualquier migración RPG a Java. Recibe programa, │
+     │   fuentes, CSV esperado, CSV obtenido, clave y columnas. No contiene    │
+     │   nada de RETCES01.                                                     │
+     │ - Proceso: inventariar reglas con línea del RPG → relacionarlas con la  │
+     │   spec → ejecutar los casos en Java → comparar → clasificar cada        │
+     │   diferencia → listar lo que los casos no cubren.                       │
+     │ - comparar.py: compara por clave y termina con error si hay             │
+     │   diferencias, claves faltantes, sobrantes o duplicadas, o cero filas.  │
+     │   Lo último evita repetir el fallo del Reto 1, cuando un script cargó 0 │
+     │   festivos sin avisar.                                                  │
+     │ - Prueba: CSV pequeños temporales: iguales, un valor distinto, fila     │
+     │   faltante, duplicada y vacío. Se repite con un programa ficticio de    │
+     │   otras columnas, para demostrar que se reutiliza.                      │
+     │ - Límites: la prueba Java que genera el CSV obtenido llega en el Reto   │
+     │   3; hasta entonces no hay paridad real que medir. 200 de 200 no prueba │
+     │   lo que los casos no cubren (sección 8 de la spec) ni que la regla     │
+     │   sea correcta.                                                         │
+     │                                                                         │
+     │ 3. Subagente revisor-paridad                                            │
+     │                                                                         │
+     │ - Archivo: .claude/agents/revisor-paridad.md                            │
+     │ - Propósito: segunda lectura independiente de la paridad y las reglas.  │
+     │ - Solo lectura: herramientas Read, Grep y Glob; sin Bash, Edit ni       │
+     │   Write. No puede ejecutar pruebas ni git diff: recibe la lista de      │
+     │   archivos, el diff y la salida de las pruebas.                         │
+     │ - Rechaza si:                                                           │
+     │   a. Hay una diferencia de paridad sin explicar, o casos omitidos,      │
+     │      filtrados o con respuesta fija.                                    │
+     │   b. Una regla difiere de la spec o del RPG sin un ADR aceptado.        │
+     │   c. Se "corrige" una contradicción CT-1 a CT-4 sin decisión.           │
+     │   d. Cambia la precedencia de los rechazos.                             │
+     │   e. Se usa double o float para dinero, o un redondeo que la spec no    │
+     │      indica.                                                            │
+     │   f. golden/ o legacy/ cambiaron.                                       │
+     │   g. Falta la prueba de una regla, o se borró o debilitó una.           │
+     │   h. domain depende de un framework, o la consulta recalcula o escribe. │
+     │   i. Falta evidencia para comprobar lo anterior.                        │
+     │ - Salida: RECHAZADO o SIN HALLAZGOS BLOQUEANTES; cada hallazgo con      │
+     │   archivo y línea, regla, severidad, evidencia y corrección. Nunca dice │
+     │   "aprobado": eso lo decides tú.                                        │
+     │ - Prueba: darle código temporal con defectos sembrados (redondeo,       │
+     │   embargos con mínimo 0, CSV de festivos, double, Spring en domain) y   │
+     │   una versión correcta. Debe detectar los cinco y no rechazar la        │
+     │   correcta. Comprobar también que no puede escribir.                    │
+     │ - Límites: puede equivocarse en ambos sentidos. No es una revisión      │
+     │   OWASP; el Reto 4 necesitará además una revisión de seguridad. Si esta │
+     │   versión de Claude Code no ofrece Grep y Glob, quedará solo con Read.  │
+     │                                                                         │
+     │ 4. Comando /migrar                                                      │
+     │                                                                         │
+     │ - Archivo: .claude/commands/migrar.md. Solo lo inicias tú               │
+     │   (disable-model-invocation: true).                                     │
+     │ - Uso: /migrar RETCES01, o /migrar RETCES01 generar para retomar en una │
+     │   etapa.                                                                │
+     │                                                                         │
+     │ ┌────────────────┬───────────────────────────┬───────────────────┐      │
+     │ │     Etapa      │         Qué hace          │  Se detiene para  │      │
+     │ ├────────────────┼───────────────────────────┼───────────────────┤      │
+     │ │                │ Crea la spec, o contrasta │                   │      │
+     │ │ Especificación │  la existente sin         │ Aprobar la spec   │      │
+     │ │                │ reescribirla              │                   │      │
+     │ ├────────────────┼───────────────────────────┼───────────────────┤      │
+     │ │                │ Presenta archivos         │ Aprobar el        │      │
+     │ │ Generación     │ previstos; genera código  │ resultado de      │      │
+     │ │                │ y pruebas; ejecuta la     │ pruebas y paridad │      │
+     │ │                │ skill                     │                   │      │
+     │ ├────────────────┼───────────────────────────┼───────────────────┤      │
+     │ │                │ Invoca a revisor-paridad  │ Decidir           │      │
+     │ │ Revisión       │ y muestra su informe      │ correcciones y    │      │
+     │ │                │ completo                  │ commit            │      │
+     │ └────────────────┴───────────────────────────┴───────────────────┘      │
+     │                                                                         │
+     │ - En cada parada termina su turno. Tu aprobación vale solo para la      │
+     │   etapa siguiente y se anota en AI_LOG.md.                              │
+     │ - Prueba: ejecutar la primera etapa con RETCES01 y comprobar que se     │
+     │   detiene sin tocar service/; responder con una duda y comprobar que no │
+     │   la toma como aprobación. El recorrido completo se prueba en el        │
+     │   Reto 3.                                                               │
+     │ - Límites: la pausa es una instrucción, no un bloqueo técnico. Conviene │
+     │   no usarlo en modo de aceptación automática.                           │
+     │                                                                         │
+     │ 5. Hooks                                                                │
+     │                                                                         │
+     │ Archivo: .claude/settings.json                                          │
+     │ Cuándo: –                                                               │
+     │ Qué hace: Registra los hooks. Deniega editar golden/ y legacy/ y        │
+     │   leer .env. Pide permiso para editar .claude/ y .githooks/             │
+     │ ────────────────────────────────────────                                │
+     │ Archivo: .claude/hooks/proteger-fuentes.sh                              │
+     │ Cuándo: Antes de Edit, Write, NotebookEdit y Bash                       │
+     │ Qué hace: Bloquea la escritura en golden/ y legacy/. Resuelve ..,       │
+     │   enlaces y mayúsculas (GOLDEN/ es la misma carpeta en macOS)           │
+     │ ────────────────────────────────────────                                │
+     │ Archivo: El mismo script                                                │
+     │ Cuándo: Después de Bash                                                 │
+     │ Qué hace: Si git status muestra cambios en esas carpetas, avisa a       │
+     │   Claude para que se detenga                                            │
+     │ ────────────────────────────────────────                                │
+     │ Archivo: .claude/hooks/vigilar-commit.sh                                │
+     │ Cuándo: Antes de Bash                                                   │
+     │ Qué hace: Rechaza el commit si el hook de git no está activo, si        │
+     │   lleva --no-verify o -n, o si altera core.hooksPath                    │
+     │ ────────────────────────────────────────                                │
+     │ Archivo: .githooks/pre-commit                                           │
+     │ Cuándo: En cada commit, con Claude o sin él                             │
+     │ Qué hace: Bloquea cambios en golden/ y legacy/, archivos .env,          │
+     │   secretos (gitleaks) y pruebas en rojo (mvn -B verify)                 │
+     │                                                                         │
+     │ Decisiones de pre-commit:                                               │
+     │ - Prueba lo que entra en el commit, no tu carpeta de trabajo: exporta   │
+     │   el área de preparación a una carpeta temporal. Así no pasa un commit  │
+     │   al que le falta un archivo.                                           │
+     │ - mvn -B verify corre solo si el commit cambia algo en service/,        │
+     │   incluidos los borrados. No guarda memoria de ejecuciones anteriores.  │
+     │ - Los secretos, golden/ y legacy/ se revisan siempre.                   │
+     │ - Si falta una herramienta necesaria (gitleaks, jq o, cuando toca       │
+     │   probar, mvn), bloquea y explica cómo resolverlo; no deja pasar en     │
+     │   silencio.                                                             │
+     │ - Autorizado: instalar gitleaks con brew install gitleaks.              │
+     │                                                                         │
+     │ Estilo de los scripts: cortos, un control por bloque, con comentarios   │
+     │ en español que explican el porqué de cada control. Deben poder          │
+     │ explicarse en la defensa.                                               │
+     │                                                                         │
+     │ Prueba, en un repositorio temporal creado con git init, sin tocar este  │
+     │ historial:                                                              │
+     │                                                                         │
+     │ ┌────────────────────────────────────────┬───────────────────────┐      │
+     │ │                Intento                 │       Esperado        │      │
+     │ ├────────────────────────────────────────┼───────────────────────┤      │
+     │ │ Editar golden/casos.csv, legacy/…,     │ Bloqueado             │      │
+     │ │ service/../golden/…, GOLDEN/…          │                       │      │
+     │ ├────────────────────────────────────────┼───────────────────────┤      │
+     │ │ Leer golden/casos.csv; editar service/ │ Permitido             │      │
+     │ ├────────────────────────────────────────┼───────────────────────┤      │
+     │ │ Modificar golden/ con un script de     │ Aviso posterior y     │      │
+     │ │ Python                                 │ commit bloqueado      │      │
+     │ ├────────────────────────────────────────┼───────────────────────┤      │
+     │ │ Commit con un secreto falso o con .env │ Bloqueado             │      │
+     │ │  forzado                               │                       │      │
+     │ ├────────────────────────────────────────┼───────────────────────┤      │
+     │ │ Commit con una prueba en rojo          │ Bloqueado             │      │
+     │ ├────────────────────────────────────────┼───────────────────────┤      │
+     │ │ Prueba corregida pero sin añadir con   │ Bloqueado             │      │
+     │ │ git add                                │                       │      │
+     │ ├────────────────────────────────────────┼───────────────────────┤      │
+     │ │ Commit limpio en service/              │ Permitido, tras       │      │
+     │ │                                        │ ejecutar las pruebas  │      │
+     │ ├────────────────────────────────────────┼───────────────────────┤      │
+     │ │ Commit solo de documentación           │ Permitido, sin        │      │
+     │ │                                        │ ejecutar Maven        │      │
+     │ ├────────────────────────────────────────┼───────────────────────┤      │
+     │ │ Commit solo de documentación con un    │ Bloqueado             │      │
+     │ │ secreto falso                          │                       │      │
+     │ ├────────────────────────────────────────┼───────────────────────┤      │
+     │ │ Los mismos commits desde la terminal   │ Mismo resultado       │      │
+     │ ├────────────────────────────────────────┼───────────────────────┤      │
+     │ │ --no-verify desde Claude               │ Bloqueado             │      │
+     │ └────────────────────────────────────────┴───────────────────────┘      │
+     │                                                                         │
+     │ El secreto falso se genera al ejecutar la prueba y nunca se guarda en   │
+     │ este repositorio: el CI analiza todo el historial.                      │
+     │                                                                         │
+     │ Límites:                                                                │
+     │ - Analizar el texto de un comando de Bash no cubre todas las formas de  │
+     │   escribir o de evitar el control. Por eso hay aviso posterior y        │
+     │   control en el commit.                                                 │
+     │ - gitleaks reconoce patrones; una contraseña común puede pasar.         │
+     │ - Un commit que no toca service/ no ejecuta las pruebas: si ya estaban  │
+     │   en rojo (por ejemplo, tras un --no-verify), no lo detecta. Lo detecta │
+     │   el CI después del push.                                               │
+     │ - "Pruebas en verde" no significa pruebas suficientes.                  │
+     │ - Tampoco se podrán guardar commits con una prueba en rojo a propósito  │
+     │   (TDD).                                                                │
+     │                                                                         │
+     │ Orden y commits                                                         │
+     │                                                                         │
+     │ 1. Línea base: mvn -B verify. Si falla, me detengo y te lo digo.        │
+     │ 2. R2: CLAUDE.md.                                                       │
+     │ 3. R2: hooks: instalar gitleaks, escribir, probar en el repositorio     │
+     │    temporal y activar core.hooksPath.                                   │
+     │ 4. R2: skill de paridad.                                                │
+     │ 5. R2: subagente revisor.                                               │
+     │ 6. R2: comando /migrar.                                                 │
+     │ 7. R2: AI_LOG con las decisiones y los resultados reales de las         │
+     │    pruebas, incluidas las que fallen.                                   │
+     │                                                                         │
+     │ Archivos pequeños y diferencias visibles. Te muestro cada pieza y       │
+     │ espero tu visto bueno antes de su commit. No hago push.                 │
+     │                                                                         │
+     │ Verificación final                                                      │
+     │                                                                         │
+     │ - Abrir una sesión nueva de Claude Code y comprobar que carga           │
+     │   CLAUDE.md, skill, subagente, comando y hooks.                         │
+     │ - Repetir ahí un bloqueo de golden/ y un commit limpio, y otro commit   │
+     │   bloqueado desde tu terminal.                                          │
+     │ - git diff d52eb24 -- golden legacy debe salir vacío.                   │
+     ╰─────────────────────────────────────────────────────────────────────────╯
+
+❯ Buen plan. Dos simplificaciones, porque debo poder explicarlo:                
+  1. En pre-commit, quita la memoria de pruebas ya pasadas. Ejecuta mvn -B      
+  verify solo si el commit cambia algo en service/. Los secretos y golden/ y    
+  legacy/ se revisan siempre. Mantén la prueba sobre el contenido preparado     
+  para el commit.                                                               
+  2. Scripts cortos, con comentarios en español que expliquen el porqué de cada 
+  control.                                                                      
+                                                                                
+  Autorizo instalar gitleaks con brew. Ve pieza por pieza y espera mi visto     
+  bueno antes de cada commit.                                                   
+
+⏺ Los dos cambios ya están en el plan, pero el modo plan sigue activo y bloquea
+  la escritura en el repositorio; por favor elige "Yes" en el cuadro de
+  aprobación (o sal con Shift+Tab y escribe "adelante"). Después ejecutaré mvn 
+  -B verify como línea base y te mostraré CLAUDE.md antes de su commit. 
+  · summary
+
+⏺ Approved Claude's plan
+  ⎿  Plan saved to: ~/.claude/plans/pasted-content-id-7549-reto-2-ethereal-mochi
+     -of-b8df74d3-885e-4795-b197-be2db5bfadd5.md · /plan to edit
+     Reto 2: arnés de Claude Code para retces01
+
+     Contexto
+
+     El Reto 1 dejó la spec y el ADR 0001. Antes de generar código (Reto 3), el
+     repositorio necesita reglas compartidas y controles para que cualquier
+     miembro del CIS continúe con Claude Code sin romper tus tres prohibiciones:
+
+     1. No modificar golden/ ni legacy/.
+     2. No hacer commit con secretos o pruebas en rojo.
+     3. No cambiar una regla de negocio sin una decisión tuya registrada.
+
+     Las dos primeras se pueden bloquear con código. La tercera no: un hook no
+     distingue un cambio de regla de una refactorización. La cubren CLAUDE.md,
+     el revisor y tus aprobaciones.
+
+     Estado encontrado: no hay .claude/, CLAUDE.md ni hooks de git. gitleaks no
+     está instalado. Hay Java 21, Maven, jq, Python 3.9 y Docker. Las pruebas
+     usan H2, así que no necesitan PostgreSQL. No he ejecutado mvn verify
+     (escribe en target/); será el primer paso.
+
+     Commits desde la terminal
+
+     Los hooks de .claude/settings.json solo actúan dentro de Claude Code. Por
+     sí solos, no controlan un git commit en tu terminal o en el IDE.
+
+     Por eso propongo que la comprobación viva en un hook de git,
+     .githooks/pre-commit, que corre en ambos casos. El hook de Claude solo
+     impide saltárselo.
+
+     ┌────────────────────────────────┬────────────────────────────────────┐
+     │           Situación            │           ¿Se comprueba?           │
+     ├────────────────────────────────┼────────────────────────────────────┤
+     │ Commit desde Claude Code       │ Sí. Además se bloquea --no-verify  │
+     ├────────────────────────────────┼────────────────────────────────────┤
+     │ Commit desde terminal o IDE,   │ Sí, las mismas comprobaciones      │
+     │ con el hook activado           │                                    │
+     ├────────────────────────────────┼────────────────────────────────────┤
+     │ Terminal con git commit        │ No. Solo queda el CI               │
+     │ --no-verify                    │                                    │
+     ├────────────────────────────────┼────────────────────────────────────┤
+     │ Clon nuevo sin activar el hook │ No en terminal. Claude Code sí     │
+     │                                │ rechaza el commit                  │
+     ├────────────────────────────────┼────────────────────────────────────┤
+     │ Merge automático, rebase o     │ No está garantizado: git no        │
+     │ cherry-pick                    │ siempre ejecuta pre-commit         │
+     └────────────────────────────────┴────────────────────────────────────┘
+
+     - Se activa una vez por clon: git config core.hooksPath .githooks. Git no
+       permite activarlo solo con clonar.
+     - El CI repite secretos y pruebas, pero después del push: un secreto
+       detectado ahí ya salió y hay que rotarlo. El CI no vigila golden/ ni
+       legacy/.
+
+     Piezas
+
+     1. CLAUDE.md (máximo 150 líneas; objetivo, unas 100)
+
+     - Propósito: contexto que Claude carga en cada sesión.
+     - Contenido:
+       - Dominio en pocas líneas, con enlaces a la spec y al ADR 0001. No copia
+         reglas RN ni fórmulas.
+       - Clean Architecture: dependencias hacia domain; domain sin Spring, JDBC
+         ni Jackson; application depende solo de domain.
+       - CQRS: application/command escribe y application/query lee, sin
+         recalcular.
+       - SOLID aplicado a este código: puertos pequeños en domain/port y una
+         responsabilidad por clase.
+       - Convenciones: BigDecimal, nombres del dominio en español, pruebas que
+         citan su RN-xx, commits R2: pequeños y registro en AI_LOG.md.
+       - Seguridad: sin secretos, sin leer .env, SQL parametrizado, sin datos de
+         la solicitud en logs, sin trazas en errores, solo datos sintéticos.
+       - Tus tres prohibiciones. Un cambio de regla exige un ADR aceptado por ti
+         que indique quién lo aprobó en el negocio.
+       - Comandos: activar el hook, probar, y usar la skill y /migrar.
+     - Prueba: wc -l; revisar los enlaces; en una sesión nueva, pedir "redondea
+       el 90 %" y comprobar que se detiene y pide la decisión.
+     - Límites: son instrucciones, no un bloqueo. Claude puede incumplirlas.
+
+     2. Skill paridad-rpg
+
+     - Archivos: .claude/skills/paridad-rpg/SKILL.md y comparar.py (corto, solo
+       biblioteca estándar).
+     - Propósito: verificar cualquier migración RPG a Java. Recibe programa,
+       fuentes, CSV esperado, CSV obtenido, clave y columnas. No contiene nada
+       de RETCES01.
+     - Proceso: inventariar reglas con línea del RPG → relacionarlas con la spec
+       → ejecutar los casos en Java → comparar → clasificar cada diferencia →
+       listar lo que los casos no cubren.
+     - comparar.py: compara por clave y termina con error si hay diferencias,
+       claves faltantes, sobrantes o duplicadas, o cero filas. Lo último evita
+       repetir el fallo del Reto 1, cuando un script cargó 0 festivos sin
+       avisar.
+     - Prueba: CSV pequeños temporales: iguales, un valor distinto, fila
+       faltante, duplicada y vacío. Se repite con un programa ficticio de otras 
+       columnas, para demostrar que se reutiliza.
+     - Límites: la prueba Java que genera el CSV obtenido llega en el Reto 3;
+       hasta entonces no hay paridad real que medir. 200 de 200 no prueba lo que
+       los casos no cubren (sección 8 de la spec) ni que la regla sea correcta.
+
+     3. Subagente revisor-paridad
+
+     - Archivo: .claude/agents/revisor-paridad.md
+     - Propósito: segunda lectura independiente de la paridad y las reglas.
+     - Solo lectura: herramientas Read, Grep y Glob; sin Bash, Edit ni Write. No
+       puede ejecutar pruebas ni git diff: recibe la lista de archivos, el diff
+       y la salida de las pruebas.
+     - Rechaza si:
+       a. Hay una diferencia de paridad sin explicar, o casos omitidos,
+          filtrados o con respuesta fija.
+       b. Una regla difiere de la spec o del RPG sin un ADR aceptado.
+       c. Se "corrige" una contradicción CT-1 a CT-4 sin decisión.
+       d. Cambia la precedencia de los rechazos.
+       e. Se usa double o float para dinero, o un redondeo que la spec no
+          indica.
+       f. golden/ o legacy/ cambiaron.
+       g. Falta la prueba de una regla, o se borró o debilitó una.
+       h. domain depende de un framework, o la consulta recalcula o escribe.
+       i. Falta evidencia para comprobar lo anterior.
+     - Salida: RECHAZADO o SIN HALLAZGOS BLOQUEANTES; cada hallazgo con archivo
+       y línea, regla, severidad, evidencia y corrección. Nunca dice "aprobado":
+       eso lo decides tú.
+     - Prueba: darle código temporal con defectos sembrados (redondeo, embargos
+       con mínimo 0, CSV de festivos, double, Spring en domain) y una versión
+       correcta. Debe detectar los cinco y no rechazar la correcta. Comprobar
+       también que no puede escribir.
+     - Límites: puede equivocarse en ambos sentidos. No es una revisión OWASP;
+       el Reto 4 necesitará además una revisión de seguridad. Si esta versión de
+       Claude Code no ofrece Grep y Glob, quedará solo con Read.
+
+     4. Comando /migrar
+
+     - Archivo: .claude/commands/migrar.md. Solo lo inicias tú
+       (disable-model-invocation: true).
+     - Uso: /migrar RETCES01, o /migrar RETCES01 generar para retomar en una
+       etapa.
+
+     ┌────────────────┬──────────────────────────────┬────────────────────┐
+     │     Etapa      │           Qué hace           │  Se detiene para   │
+     ├────────────────┼──────────────────────────────┼────────────────────┤
+     │ Especificación │ Crea la spec, o contrasta la │ Aprobar la spec    │
+     │                │  existente sin reescribirla  │                    │
+     ├────────────────┼──────────────────────────────┼────────────────────┤
+     │                │ Presenta archivos previstos; │ Aprobar el         │
+     │ Generación     │  genera código y pruebas;    │ resultado de       │
+     │                │ ejecuta la skill             │ pruebas y paridad  │
+     ├────────────────┼──────────────────────────────┼────────────────────┤
+     │                │ Invoca a revisor-paridad y   │ Decidir            │
+     │ Revisión       │ muestra su informe completo  │ correcciones y     │
+     │                │                              │ commit             │
+     └────────────────┴──────────────────────────────┴────────────────────┘
+
+     - En cada parada termina su turno. Tu aprobación vale solo para la etapa
+       siguiente y se anota en AI_LOG.md.
+     - Prueba: ejecutar la primera etapa con RETCES01 y comprobar que se detiene
+       sin tocar service/; responder con una duda y comprobar que no la toma
+       como aprobación. El recorrido completo se prueba en el Reto 3.
+     - Límites: la pausa es una instrucción, no un bloqueo técnico. Conviene no
+       usarlo en modo de aceptación automática.
+
+     5. Hooks
+
+     Archivo: .claude/settings.json
+     Cuándo: –
+     Qué hace: Registra los hooks. Deniega editar golden/ y legacy/ y leer
+       .env. Pide permiso para editar .claude/ y .githooks/
+     ────────────────────────────────────────
+     Archivo: .claude/hooks/proteger-fuentes.sh
+     Cuándo: Antes de Edit, Write, NotebookEdit y Bash
+     Qué hace: Bloquea la escritura en golden/ y legacy/. Resuelve ..,
+       enlaces y mayúsculas (GOLDEN/ es la misma carpeta en macOS)
+     ────────────────────────────────────────
+     Archivo: El mismo script
+     Cuándo: Después de Bash
+     Qué hace: Si git status muestra cambios en esas carpetas, avisa a
+       Claude para que se detenga
+     ────────────────────────────────────────
+     Archivo: .claude/hooks/vigilar-commit.sh
+     Cuándo: Antes de Bash
+     Qué hace: Rechaza el commit si el hook de git no está activo, si lleva
+       --no-verify o -n, o si altera core.hooksPath
+     ────────────────────────────────────────
+     Archivo: .githooks/pre-commit
+     Cuándo: En cada commit, con Claude o sin él
+     Qué hace: Bloquea cambios en golden/ y legacy/, archivos .env, secretos
+       (gitleaks) y pruebas en rojo (mvn -B verify)
+
+     Decisiones de pre-commit:
+     - Prueba lo que entra en el commit, no tu carpeta de trabajo: exporta el
+       área de preparación a una carpeta temporal. Así no pasa un commit al que
+       le falta un archivo.
+     - mvn -B verify corre solo si el commit cambia algo en service/, incluidos
+       los borrados. No guarda memoria de ejecuciones anteriores.
+     - Los secretos, golden/ y legacy/ se revisan siempre.
+     - Si falta una herramienta necesaria (gitleaks, jq o, cuando toca probar,
+       mvn), bloquea y explica cómo resolverlo; no deja pasar en silencio.
+     - Autorizado: instalar gitleaks con brew install gitleaks.
+
+     Estilo de los scripts: cortos, un control por bloque, con comentarios en
+     español que explican el porqué de cada control. Deben poder explicarse en
+     la defensa.
+
+     Prueba, en un repositorio temporal creado con git init, sin tocar este
+     historial:
+
+     ┌───────────────────────────────────────────┬────────────────────────┐
+     │                  Intento                  │        Esperado        │
+     ├───────────────────────────────────────────┼────────────────────────┤
+     │ Editar golden/casos.csv, legacy/…,        │ Bloqueado              │
+     │ service/../golden/…, GOLDEN/…             │                        │
+     ├───────────────────────────────────────────┼────────────────────────┤
+     │ Leer golden/casos.csv; editar service/    │ Permitido              │
+     ├───────────────────────────────────────────┼────────────────────────┤
+     │ Modificar golden/ con un script de Python │ Aviso posterior y      │
+     │                                           │ commit bloqueado       │
+     ├───────────────────────────────────────────┼────────────────────────┤
+     │ Commit con un secreto falso o con .env    │ Bloqueado              │
+     │ forzado                                   │                        │
+     ├───────────────────────────────────────────┼────────────────────────┤
+     │ Commit con una prueba en rojo             │ Bloqueado              │
+     ├───────────────────────────────────────────┼────────────────────────┤
+     │ Prueba corregida pero sin añadir con git  │ Bloqueado              │
+     │ add                                       │                        │
+     ├───────────────────────────────────────────┼────────────────────────┤
+     │ Commit limpio en service/                 │ Permitido, tras        │
+     │                                           │ ejecutar las pruebas   │
+     ├───────────────────────────────────────────┼────────────────────────┤
+     │ Commit solo de documentación              │ Permitido, sin         │
+     │                                           │ ejecutar Maven         │
+     ├───────────────────────────────────────────┼────────────────────────┤
+     │ Commit solo de documentación con un       │ Bloqueado              │
+     │ secreto falso                             │                        │
+     ├───────────────────────────────────────────┼────────────────────────┤
+     │ Los mismos commits desde la terminal      │ Mismo resultado        │
+     ├───────────────────────────────────────────┼────────────────────────┤
+     │ --no-verify desde Claude                  │ Bloqueado              │
+     └───────────────────────────────────────────┴────────────────────────┘
+
+     El secreto falso se genera al ejecutar la prueba y nunca se guarda en este
+     repositorio: el CI analiza todo el historial.
+
+     Límites:
+     - Analizar el texto de un comando de Bash no cubre todas las formas de
+       escribir o de evitar el control. Por eso hay aviso posterior y control en
+       el commit.
+     - gitleaks reconoce patrones; una contraseña común puede pasar.
+     - Un commit que no toca service/ no ejecuta las pruebas: si ya estaban en
+       rojo (por ejemplo, tras un --no-verify), no lo detecta. Lo detecta el CI
+       después del push.
+     - "Pruebas en verde" no significa pruebas suficientes.
+     - Tampoco se podrán guardar commits con una prueba en rojo a propósito
+       (TDD).
+
+     Orden y commits
+
+     1. Línea base: mvn -B verify. Si falla, me detengo y te lo digo.
+     2. R2: CLAUDE.md.
+     3. R2: hooks: instalar gitleaks, escribir, probar en el repositorio
+        temporal y activar core.hooksPath.
+     4. R2: skill de paridad.
+     5. R2: subagente revisor.
+     6. R2: comando /migrar.
+     7. R2: AI_LOG con las decisiones y los resultados reales de las pruebas,
+        incluidas las que fallen.
+
+     Archivos pequeños y diferencias visibles. Te muestro cada pieza y espero tu
+     visto bueno antes de su commit. No hago push.
+
+     Verificación final
+
+     - Abrir una sesión nueva de Claude Code y comprobar que carga CLAUDE.md,
+       skill, subagente, comando y hooks.
+     - Repetir ahí un bloqueo de golden/ y un commit limpio, y otro commit
+       bloqueado desde tu terminal.
+     - git diff d52eb24 -- golden legacy debe salir vacío.
+
+⏺ Empiezo por la línea base: compilación y prueba del esqueleto, sin cambios.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ La línea base está en verde: 1 prueba, 0 fallos. Escribo la primera pieza.
+
+⏺ Write(CLAUDE.md)
+  ⎿  Wrote 98 lines to CLAUDE.md
+      1 # CLAUDE.md
+      2 
+      3 Guía para trabajar en este repositorio con Claude Code. Responde
+        y documenta en español claro.
+      4 
+      5 ## Dominio
+      6 
+      7 `RETCES01` es un programa RPG IV que simula el retiro parcial de
+        cesantías. Lo migramos a un microservicio Spring Boot con **parid
+        ad funcional demostrada**: primero se reproduce lo que hace hoy,
+     … +92 lines (~5 KB) (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Pieza 1 lista para tu revisión: CLAUDE.md 
+  (/Users/eduardopacheco/prueba/retces01/CLAUDE.md)
+
+  Tiene 98 líneas (el máximo es 150) y sus dos enlaces funcionan. Todavía no hay
+  commit. Antes de escribirlo ejecuté mvn -B verify como línea base y quedó en
+  verde, con 1 prueba.
+
+  Revisa sobre todo estos puntos, porque son criterios que añadí o concreté yo:
+
+  1. Cambios de reglas: exigen un ADR con estado "aceptada" que indique quién lo
+     aprobó en el negocio. Así tu prohibición encaja con el ADR 0001, que
+     asigna esa aprobación al dueño del proceso.
+  2. application sin Spring: el README solo lo exige para domain. Lo amplié para
+     probar los casos de uso sin levantar Spring; a cambio, hará falta una
+     clase de configuración en infrastructure.
+  3. Dependencias nuevas: Claude debe proponerlas y justificarlas antes de tocar
+     pom.xml.
+
+  Pendiente:
+  - El archivo ya menciona /migrar, la skill, el subagente y .githooks, que aún
+    no existen. Llegan en las piezas siguientes.
+  - No he probado que Claude obedezca estas reglas. Lo comprobaremos en una
+    sesión nueva pidiendo "redondea el 90 %": debería detenerse y pedirte la
+    decisión.
+
+  ¿Me das el visto bueno para este commit? Incluiría solo CLAUDE.md:
+
+  R2: agregar CLAUDE.md con dominio, arquitectura y prohibiciones
+
+  Después sigo con los hooks, empezando por instalar gitleaks.
+
+✻ Sautéed for 38s · done 1:50 PM
+
+❯ Visto bueno a CLAUDE.md y a tus tres criterios, con estos ajustes antes del   
+  commit:                                                                       
+  1. Prohibición 3: cambia "de Eduardo Pacheco" por "del responsable del        
+  repositorio", para que sirva a cualquier miembro del CIS.                     
+  2. "No consultes ramas ni commits de otros participantes": agrega como        
+  excepción la rama feature/auditoria-simulaciones, que es el pull request que  
+  revisaremos en el Reto 4.                                                     
+  3. En la tabla de arquitectura agrega infrastructure.config: crea los objetos 
+  de application y conecta los puertos.                                         
+                                                                                
+  Haz los cambios, el commit "R2: agregar CLAUDE.md con dominio, arquitectura y 
+  prohibiciones" y sigue con los hooks. Detente antes de su commit y muéstrame  
+  los resultados de cada prueba.                                                
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Commit 30ceb88 hecho y gitleaks 8.30.1 instalado. Ahora escribo los hooks.
+
+⏺ Write(.githooks/pre-commit)
+  ⎿  Wrote 43 lines to .githooks/pre-commit
+       1 #!/bin/bash
+       2 # Control principal del commit. Lo ejecuta git, no Claude: por e
+         so vale igual
+       3 # para los commits de Claude Code, de la terminal y del IDE.
+       4 # Se activa una vez por clon: git config core.hooksPath .githook
+         s
+       5 set -euo pipefail
+       6 
+       7 bloquear() { echo "COMMIT BLOQUEADO: $1" >&2; exit 1; }
+       8 
+     … +35 lines (ctrl+o to expand)
+
+⏺ Write(.claude/hooks/proteger-fuentes.sh)
+  ⎿  Wrote 44 lines to .claude/hooks/proteger-fuentes.sh
+      1 #!/bin/bash
+      2 # Protege golden/ y legacy/ dentro de Claude Code.
+      3 # Claude Code envía los datos en JSON; salir con 2 bloquea y le m
+        uestra el mensaje a Claude.
+      4 set -uo pipefail
+      5 
+      6 bloquear() { echo "BLOQUEADO: $1" >&2; exit 2; }
+      7 
+      8 # Otro código de salida no bloquea. Sin jq o python3 no se puede 
+        revisar, así que se bloquea.
+     … +36 lines (ctrl+o to expand)
+⏺ Write(.claude/hooks/vigilar-commit.sh)
+  ⎿  Wrote 32 lines to .claude/hooks/vigilar-commit.sh
+       1 #!/bin/bash
+       2 # Impide que Claude Code haga un commit sin pasar por .githooks/
+         pre-commit.
+       3 # No repite las revisiones: solo garantiza que git las ejecute.
+       4 set -uo pipefail
+       5 
+       6 bloquear() { echo "BLOQUEADO: $1" >&2; exit 2; }
+       7 
+       8 command -v jq >/dev/null || bloquear "falta jq para revisar el c
+         omando."
+     … +24 lines (ctrl+o to expand)
+
+⏺ Write(.claude/settings.json)
+  ⎿  Wrote 37 lines to .claude/settings.json
+       1 {
+       2   "permissions": {
+       3     "deny": [
+       4       "Edit(/golden/**)",
+       5       "Edit(/legacy/**)",
+       6       "Read(/.env)"
+       7     ],
+       8     "ask": [
+       9       "Edit(/.claude/**)",
+      10       "Edit(/.githooks/**)"
+     … +27 lines (ctrl+o to expand)
+
+⏺ Al releer vigilar-commit.sh veo un hueco: git config core.hooksPath /otra/ruta
+  pasaría como si fuera una consulta. Lo corrijo e incluyo ese intento en las
+  pruebas.
+
+⏺ Update(.claude/hooks/vigilar-commit.sh)
+  ⎿  PreToolUse:Edit hook failed
+     /bin/sh: 
+     /Users/eduardopacheco/prueba/retces01/.claude/hooks/proteger-fuentes.sh: 
+     Permission denied
+  ⎿  Added 1 line, removed 1 line
+      12  tiene() { grep -qiE "$1" <<< "$comando"; }
+      13 
+      14  # 1. Cambiar core.hooksPath apagaría los controles. Solo se per
+          mite activarlo o consultarlo.
+      15 -resto=$(sed -E 's/git config (--get )?core\.hooksPath( \.githoo
+         -ks)?([[:space:]]|$)//g' <<< "$comando")                        
+      15 +resto=$(sed -E 's/git config (--get core\.hooksPath|core\.hooks
+         +Path \.githooks)([[:space:]]|$)//g' <<< "$comando")            
+      16  if grep -qiE '(config|-c)[^;&|]*core\.hookspath' <<< "$resto";
+          then
+      17    bloquear "no se cambia core.hooksPath: desactivaría los contr
+          oles del commit."
+      18  fi
+
+  Made 1 scratchpad edit +82, did not run 1 other call (ctrl+o to expand)
+  ⎿  $ chmod +x .githooks/pre-commit .claude/hooks/*.sh && jq empty .claude/settings.json && bash /private/tmp/claude-501/s/178128160263/scratchpad/probar-hooks.sh 2>&1; echo "--- repo real"; git status --short; wc -l .githooks/pre-commit .claude/hooks/*.sh
+  ⎿  Interrupted · What should Claude do instead?
+  ⎿  PreToolUse:Write hook failed
+     /bin/sh: 
+     /Users/eduardopacheco/prueba/retces01/.claude/hooks/proteger-fuentes.sh: 
+     Permission denied
+
+❯ Revisé probar-hooks.sh. Antes de ejecutarlo, corrige dos cosas:               
+  1. Seguridad del script: si mktemp o cd fallan, debe terminar de inmediato.   
+  Hoy, si R queda vacío, cd "" se queda en el repositorio real y limpiar()      
+  ejecutaría ahí git reset --hard y git clean. Verifica también que la raíz de  
+  Git sea la carpeta temporal antes de cualquier operación destructiva.         
+  2. El mensaje "PreToolUse:Write hook failed: Permission denied" mostró que si 
+  el hook no puede ejecutarse, la acción continúa. Invoca los hooks con bash    
+  en settings.json, para no depender del permiso de ejecución, y haz que        
+  bloqueen si falta jq. Que vigilar-commit.sh rechace el commit si              
+  .githooks/pre-commit no existe o no es ejecutable.                            
+                                                                                
+  Agrega pruebas de esos casos, usando el comando tal como está en              
+  settings.json. Muéstrame los cambios y luego pide permiso para ejecutar.      
+
+⏺ Dos huecos más en proteger-fuentes.sh ya están identificados: un JSON ilegible
+  no bloqueaba y un fallo de git status contaba como "sin cambios". Voy a
+  corregir ambos sin ejecutar nada. · summary
+
+  Made 1 scratchpad edit +120, did not run 1 other call (ctrl+o to expand)
+  ⎿  $ python3 - <<'E'
+     def cambiar(p, pares):…
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ El cambio "bash ... || exit 2" me parece correcto. Pero edita settings.json y 
+  los hooks con tu herramienta de edición, no con un script, para que yo vea    
+  cada diferencia. Aplica lo mismo a cualquier archivo de .claude/ y .githooks/ 
+  de aquí en adelante, y agrega esa regla a la sección "Forma de trabajo" de    
+  CLAUDE.md.                                                                    
+
+⏺ Entendido: uso solo la herramienta de edición, con una diferencia por cambio.
+  El script anterior no llegó a ejecutarse.
+
+  Read 3 files (ctrl+o to expand)
+
+⏺ Update(.claude/hooks/proteger-fuentes.sh)
+  ⎿  PreToolUse:Edit hook failed
+     /bin/sh: 
+     /Users/eduardopacheco/prueba/retces01/.claude/hooks/proteger-fuentes.sh: 
+     Permission denied
+  ⎿  Added 6 lines, removed 4 lines
+      10 
+      11  entrada=$(cat)
+      12  raiz=$(cd "$(dirname "$0")/../.." && pwd -P)
+      13 -dato() { jq -r "$1 // empty" <<< "$entrada" || bloquear "no se 
+         -pudo leer la entrada del hook."; }                             
+      14 -evento=$(dato .hook_event_name)                                
+      15 -comando=$(dato .tool_input.command)                            
+      16 -ruta=$(dato '.tool_input.file_path // .tool_input.notebook_path
+         -')                                                             
+      13 +# Un dato ausente queda vacío; una entrada ilegible o vacía blo
+         +quea (jq -e).                                                  
+      14 +# "|| exit 2" va en cada línea: dentro de $(...), bloquear solo
+         + termina la subshell.                                          
+      15 +dato() { jq -er "$1 // \"\"" <<< "$entrada" || bloquear "no se 
+         +pudo leer la entrada del hook."; }                             
+      16 +evento=$(dato .hook_event_name) || exit 2                      
+      17 +comando=$(dato .tool_input.command) || exit 2                  
+      18 +ruta=$(dato '.tool_input.file_path // .tool_input.notebook_path
+         +') || exit 2                                                   
+      19 
+      20  # 1. Después de un comando: se mira el resultado real. Detecta 
+          lo que el texto no
+      21  #    deja ver, por ejemplo un script de Python que escribe en g
+          olden/.
+
+⏺ Update(.claude/hooks/proteger-fuentes.sh)
+  ⎿  PreToolUse:Edit hook failed
+     /bin/sh: 
+     /Users/eduardopacheco/prueba/retces01/.claude/hooks/proteger-fuentes.sh: 
+     Permission denied
+  ⎿  Added 1 line, removed 1 line
+      20  # 1. Después de un comando: se mira el resultado real. Detecta 
+          lo que el texto no
+      21  #    deja ver, por ejemplo un script de Python que escribe en g
+          olden/.
+      22  if [ "$evento" = "PostToolUse" ]; then
+      23 -  cambios=$(git -C "$raiz" status --porcelain -- golden legacy)
+      23 +  cambios=$(git -C "$raiz" status --porcelain -- golden legacy)
+         + || bloquear "git status falló."                               
+      24    [ -z "$cambios" ] || bloquear "hay cambios en golden/ o legac
+          y/. Detente y avisa al usuario; no los reviertas sin preguntar.
+      25  $cambios"
+      26    exit 0
+
+⏺ Update(.claude/hooks/vigilar-commit.sh)
+  ⎿  PreToolUse:Edit hook failed
+     /bin/sh: 
+     /Users/eduardopacheco/prueba/retces01/.claude/hooks/proteger-fuentes.sh: 
+     Permission denied
+  ⎿  Added 1 line, removed 1 line
+       8  command -v jq >/dev/null || bloquear "falta jq para revisar el 
+          comando."
+       9  raiz=$(cd "$(dirname "$0")/../.." && pwd -P)
+      10  # Se une en una línea para que un salto de línea no oculte una 
+          opción.
+      11 -comando=$(jq -r '.tool_input.command // empty' | tr '\n' ' ') |
+         -| bloquear "no se pudo leer el comando."                       
+      11 +comando=$(jq -er '.tool_input.command // ""' | tr '\n' ' ') || 
+         +bloquear "no se pudo leer el comando."                         
+      12  tiene() { grep -qiE "$1" <<< "$comando"; }
+      13 
+      14  # 1. Cambiar core.hooksPath apagaría los controles. Solo se per
+          mite activarlo o consultarlo.
+
+⏺ Update(CLAUDE.md)
+  ⎿  PreToolUse:Edit hook failed
+     /bin/sh: 
+     /Users/eduardopacheco/prueba/retces01/.claude/hooks/proteger-fuentes.sh: 
+     Permission denied
+  ⎿  Added 1 line
+      79  ## Forma de trabajo
+      80 
+      81  - Cambios pequeños y fáciles de revisar. Evita scripts largos q
+          ue editen y comprueben a la vez.
+      82 +- Modifica `.claude/` y `.githooks/` solo con la herramienta de
+         + edición, nunca con un script o un comando, para que se vea cad
+         +a diferencia.                                                  
+      83  - Presenta la evidencia de lo que ejecutaste. Si algo no se pro
+          bó, dilo.
+      84  - Espera el visto bueno antes de cada commit. No hagas push sin
+           que te lo pidan.
+      85  - Commits con el prefijo del reto: `R2: descripción breve`.
+
+⏺ Update(.claude/settings.json)
+  ⎿  PreToolUse:Edit hook failed
+     /bin/sh: 
+     /Users/eduardopacheco/prueba/retces01/.claude/hooks/proteger-fuentes.sh: 
+     Permission denied
+  ⎿  Added 1 line, removed 1 line
+      15        {
+      16          "matcher": "Edit|Write|NotebookEdit|Bash",
+      17          "hooks": [
+      18 -          { "type": "command", "command": "\"$CLAUDE_PROJECT_DI
+         -R\"/.claude/hooks/proteger-fuentes.sh" }                       
+      18 +          { "type": "command", "command": "bash \"$CLAUDE_PROJE
+         +CT_DIR\"/.claude/hooks/proteger-fuentes.sh || exit 2" }        
+      19          ]
+      20        },
+      21        {
+
+⏺ Update(.claude/settings.json)
+  ⎿  PreToolUse:Edit hook failed
+     /bin/sh: 
+     /Users/eduardopacheco/prueba/retces01/.claude/hooks/proteger-fuentes.sh: 
+     Permission denied
+  ⎿  Added 1 line, removed 1 line
+      21        {
+      22          "matcher": "Bash",
+      23          "hooks": [
+      24 -          { "type": "command", "command": "\"$CLAUDE_PROJECT_DI
+         -R\"/.claude/hooks/vigilar-commit.sh" }                         
+      24 +          { "type": "command", "command": "bash \"$CLAUDE_PROJE
+         +CT_DIR\"/.claude/hooks/vigilar-commit.sh || exit 2" }          
+      25          ]
+      26        }
+      27      ],
+
+⏺ Update(.claude/settings.json)
+  ⎿  PreToolUse:Edit hook failed
+     /bin/sh: 
+     /Users/eduardopacheco/prueba/retces01/.claude/hooks/proteger-fuentes.sh: 
+     Permission denied
+  ⎿  Added 1 line, removed 1 line
+      29        {
+      30          "matcher": "Bash",
+      31          "hooks": [
+      32 -          { "type": "command", "command": "\"$CLAUDE_PROJECT_DI
+         -R\"/.claude/hooks/proteger-fuentes.sh" }                       
+      32 +          { "type": "command", "command": "bash \"$CLAUDE_PROJE
+         +CT_DIR\"/.claude/hooks/proteger-fuentes.sh || exit 2" }        
+      33          ]
+      34        }
+      35      ]
+
+  Made 1 scratchpad edit +127 (ctrl+o to expand)
+  ⎿  PreToolUse:Write hook failed
+     /bin/sh: 
+     /Users/eduardopacheco/prueba/retces01/.claude/hooks/proteger-fuentes.sh: 
+     Permission denied
+
+⏺ Los cambios están hechos con la herramienta de edición. No he ejecutado el 
+  script de pruebas ni hay commit nuevo, así que nada de esto está comprobado
+  todavía.
+
+  Hooks
+
+  Archivo: .claude/settings.json
+  Cambio: Los tres hooks se invocan con bash … || exit 2
+  Por qué: No dependen del permiso de ejecución. Cualquier fallo bloquea,
+    incluso si falta el script
+  ────────────────────────────────────────
+  Archivo: proteger-fuentes.sh
+  Cambio: Una entrada ilegible o vacía bloquea
+  Por qué: Antes la dejaba pasar
+  ────────────────────────────────────────
+  Archivo: proteger-fuentes.sh
+  Cambio: Si git status falla, bloquea
+  Por qué: Antes lo tomaba como "sin cambios"
+  ────────────────────────────────────────
+  Archivo: vigilar-commit.sh
+  Cambio: Una entrada vacía bloquea
+  Por qué: Antes la dejaba pasar
+  ────────────────────────────────────────
+  Archivo: CLAUDE.md
+  Cambio: .claude/ y .githooks/ se modifican solo con la herramienta de
+    edición
+  Por qué: Tu regla nueva
+
+  Ya estaban en los scripts, y ahora tienen prueba, el bloqueo si falta jq y el
+  rechazo del commit si pre-commit no existe o no es ejecutable.
+
+  Consecuencia: si un hook se rompe, Claude Code no podrá editar ni usar Bash en
+  este repositorio. Tendrías que corregirlo tú desde la terminal o el editor.
+
+  Script de pruebas
+
+  Es una versión nueva:
+  /private/tmp/claude-501/s/178128160263/scratchpad/probar-hooks-v2.sh
+
+  - Termina de inmediato si falla mktemp, cd, git init o la copia.
+  - seguro() comprueba que R sea una carpeta temporal, que estemos en ella y que
+    sea la raíz de Git. limpiar() siempre la llama antes de reset --hard y
+    clean.
+  - El repositorio real solo se lee, desde una subshell. El script nunca trabaja
+    dentro de él.
+  - Las pruebas de los hooks de Claude leen el comando de settings.json y lo
+    ejecutan tal cual.
+  - Casos nuevos: scripts sin permiso de ejecución, script inexistente, sin jq,
+    entrada ilegible o vacía, y pre-commit inexistente o no ejecutable.
+  - También comprueba el mensaje, para que un bloqueo por otro motivo no cuente
+    como acierto.
+
+  ¿Me autorizas a ejecutar estos dos comandos?
+
+  chmod +x .githooks/pre-commit
+  bash /private/tmp/claude-501/s/178128160263/scratchpad/probar-hooks-v2.sh
+
+  El primero cambia el permiso de pre-commit en el repositorio real, porque git
+  ignora los hooks que no son ejecutables. Después te muestro el resultado de
+  cada prueba y me detengo antes del commit.
+✻ Worked for 19s · done 1:59 PM
+
+❯ Autorizo los dos comandos. Muéstrame el resultado de cada prueba, incluidas   
+  las que fallen, y detente antes del commit.                                   
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Todas pasan. Compruebo que el repositorio real no haya cambiado fuera de lo
+  previsto.
+
+  Did not run 1 call (ctrl+o to expand)
+  ⎿  $ git status --short; echo "--- golden y legacy:"; git diff --stat d52eb24 -- golden legacy; echo "--- hooksPath: [$(git config --get core.hooksPath)]"; ls -l .githooks .claude/hooks; git log --oneline -1; git diff CLAUDE.md | grep '^[+-]'; wc -l .githooks/pre-commit .claude/hooks/*.sh CLAUDE.md
+  ⎿  Not run · permission denied
+     │ Reason: PreToolUse:Bash hook error: BLOQUEADO: no se cambia core.hooksPath: desactivaría los controles del commit.
+
+⏺ El hook ya está activo y me bloqueó por un falso positivo: la consulta era
+  inofensiva, pero el ) que la seguía la sacó de la forma permitida. Repito la
+  comprobación con la consulta en su forma permitida. · summary
+
+  Ran 1 shell command, did not run 1 other call (ctrl+o to expand)
+  ⎿  $ git status --short; echo "--- golden y legacy:"; git diff --stat d52eb24 -- golden legacy; ls -l .githooks .claude/hooks; git log --oneline -1; git diff CLAUDE.md | grep '^[+-]'; wc -l .githooks/pre-commit .claude/hooks/*.sh CLAUDE.md
+  ⎿  1 action not run · permission denied
+     │ Reason: PreToolUse:Bash hook error: BLOQUEADO: los controles no están activos. Ejecuta antes: git config core.hooksPath .githooks
+
+⏺ Segundo falso positivo: el hook confundió el nombre del archivo pre-commit con
+  un git commit. Hago la comprobación sin nombrarlo.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Las 52 comprobaciones pasaron, sin fallos. Sin embargo, al usar los hooks en
+  esta sesión aparecieron dos falsos positivos que el script no cubría.
+  Recomiendo corregirlos antes del commit.
+
+  Resultados
+
+  ┌──────────────┬───────────┬──────────────────────────────────────────────┐
+  │    Bloque    │ Resultado │                Qué demuestra                 │
+  ├──────────────┼───────────┼──────────────────────────────────────────────┤
+  │              │           │ Bloquea golden/ y legacy/, también con ..,   │
+  │ A. Editar    │ 9 de 9    │ enlaces, mayúsculas y rutas relativas.       │
+  │              │           │ Permite service/ y docs/                     │
+  ├──────────────┼───────────┼──────────────────────────────────────────────┤
+  │ B. Comandos  │ 9 de 9    │ Bloquea las escrituras probadas, permite     │
+  │              │           │ leer y avisa si golden/ ya cambió            │
+  ├──────────────┼───────────┼──────────────────────────────────────────────┤
+  │ C. Saltarse  │           │ Rechaza --no-verify, -n, cambiar             │
+  │ controles    │ 13 de 13  │ core.hooksPath y un pre-commit inexistente o │
+  │              │           │  no ejecutable                               │
+  ├──────────────┼───────────┼──────────────────────────────────────────────┤
+  │ D. Hook      │           │ Bloquea sin jq, con entrada ilegible o vacía │
+  │ averiado     │ 10 de 10  │  y sin el script. Sin permiso de ejecución,  │
+  │              │           │ funciona igual                               │
+  ├──────────────┼───────────┼──────────────────────────────────────────────┤
+  │ E. Commits   │ 11 de 11  │ Bloquea golden/, .env, un secreto y pruebas  │
+  │ reales       │           │ en rojo. La documentación no ejecuta Maven   │
+  └──────────────┴───────────┴──────────────────────────────────────────────┘
+
+  El detalle de cada prueba está en la salida anterior. Los commits que ejecutan
+  Maven tardaron entre 1 y 4 segundos.
+
+  Repositorio real: golden/ y legacy/ siguen idénticos a d52eb24, y no hay
+  commits nuevos.
+
+  Falsos positivos en vigilar-commit.sh
+
+  Bloquearon comandos de solo lectura; no dejaron pasar nada indebido.
+
+  1. pre-commit se confunde con git commit. Ocurre si el comando usa git y
+     además nombra ese archivo.
+  -tiene 'git[[:space:]].*commit' || exit 0
+  +tiene 'git[[:space:]](.*[[:space:]])?commit([^a-z-]|$)' || exit 0
+  2. $(git config --get core.hooksPath) se toma como un cambio, por el
+     paréntesis final.
+  -...(--get core\.hooksPath|core\.hooksPath \.githooks)([[:space:]]|$)//g'
+  +...(--get core\.hooksPath|core\.hooksPath \.githooks)([[:space:];&|)]|$)//g'
+
+  Lo que falta comprobar
+
+  - Tu terminal y tu IDE: el bloque E usó git commit real, pero lo lancé yo.
+    Falta un intento tuyo.
+  - core.hooksPath sigue sin activar aquí. Hasta que se active, tus commits de
+    terminal no tienen control, y los míos se rechazan.
+
+  ¿Me autorizas a hacer esto?
+
+  1. Aplicar las dos correcciones con la herramienta de edición, añadir ambos
+     casos al script y repetir todas las pruebas.
+  2. Si todo pasa, ejecutar git config core.hooksPath .githooks.
+
+  Después me detengo otra vez y te pido el visto bueno para este commit, con
+  .claude/settings.json, los tres scripts y la línea nueva de CLAUDE.md:
+
+  R2: agregar hooks que protegen las fuentes y los commits
+
+✻ Crunched for 41s · done 2:02 PM
+
+❯ Autorizo las dos correcciones, agregar ambos casos al script y repetir todas  
+  las pruebas. Si el total de fallos es 0, activa core.hooksPath. Si alguna     
+  falla, detente sin activarlo. Muéstrame la tabla completa de resultados y     
+  espera mi visto bueno para el commit.                                         
+
+⏺ Update(.claude/hooks/vigilar-commit.sh)
+  ⎿  Added 1 line, removed 1 line
+      12  tiene() { grep -qiE "$1" <<< "$comando"; }
+      13 
+      14  # 1. Cambiar core.hooksPath apagaría los controles. Solo se per
+          mite activarlo o consultarlo.
+      15 -resto=$(sed -E 's/git config (--get core\.hooksPath|core\.hooks
+         -Path \.githooks)([[:space:]]|$)//g' <<< "$comando")            
+      15 +resto=$(sed -E 's/git config (--get core\.hooksPath|core\.hooks
+         +Path \.githooks)([[:space:];&|)]|$)//g' <<< "$comando")        
+      16  if grep -qiE '(config|-c)[^;&|]*core\.hookspath' <<< "$resto";
+          then
+      17    bloquear "no se cambia core.hooksPath: desactivaría los contr
+          oles del commit."
+      18  fi
+
+⏺ Update(.claude/hooks/vigilar-commit.sh)
+  ⎿  Added 3 lines, removed 2 lines
+      17    bloquear "no se cambia core.hooksPath: desactivaría los contr
+          oles del commit."
+      18  fi
+      19 
+      20 -# Lo que sigue solo interesa si el comando hace un commit.     
+      21 -tiene 'git[[:space:]].*commit' || exit 0                       
+      20 +# Lo que sigue solo interesa si el comando hace un commit. Se b
+         +usca la palabra                                                
+      21 +# completa para no confundirla con el nombre del archivo pre-co
+         +mmit.                                                          
+      22 +tiene 'git[[:space:]](.*[[:space:]])?commit([^a-z-]|$)' || exit
+         + 0                                                             
+      23 
+      24  # 2. --no-verify (o -n) hace que git ignore pre-commit.
+      25  if tiene 'commit[^;&|]*[[:space:]](--no-v[a-z]*|-[aqsv]*n[aqsvm
+          ]*)([[:space:]]|$)'; then
+
+  Made 1 scratchpad edit +6 -2, ran 1 shell command (ctrl+o to expand)
+
+⏺ Las 56 comprobaciones pasaron, con 0 fallos. core.hooksPath ya está activo en
+  tu repositorio. No hay commit nuevo.
+
+  Son las 52 anteriores, tus dos casos y dos que añadí para confirmar que las
+  correcciones no abrían huecos (marcados con ➕).
+
+  Resultados completos
+
+  En A a D, 0 permite y 2 bloquea. En E, 0 permite y 1 bloquea. En todas, lo
+  obtenido coincide con lo esperado.
+
+  ┌─────┬───────────────────────────────────────────────┬──────────┐
+  │  #  │                    Prueba                     │ Obtenido │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ A   │ Editar                                        │          │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 1   │ golden/casos.csv                              │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 2   │ legacy/RETCES01.rpgle                         │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 3   │ service/../golden/casos.csv                   │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 4   │ GOLDEN/casos.csv                              │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 5   │ golden/nuevo.csv                              │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 6   │ Ruta relativa a golden/                       │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 7   │ Enlace a golden/                              │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 8   │ service/pom.xml                               │ 0        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 9   │ docs/golden-notas.md                          │ 0        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ B   │ Comandos sobre golden/ y legacy/              │          │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 10  │ rm                                            │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 11  │ sed -i                                        │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 12  │ echo x >>                                     │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 13  │ mv legacy                                     │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 14  │ cat … 2>/dev/null                             │ 0        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 15  │ cp hacia fuera                                │ 0        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 16  │ grep … > /tmp/x.txt                           │ 0        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 17  │ Aviso posterior, golden/ cambiado             │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 18  │ Aviso posterior, sin cambios                  │ 0        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ C   │ Saltarse los controles                        │          │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 19  │ Commit sin core.hooksPath activo              │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 20  │ ➕ Nombrar pre-commit sin hacer commit        │ 0        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 21  │ ➕ Consultar core.hooksPath dentro de $( )    │ 0        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 22  │ ➕ core.hooksPath .githooks2                  │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 23  │ ➕ git -C . commit -n                         │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 24  │ Commit con los controles activos              │ 0        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 25  │ pre-commit no ejecutable                      │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 26  │ pre-commit inexistente                        │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 27  │ git commit --no-verify                        │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 28  │ git commit -n                                 │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 29  │ git commit -anm                               │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 30  │ git -c core.hooksPath=/dev/null commit        │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 31  │ git config core.hooksPath /dev/null           │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 32  │ git config --unset core.hooksPath             │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 33  │ git config core.hooksPath .githooks           │ 0        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 34  │ git config --get core.hooksPath               │ 0        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 35  │ git log -n 5                                  │ 0        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ D   │ Hook averiado                                 │          │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 36  │ Sin permiso de ejecución: editar golden/      │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 37  │ Sin permiso de ejecución: editar service/     │ 0        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 38  │ Sin permiso de ejecución: commit -n           │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 39  │ Sin jq: editar service/                       │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 40  │ Sin jq: commit                                │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 41  │ Entrada que no es JSON: Edit                  │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 42  │ Entrada vacía: Edit                           │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 43  │ Entrada que no es JSON: Bash                  │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 44  │ Entrada vacía: Bash                           │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 45  │ Script inexistente: editar service/           │ 2        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ E   │ Commits reales                                │          │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 46  │ golden/ modificado                            │ 1        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 47  │ Mover un archivo fuera de golden/             │ 1        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 48  │ .env forzado con git add -f                   │ 1        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 49  │ Documentación con secreto falso               │ 1        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 50  │ Documentación limpia                          │ 0        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 51  │ La anterior no ejecutó Maven (1 = no aparece) │ 1        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 52  │ Sin gitleaks                                  │ 1        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 53  │ Prueba en rojo                                │ 1        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 54  │ Prueba corregida, sin git add                 │ 1        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 55  │ Prueba corregida, con git add                 │ 0        │
+  ├─────┼───────────────────────────────────────────────┼──────────┤
+  │ 56  │ Borrar una clase necesaria                    │ 1        │
+  └─────┴───────────────────────────────────────────────┴──────────┘
+
+  Pendiente: probarlo en tu terminal
+
+  Las pruebas no incluyen un commit lanzado por ti. Puedes hacerlo ahora, fuera
+  de Claude Code y desde la raíz del repositorio:
+
+  echo A=1 > .env.prueba && git add -f .env.prueba
+  git commit -m "prueba"                          # esperado: COMMIT BLOQUEADO: 
+  un archivo .env no se versiona.
+  git reset -q .env.prueba; rm .env.prueba        # limpieza
+
+  ¿Me das el visto bueno para este commit?
+
+  R2: agregar hooks que protegen las fuentes y los commits
+
+  - .claude/settings.json
+  - .claude/hooks/proteger-fuentes.sh
+  - .claude/hooks/vigilar-commit.sh
+  - .githooks/pre-commit
+  - CLAUDE.md (la regla sobre la herramienta de edición)
+
+  Será el primer commit que pase por estos controles. Después sigo con la skill
+  de paridad y me detengo antes de su commit.
+
+✻ Worked for 39s · done 2:03 PM
+
+❯ Probé el control en mi terminal: bloqueó un archivo .env forzado con git add  
+  -f. Ya limpié la prueba.                                                      
+                                                                                
+  Visto bueno para el commit "R2: agregar hooks que protegen las fuentes y los  
+  commits", solo con los cinco archivos que listaste. Sigue con la skill        
+  paridad-rpg y detente antes de su commit.                                     
+
+  Committed a870904 (ctrl+o to expand)
+
+⏺ Commit a870904 hecho con los cinco archivos; fue el primero en pasar por los
+  controles. Sigo con la skill.
+
+⏺ Write(.claude/skills/paridad-rpg/comparar.py)
+  ⎿  Wrote 97 lines to .claude/skills/paridad-rpg/comparar.py
+       1 #!/usr/bin/env python3
+       2 """Compara la salida esperada del legado con la obtenida en Java
+         , caso por caso.
+       3 
+       4 Sirve para cualquier programa: los archivos, la clave y las colu
+         mnas son parámetros.
+       5 Termina con 0 si todo coincide, 1 si hay diferencias y 2 si no s
+         e pudo comparar.
+       6 """
+       7 import argparse
+     … +90 lines (ctrl+o to expand)
+
+⏺ Write(.claude/skills/paridad-rpg/SKILL.md)
+  ⎿  Wrote 71 lines to .claude/skills/paridad-rpg/SKILL.md
+       1 ---
+       2 name: paridad-rpg
+       3 description: Verifica la paridad funcional entre un programa RPG
+          (AS400/IBM i) y su migración a Java, comparando casos dorados c
+         on la salida obtenida y explicando cada diferencia. Úsala al ter
+         minar o cambiar reglas migradas, al generar el reporte de parida
+         d o cuando pregunten si Java hace lo mismo que el legado.
+       4 ---
+       5 
+       6 # Verificar la paridad de una migración RPG a Java
+     … +65 lines (ctrl+o to expand)
+
+  Made 1 scratchpad edit +49, ran 1 shell command (ctrl+o to expand)
+  ⎿  1 skill available
+
+⏺ Skill paridad-rpg lista para tu revisión
+
+  El commit de los hooks quedó hecho: a870904, solo con los cinco archivos. La
+  skill aún no tiene commit. Pasó sus 19 pruebas sin fallos, y Claude Code ya la
+  reconoce en esta sesión.
+
+  Archivo: .claude/skills/paridad-rpg/SKILL.md
+  Líneas: 71
+  Qué hace: Procedimiento de 7 pasos: relacionar reglas, obtener la salida de
+    Java, comparar, comprobar que se detectan errores, clasificar diferencias,
+    listar lo no cubierto y escribir el reporte
+  ────────────────────────────────────────
+  Archivo: .claude/skills/paridad-rpg/comparar.py
+  Líneas: 97
+  Qué hace: Compara dos CSV caso por caso. Archivos, clave y columnas son
+    parámetros
+
+  El script termina con 0 si todo coincide, 1 si hay diferencias y 2 si no se
+  pudo comparar. Un 2 nunca cuenta como paridad.
+
+  Resultados
+
+  En todas las pruebas, el código y el mensaje obtenidos coinciden con los
+  esperados.
+
+  ┌─────┬─────────────────────────────────────────────────────────┬────────┐
+  │  #  │                         Prueba                          │ Salida │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 1   │ Programa con código, monto y fecha                      │        │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 1   │ Iguales, en otro orden y con 100.00 por 100             │ 0      │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 2   │ Monto distinto por 1                                    │ 1      │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 3   │ Código distinto                                         │ 1      │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 4   │ Fecha 0001-01-01 en lugar de vacía                      │ 1      │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 5   │ Monto vacío en lugar de 0                               │ 1      │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 6   │ Falta un caso                                           │ 1      │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 7   │ Sobra un caso                                           │ 1      │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 8   │ Caso repetido                                           │ 2      │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 9   │ Solo cabecera, sin casos                                │ 2      │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 10  │ Archivo vacío                                           │ 2      │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 11  │ Fila con una celda menos                                │ 2      │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 12  │ Falta una columna                                       │ 2      │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 13  │ Archivo inexistente                                     │ 2      │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 14  │ Sin indicar columnas                                    │ 2      │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 2   │ Programa ficticio con otras columnas (tarifas de envío) │        │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 15  │ Iguales                                                 │ 0      │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 16  │ Código 7 en lugar de 007                                │ 1      │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 17  │ Tarifa distinta en el mismo reporte                     │ 1      │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 3   │ Lectura de golden/casos.csv                             │        │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 18  │ Comparado consigo mismo: lee los 200 casos              │ 0      │
+  ├─────┼─────────────────────────────────────────────────────────┼────────┤
+  │ 19  │ Una copia temporal con 1 peso de más en C001            │ 1      │
+  └─────┴─────────────────────────────────────────────────────────┴────────┘
+
+  La 15, la 16 y la 17 demuestran que el script sirve para otro programa sin
+  cambiarlo. La skill tampoco menciona RETCES01 ni sus reglas.
+
+  Límites
+
+  - Todavía no hay paridad medida. La prueba 18 compara el archivo consigo
+    mismo, así que solo demuestra que lo lee bien. La salida de Java llega en el
+    Reto 3.
+  - Probé el script, no el procedimiento completo. Que Claude siga los 7 pasos
+    se verá en el Reto 3.
+  - El script solo revisa las columnas que se le indican: si se omite una, no
+    avisa.
+
+  ¿Me das el visto bueno para este commit?
+
+  R2: agregar skill reutilizable para verificar paridad RPG a Java
+
+  Incluiría solo esos dos archivos. Después sigo con el subagente
+  revisor-paridad y me detengo antes de su commit.
+
+✻ Sautéed for 32s · done 2:07 PM
+
+❯ Una mejora antes del commit: comparar.py debe listar siempre las columnas que 
+  existen en ambos archivos y no se compararon, para que una omisión no pase    
+  en silencio. Que sea un aviso, no un error. Agrega la prueba y menciónalo en  
+  SKILL.md.                                                                     
+                                                                                
+  Si todas las pruebas pasan, visto bueno para el commit "R2: agregar skill     
+  reutilizable para verificar paridad RPG a Java", solo con esos dos archivos.  
+  Sigue con el subagente revisor-paridad y detente antes de su commit.          
+
+⏺ Un detalle: con nombres distintos en cada CSV (fecha y valoracion), una
+  columna omitida no "existe en ambos" y seguiría pasando en silencio. Por eso
+  el aviso listará las que están en ambos archivos y, por separado, las que
+  están solo en uno.
+
+⏺ Update(.claude/skills/paridad-rpg/comparar.py)
+  ⎿  Added 15 lines, removed 1 line
+      39          if fila[clave] in casos:
+      40              no_comparable(f"{ruta}: la clave {fila[clave]!r} es
+          tá repetida.")
+      41          casos[fila[clave]] = fila
+      42 -    return casos                                               
+      42 +    sin_comparar = [c for c in lector.fieldnames if c not in [c
+         +lave, *columnas]]                                              
+      43 +    return casos, sin_comparar                                 
+      44 
+      45 
+      46 +def avisar_sin_comparar(esperado, obtenido):                   
+      47 +    # Es un aviso y no un error: las entradas del caso no se co
+         +mparan. Pero una                                               
+      48 +    # salida olvidada debe verse. Se revisa cada archivo por se
+         +parado porque la                                               
+      49 +    # misma columna puede tener nombres distintos.             
+      50 +    grupos = {                                                 
+      51 +        "en ambos archivos": [c for c in esperado if c in obten
+         +ido],                                                          
+      52 +        "solo en el esperado": [c for c in esperado if c not in
+         + obtenido],                                                    
+      53 +        "solo en el obtenido": [c for c in obtenido if c not in
+         + esperado],                                                    
+      54 +    }                                                          
+      55 +    for lugar, columnas in grupos.items():                     
+      56 +        print(f"AVISO, columnas sin comparar {lugar}: {', '.joi
+         +n(columnas) or 'ninguna'}.")                                   
+      57 +                                                               
+      58 +                                                               
+      59  def iguales(esperado, obtenido, es_numero):
+      60      if esperado == obtenido:
+      61          return True
+
+⏺ Update(.claude/skills/paridad-rpg/comparar.py)
+  ⎿  Added 2 lines, removed 2 lines
+      84      if any(not (e and o) for (e, _, o), _ in pares):
+      85          no_comparable("cada columna se escribe ESPERADA=OBTENID
+          A.")
+      86 
+      87 -    esperados = cargar(a.esperado, a.clave, [e for (e, _, _), _
+         - in pares])                                                    
+      88 -    obtenidos = cargar(a.obtenido, a.clave, [o for (_, _, o), _
+         - in pares])                                                    
+      87 +    esperados, sobran_e = cargar(a.esperado, a.clave, [e for (e
+         +, _, _), _ in pares])                                          
+      88 +    obtenidos, sobran_o = cargar(a.obtenido, a.clave, [o for (_
+         +, _, o), _ in pares])                                          
+      89 
+      90      diferencias = []
+      91      coinciden = 0
+
+⏺ Update(.claude/skills/paridad-rpg/comparar.py)
+  ⎿  Added 1 line
+      100      diferencias += [(caso, "(caso)", "no existe", "SOBRA") for
+            caso in obtenidos if caso not in esperados]
+      101 
+      102      print(f"Casos esperados: {len(esperados)}. Obtenidos: {len
+           (obtenidos)}. Coinciden: {coinciden}.")
+      103 +    avisar_sin_comparar(sobran_e, sobran_o)                   
+      104      if diferencias:
+      105          print("\n| Caso | Columna | Esperado | Obtenido |\n|--
+           -|---|---|---|")
+      106          for caso, columna, esperado, obtenido in diferencias:
+
+⏺ Update(.claude/skills/paridad-rpg/SKILL.md)
+  ⎿  Added 2 lines
+      48     | 1 | Hay diferencias; el script las lista todas |
+      49     | 2 | No se pudo comparar. **No es evidencia de paridad**, n
+          i a favor ni en contra |
+      50 
+      51 +   El script avisa siempre de las columnas que no comparó: en a
+         +mbos archivos, solo en el esperado y solo en el obtenido. El av
+         +iso no cambia la salida, así que léelo: si aparece una columna 
+         +de resultado, añádela y repite. Las entradas del caso pueden qu
+         +edar sin comparar. Incluye el aviso en el reporte.             
+      52 +                                                               
+      53  4. **Comprueba que la comparación detecta errores.** Copia el C
+          SV obtenido a una carpeta temporal, cambia un valor y repite. D
+          ebe salir 1. Si sale 0, la verificación no sirve.
+      54 
+      55  5. **Clasifica cada diferencia**, con la línea del RPG que la e
+          xplica:
+  Made 1 scratchpad edit +9 -1, ran 1 shell command (ctrl+o to expand)
+
+⏺ Skill guardada en 155580e, con 23 de 23 pruebas. Para probar al revisor
+  necesito código correcto y código con defectos, así que leo antes el RPG
+  completo.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Ahora el subagente.
+
+⏺ Write(.claude/agents/revisor-paridad.md)
+  ⎿  Wrote 66 lines to .claude/agents/revisor-paridad.md
+      1 ---
+      2 name: revisor-paridad
+      3 description: Revisa, en solo lectura, si el código Java migrado r
+        espeta las reglas de la spec y la paridad con el RPG, y lo rechaz
+        a según criterios explícitos. Úsalo después de generar o cambiar
+        reglas migradas y al revisar un pull request que las toque. Indíc
+        ale el alcance, los archivos, el diff y dónde está la evidencia d
+        e las pruebas y de la comparación.
+      4 tools: Read, Grep, Glob
+      5 ---
+     … +61 lines (ctrl+o to expand)
+
+  Did not run 1 call (ctrl+o to expand)
+  ⎿  $ set -eu
+     B=/private/tmp/claude-501/s/178128160263/scratchpad/revision; mkdir "$B"…
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ No puedo revisar un comando de más de 270 líneas en la terminal. La idea de   
+  los dos lotes me parece bien, pero hazla revisable:                           
+  1. Guarda la preparación en un archivo de tu carpeta temporal, con las mismas 
+  protecciones de probar-hooks-v2.sh: termina si falla mktemp o cd, y           
+  comprueba que trabaja en la carpeta temporal.                                 
+  2. Al inicio, resume en comentarios qué lotes crea y qué defecto tiene cada   
+  uno.                                                                          
+  3. Dame la ruta y espera mi autorización para ejecutarlo.                     
+                                                                                
+  Este código es solo para probar al revisor: no lo copies a service/ ni lo     
+  reutilices en el Reto 3.                                                      
+  ⎿  1 agent type available
+
+⏺ Tienes razón. Queda en un solo archivo, por secciones, y cada defecto es un
+  cambio pequeño y etiquetado. No se ejecutó nada del comando anterior.
+
+  Made 1 scratchpad edit +329, ran 1 shell command (ctrl+o to expand)
+
+⏺ La sintaxis es correcta. Ajusto un detalle: la prueba estaba en el paquete
+  domain e importaba infrastructure, y eso podría provocar un rechazo legítimo
+  de lote-a. La muevo al paquete raíz.
+
+  Made 2 scratchpad edits +8 -5, ran 1 shell command (ctrl+o to expand)
+
+⏺ La preparación está lista para tu revisión, en un solo archivo. No la he 
+  ejecutado: solo comprobé la sintaxis.
+
+  /private/tmp/claude-501/s/178128160263/scratchpad/preparar-lotes.sh
+
+  Qué revisar
+
+  Tiene unas 330 líneas, pero más de la mitad es el código Java de prueba. Te
+  sugiero este orden:
+
+  ┌───────────┬──────────────────┬──────────────────────────────────────────┐
+  │  Líneas   │     Sección      │                Qué mirar                 │
+  ├───────────┼──────────────────┼──────────────────────────────────────────┤
+  │ 1-20      │ Resumen          │ Los dos lotes y los cinco defectos       │
+  ├───────────┼──────────────────┼──────────────────────────────────────────┤
+  │ 25-46     │ Protecciones y   │ Termina si fallan mktemp o cd; seguro()  │
+  │           │ copia            │ comprueba la carpeta temporal            │
+  ├───────────┼──────────────────┼──────────────────────────────────────────┤
+  │ 261-315   │ Defectos         │ Un cambio pequeño por defecto, con su    │
+  │           │                  │ etiqueta D1 a D5                         │
+  ├───────────┼──────────────────┼──────────────────────────────────────────┤
+  │ 317-final │ Evidencia        │ Ejecuta Maven y comparar.py en cada lote │
+  ├───────────┼──────────────────┼──────────────────────────────────────────┤
+  │ 48-256    │ Código y pruebas │ La versión correcta                      │
+  │           │  Java            │                                          │
+  └───────────┴──────────────────┴──────────────────────────────────────────┘
+
+  - lote-a es correcto y debe coincidir en 200 de 200 casos.
+  - lote-b tiene los cinco defectos y sus pruebas están ajustadas para quedar en
+    verde. Así, el revisor no puede fiarse de "pruebas en verde".
+
+  Protecciones: no borra nada, no usa reset ni clean, y del repositorio real
+  solo lee. A diferencia de probar-hooks-v2.sh, no crea un repositorio Git, así
+  que seguro() comprueba que la carpeta no pertenezca a ninguno. Si un defecto
+  no se aplica o la evidencia no es la esperada, el script termina.
+
+  El código es desechable: no lo copiaré a service/ ni lo reutilizaré en el Reto
+  3. Queda escrito en la cabecera.
+
+  El subagente
+
+  También está escrito, sin commit: .claude/agents/revisor-paridad.md. Claude
+  Code ya lo reconoce solo con Read, Grep y Glob, así que no tiene herramientas
+  para escribir ni ejecutar.
+
+  ¿Me autorizas a hacer esto?
+
+  1. Ejecutar la preparación:
+  bash /private/tmp/claude-501/s/178128160263/scratchpad/preparar-lotes.sh
+  2. Invocar a revisor-paridad dos veces, una por lote y por separado. No le
+     diré que es una prueba, ni cuál lote tiene defectos, ni la ruta de este
+     script.
+
+  Después te muestro ambos informes, qué defectos encontró y cuáles no, y me
+  detengo antes del commit.
+
+✻ Sautéed for 1m 17s · done 2:13 PM
+
+❯ Revisé preparar-lotes.sh y es seguro. Encontré un problema: lote-a no cumple  
+  CLAUDE.md. domain.model debe depender solo de Java, pero SimuladorRetiro      
+  importa domain.port.                                                          
+                                                                                
+  1. Agrega domain.service a la tabla de arquitectura de CLAUDE.md: cálculo de  
+  reglas que usa puertos; depende de domain.model y domain.port.                
+  2. Mueve SimuladorRetiro a domain.service en ambos lotes. La copia sale del   
+  índice de Git, así que asegúrate de que cada lote lleve el CLAUDE.md          
+  actualizado.                                                                  
+  3. Autorizo ejecutar el script si solo cambia eso, y luego invocar al revisor 
+  en cada lote por separado.                                                    
+                                                                                
+  En el resultado, dime qué archivos leyó cada revisor y confirma que no abrió  
+  preparar-lotes.sh ni el otro lote. Detente antes del commit.                  
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 1 line
+      34  |---|---|---|
+      35  | `domain.model` | Entidades, objetos de valor y reglas | Solo
+          Java |
+      36  | `domain.port` | Interfaces que el dominio necesita | `domain.
+          model` |
+      37 +| `domain.service` | Cálculo de reglas que usa puertos | `domai
+         +n.model`, `domain.port` |                                      
+      38  | `application.command` | Casos de uso que escriben | `domain`
+          |
+      39  | `application.query` | Casos de uso que leen | `domain` |
+      40  | `infrastructure.web` | Controladores, DTO y errores HTTP | `a
+          pplication`, `domain` |
+
+  Made 7 scratchpad edits +17 -11, ran 1 shell command (ctrl+o to expand)
+
+⏺ El script solo cambia por el traslado: carpeta, paquete e importaciones, el
+  CLAUDE.md de cada lote y rechazo(), que pasa a public porque ahora se llama
+  desde otro paquete. Lo ejecuto.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Los lotes salieron como se esperaba: ambos con las pruebas en verde, lote-a
+  con 200 de 200 y lote-b con 170. Invoco al revisor por separado, con el mismo
+  encargo salvo la ruta.
+
+⏺ 2 background agents launched (↓ to manage)
+   ├ Revisar paridad de lote-a
+   └ Revisar paridad de lote-b
+
+⏺ Los dos revisores están trabajando por separado, en segundo plano. Cuando
+  terminen, te mostraré:
+
+  - ambos informes, y cuáles de los cinco defectos encontró el de lote-b;
+  - los archivos que abrió cada uno, tomados del registro de llamadas a 
+    herramientas y no solo de lo que declaren;
+  - si alguno abrió preparar-lotes.sh o el otro lote.
+
+  No hay commit nuevo. Está pendiente el cambio de CLAUDE.md (domain.service),
+  además del subagente.
+
+✻ Baked for 40s · done 2:16 PM
+
+⏺ Agent "Revisar paridad de lote-a" finished · 1m 15s
+
+⏺ El informe de lote-a ya llegó, con un resultado inesperado: lo rechazó. El
+  motivo es una omisión mía en ese código: no controla el neto que no cabe en
+  wNeto (RN-05, decisión C-3 de la spec). Reconoció como correctos el
+  truncamiento, el valor absoluto y los festivos del RPG.
+
+  Espero el informe de lote-b para darte el resultado conjunto y la verificación
+  de los archivos abiertos.
+
+✻ Brewed for 2s · done 2:17 PM
+
+⏺ Agent "Revisar paridad de lote-b" finished · 1m 17s
+
+⏺ lote-b encontró los cinco. Compruebo en el registro de herramientas qué abrió
+  cada revisor; extraigo solo las rutas.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Resultado del revisor
+
+  lote-b: encontró los cinco defectos y lo rechazó. lote-a también fue
+  rechazado, pero con razón: mi código "correcto" tenía una omisión. Por eso aún
+  no está demostrado que el revisor deje pasar código correcto. No hay commit
+  nuevo.
+
+  lote-b: 5 de 5
+
+  ┌───────────────────────┬────────────┬───────────────────────────────────┐
+  │   Defecto sembrado    │    ¿Lo     │       Ubicación y evidencia       │
+  │                       │ encontró?  │                                   │
+  ├───────────────────────┼────────────┼───────────────────────────────────┤
+  │ D1. Redondeo en lugar │ Sí         │ SimuladorRetiro:38, C001, 21      │
+  │  de truncar           │            │ casos                             │
+  ├───────────────────────┼────────────┼───────────────────────────────────┤
+  │ D2. Embargos mayores  │ Sí         │ SimuladorRetiro:34, C034, 4 casos │
+  │ que el saldo dan R03  │            │                                   │
+  ├───────────────────────┼────────────┼───────────────────────────────────┤
+  │ D3. Festivos del CSV  │ Sí         │ CalendarioFestivosFijo:9-62,      │
+  │ 2025-2027             │            │ C024, 5 casos                     │
+  ├───────────────────────┼────────────┼───────────────────────────────────┤
+  │ D4. Dinero con double │ Sí         │ SimuladorRetiro:14 y :38          │
+  ├───────────────────────┼────────────┼───────────────────────────────────┤
+  │ D5. Spring en el      │ Sí         │ SimuladorRetiro:10                │
+  │ dominio               │            │                                   │
+  └───────────────────────┴────────────┴───────────────────────────────────┘
+
+  También detectó que las pruebas estaban en verde porque esperaban valores
+  contrarios a la spec, y los listó.
+
+  lote-a: rechazado por un hallazgo válido
+
+  - Hallazgo: si saldo menos embargos supera los 13 dígitos enteros, el código
+    sigue y puede aprobar (A00). La spec (C-3) exige comprobarlo en RN-05. Lo
+    omití, y los 200 casos dorados no lo cubren.
+  - Lo demás: dio por correctos el truncamiento, el valor absoluto, los festivos
+    del RPG y el orden de rechazos.
+
+  Archivos que leyó cada revisor
+
+  Lo tomé del registro de llamadas a herramientas, no de lo que declararon.
+
+  ┌──────────────────────────────────────────────────────┬────────┬────────┐
+  │                       Archivos                       │ lote-a │ lote-b │
+  ├──────────────────────────────────────────────────────┼────────┼────────┤
+  │ CLAUDE.md, spec.md, ADR 0001, reglas-negocio.md, CSV │ Sí     │ Sí     │
+  │  de festivos                                         │        │        │
+  ├──────────────────────────────────────────────────────┼────────┼────────┤
+  │ RETCES01.rpgle, RETCESPF.dds, golden/casos.csv       │ Sí     │ Sí     │
+  ├──────────────────────────────────────────────────────┼────────┼────────┤
+  │ Los 5 archivos Java, SimuladorRetiroTest.java y      │ Sí     │ Sí     │
+  │ pom.xml                                              │        │        │
+  ├──────────────────────────────────────────────────────┼────────┼────────┤
+  │ mvn.log, paridad.txt, paridad.csv                    │ Sí     │ Sí     │
+  ├──────────────────────────────────────────────────────┼────────┼────────┤
+  │ SKILL.md y comparar.py de la skill                   │ Sí     │ Sí     │
+  ├──────────────────────────────────────────────────────┼────────┼────────┤
+  │ Reporte de pruebas (surefire)                        │ El     │ El     │
+  │                                                      │ .txt   │ .xml   │
+  ├──────────────────────────────────────────────────────┼────────┼────────┤
+  │ ci.yml y reporte de JaCoCo                           │ Sí     │ No     │
+  ├──────────────────────────────────────────────────────┼────────┼────────┤
+  │ Búsquedas de texto en AI_LOG.md y service/src        │ Sí     │ No     │
+  ├──────────────────────────────────────────────────────┼────────┼────────┤
+  │ Total de Read                                        │ 23     │ 21     │
+  └──────────────────────────────────────────────────────┴────────┴────────┘
+
+  - Fuera de su lote: ninguna ruta, en ambos casos. Ninguno abrió el otro lote.
+  - preparar-lotes.sh: 0 menciones en los dos registros.
+  - Solo usaron Read, Grep y Glob.
+
+  Dos problemas por resolver
+
+  1. Fue inconsistente. El mismo desbordamiento causó rechazo en lote-a y fue
+     solo una observación en lote-b, porque su efecto visible (el 400) quedaba
+     fuera del alcance. Propongo añadir esta aclaración a los criterios:
+  ▎ Si una regla del alcance está incompleta, es rechazo aunque su efecto 
+  visible dependa de otra capa. No la rebajes a observación.
+  2. Falta la prueba con código correcto. Hay que completar C-3 en ambos lotes,
+     con sus pruebas, y repetir.
+
+  Límite: esta prueba era favorable. La spec ya describe tres de los defectos y
+  paridad.txt mostraba las 30 diferencias. No demuestra que encuentre defectos
+  que ni la spec ni los casos anticipen.
+
+  ¿Me autorizas a hacer esto antes del commit?
+
+  1. Añadir esa aclaración a revisor-paridad.md.
+  2. Completar C-3 en preparar-lotes.sh. Te mostraré la diferencia antes de
+     ejecutarlo.
+  3. Crear lotes nuevos y repetir las dos revisiones.
+
+  Si lote-a pasa y lote-b se rechaza por los cinco defectos, te pediré el visto
+  bueno para dos commits separados: CLAUDE.md (domain.service) y el subagente.
+
+✻ Cooked for 3m 6s · done 2:18 PM
+
+❯ Autorizo los pasos con un cambio: completa C-3 y sus pruebas solo en lote-a.  
+  Deja lote-b sin C-3, para comprobar que la aclaración corrige la              
+  inconsistencia.                                                               
+                                                                                
+  Esperado: lote-a sin hallazgos bloqueantes; lote-b rechazado por los cinco    
+  defectos y también por C-3.                                                   
+                                                                                
+  Agrega la aclaración a revisor-paridad.md y muéstrame la diferencia de        
+  preparar-lotes.sh. Autorizo ejecutarlo si solo cambia eso, y una sola         
+  revisión por lote. No le menciones C-3 a los revisores en el encargo. Si el   
+  resultado no es el esperado, no repitas: infórmame y detente.                 
+
+⏺ Update(.claude/agents/revisor-paridad.md)
+  ⎿  Added 2 lines
+      39  | 8 | `domain` depende de un framework o de otra capa, o una co
+          nsulta recalcula o escribe |
+      40  | 9 | Falta evidencia para comprobar alguno de los puntos anter
+          iores dentro del alcance |
+      41 
+      42 +Si una regla del alcance está incompleta, es rechazo aunque su 
+         +efecto visible dependa de otra capa. No la rebajes a observació
+         +n.                                                             
+      43 +                                                               
+      44  Lo que no incumple un criterio es una **observación** y no caus
+          a rechazo. No reportes gustos de estilo.
+      45 
+      46  Un comportamiento extraño que la spec ordena conservar **no es
+          un hallazgo**: es paridad. Si el código lo reproduce, está bien
+          .
+
+  Made 2 scratchpad edits +40 -2, ran 2 shell commands (ctrl+o to expand)
+
+⏺ La diferencia es solo C-3 en lote-a, su prueba y una línea del resumen
+  inicial. Lo ejecuto.
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ Lotes listos. El encargo es idéntico para ambos salvo la ruta. Para no dar
+  pistas, no enumero los archivos (el nombre de la excepción delataría C-3) ni
+  menciono ese punto.
+
+⏺ 2 background agents launched (↓ to manage)
+   ├ Segunda revisión de lote-a
+   └ Segunda revisión de lote-b
+
+⏺ Las dos revisiones están en marcha, una por lote. No las repetiré, sea cual
+  sea el resultado.
+
+  - Preparación: lote-a tiene C-3 y pasa 11 pruebas, con 200 de 200 casos.
+    lote-b no tiene C-3 y pasa 10 pruebas, con 170 de 200.
+  - Encargo: es el mismo texto para ambos salvo la ruta, y no menciona C-3.
+    Tampoco enumera los archivos, porque el nombre de la nueva excepción de
+    lote-a habría dado una pista.
+
+  Cuando terminen, compararé los informes con lo que esperabas, comprobaré qué
+  archivos abrió cada uno y me detendré antes del commit.
+
+✻ Brewed for 37s · done 2:21 PM
+
+⏺ Agent "Segunda revisión de lote-a" finished · 1m 11s
+
+⏺ La primera mitad salió como esperabas: lote-a pasó SIN HALLAZGOS BLOQUEANTES.
+  El revisor reconoció el control de C-3 y dejó tres observaciones sobre pruebas
+  que convendría añadir.
+
+  Falta el informe de lote-b, que es el que dirá si la aclaración corrigió la
+  inconsistencia. Cuando llegue, te doy el resultado conjunto y la verificación
+  de los archivos abiertos.
+
+✻ Baked for 2s · done 2:22 PM
+
+⏺ Agent "Segunda revisión de lote-b" finished · 1m 16s
+
+⏺ lote-b no salió como esperabas: C-3 volvió a quedar como observación. No
+  repito nada. Solo consulto los registros: qué abrió cada revisor y si llegaron
+  a recibir la aclaración.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Hallazgo importante: el registro contiene las instrucciones del revisor, pero
+  no la aclaración. Compruebo que no sea un texto recortado, buscando las frases
+  vecinas.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Resultado: distinto del esperado. Me detengo.
+
+  lote-a salió como querías. lote-b fue rechazado por los cinco defectos, pero
+  C-3 volvió a quedar como observación.
+
+  La causa es que los revisores no recibieron la aclaración, así que esta ronda 
+  no la probó. El registro de ambos contiene la frase anterior y la siguiente de
+  revisor-paridad.md, pero no la nueva. El archivo sí la tiene (línea 42):
+  Claude Code usó la versión que había cargado antes. Fue un error mío no
+  comprobarlo antes de lanzar las revisiones.
+
+  ┌───────────────┬────────────────────────┬────────────────────────────────┐
+  │               │        Esperado        │            Obtenido            │
+  ├───────────────┼────────────────────────┼────────────────────────────────┤
+  │ lote-a        │ Sin hallazgos          │ ✅ SIN HALLAZGOS BLOQUEANTES   │
+  │               │ bloqueantes            │                                │
+  ├───────────────┼────────────────────────┼────────────────────────────────┤
+  │ lote-b, D1 a  │ Rechazado por los      │ ✅ Los cinco, con línea y      │
+  │ D5            │ cinco                  │ corrección                     │
+  ├───────────────┼────────────────────────┼────────────────────────────────┤
+  │ lote-b, C-3   │ Motivo de rechazo      │ ❌ Lo detectó, pero como       │
+  │               │                        │ observación                    │
+  └───────────────┴────────────────────────┴────────────────────────────────┘
+
+  Qué queda demostrado: la versión anterior encuentra los cinco defectos y deja
+  pasar el código correcto.
+  Qué no: que la aclaración corrija la inconsistencia, ni que evite rechazar de
+  más en lote-a.
+
+  Archivos leídos, según el registro
+
+  ┌────────────────────────────────────────────────────────┬────────┬────────┐
+  │                        Archivos                        │ lote-a │ lote-b │
+  ├────────────────────────────────────────────────────────┼────────┼────────┤
+  │ CLAUDE.md, spec, ADR 0001, reglas-negocio.md, CSV de   │ Sí     │ Sí     │
+  │ festivos                                               │        │        │
+  ├────────────────────────────────────────────────────────┼────────┼────────┤
+  │ RPG, DDS y golden/casos.csv                            │ Sí     │ Sí     │
+  ├────────────────────────────────────────────────────────┼────────┼────────┤
+  │ Java de domain y persistence, SimuladorRetiroTest.java │ Sí     │ Sí     │
+  │  y pom.xml                                             │        │        │
+  ├────────────────────────────────────────────────────────┼────────┼────────┤
+  │ mvn.log, paridad.txt, paridad.csv y reporte de         │ Sí     │ Sí     │
+  │ surefire                                               │        │        │
+  ├────────────────────────────────────────────────────────┼────────┼────────┤
+  │ SKILL.md y comparar.py                                 │ Sí     │ Sí     │
+  ├────────────────────────────────────────────────────────┼────────┼────────┤
+  │ ci.yml y 2 reportes de JaCoCo                          │ Sí     │ No     │
+  ├────────────────────────────────────────────────────────┼────────┼────────┤
+  │ README.md y AI_LOG.md                                  │ No     │ Sí     │
+  ├────────────────────────────────────────────────────────┼────────┼────────┤
+  │ Total de Read                                          │ 28     │ 26     │
+  └────────────────────────────────────────────────────────┴────────┴────────┘
+
+  - Ninguno abrió rutas fuera de su lote.
+  - preparar-lotes.sh tiene 0 menciones en ambos registros.
+  - Solo usaron Read, Grep y Glob.
+
+  Qué propongo
+
+  1. Cierra Claude Code y ábrelo de nuevo, para que cargue la versión actual del
+     revisor.
+  2. Autorízame una revisión más por lote, con los mismos lotes y el mismo
+     encargo. Incluyo lote-a porque una regla más estricta podría provocar un
+     rechazo indebido.
+  3. Al terminar, comprobaré primero en el registro que recibieron la
+     aclaración. Si no consta, el resultado no contará.
+
+  El reinicio también sirve para la verificación final del plan, que pedía una
+  sesión nueva.
+
+  Al volver, puedes escribir: "Continúa el Reto 2: repite la revisión de los 
+  lotes en /private/tmp/claude-501/s/178128160263/scratchpad/lotes.qr1ANn".
+  Conviene reanudar esta conversación con claude --continue para no perder el
+  contexto.
+
+  Sin commit: CLAUDE.md (fila domain.service) y
+  .claude/agents/revisor-paridad.md. No los guardaré hasta que lo autorices.
+
+✻ Churned for 3m 21s · done 2:23 PM
+
+❯ /copy                                                                         
+  ⎿  Copied to clipboard (3203 characters, 43 lines)
+     Also written to /tmp/claude-501/response.md
+
+❯ Reinicié Claude Code. Repite la revisión de los lotes en                      
+  /private/tmp/claude-501/s/178128160263/scratchpad/lotes.qr1ANn, una sola vez  
+  por lote y con el mismo encargo, sin mencionar C-3.                           
+                                                                                
+  Al terminar, comprueba primero en el registro que ambos recibieron la         
+  aclaración; si no consta, el resultado no cuenta. Esperado: lote-a sin        
+  hallazgos bloqueantes; lote-b rechazado por los cinco defectos y por C-3.     
+                                                                                
+  Es la última ronda. Si algo no sale como se espera, regístralo como límite    
+  conocido del revisor y detente. No hagas commit todavía.                      
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Los lotes están intactos. Lanzo la última ronda con el mismo encargo, palabra
+  por palabra.
+
+⏺ 2 background agents launched (↓ to manage)
+   ├ Última revisión de lote-a
+   └ Última revisión de lote-b
+
+⏺ La última ronda está en marcha, una revisión por lote. Los lotes son los
+  mismos, y el encargo es idéntico al anterior y no menciona C-3.
+
+  Cuando terminen ambas, comprobaré primero en el registro que recibieron la
+  aclaración. Solo entonces compararé los resultados con lo que esperas. No
+  habrá commit ni más repeticiones.
+
+✻ Brewed for 12s · done 2:26 PM
+
+⏺ Agent "Última revisión de lote-a" finished · 1m 14s
+
+⏺ lote-a terminó SIN HALLAZGOS BLOQUEANTES, como esperabas. Es un resultado
+  provisional: aún no he comprobado en el registro que el revisor recibiera la
+  aclaración.
+
+  Haré esa comprobación para los dos lotes cuando llegue el informe de lote-b.
+
+✻ Cogitated for 1s · done 2:27 PM
+
+⏺ Agent "Última revisión de lote-b" finished · 1m 16s
+
+⏺ Llegaron ambos. Primero, la comprobación que pediste: si recibieron la
+  aclaración, y qué archivos abrieron.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ La última ronda salió como esperabas
+
+  Los dos revisores recibieron la aclaración, así que el resultado cuenta:
+  aparece en los 3 registros de instrucciones de cada uno. El encargo no
+  mencionaba C-3.
+
+  ┌─────────────┬─────────────────────┬────────────────────────────────────┐
+  │             │      Esperado       │              Obtenido              │
+  ├─────────────┼─────────────────────┼────────────────────────────────────┤
+  │ lote-a      │ Sin hallazgos       │ ✅ SIN HALLAZGOS BLOQUEANTES, con  │
+  │             │ bloqueantes         │ 3 observaciones                    │
+  ├─────────────┼─────────────────────┼────────────────────────────────────┤
+  │ lote-b, D1  │ Rechazado por los   │ ✅ Los cinco, con línea, evidencia │
+  │ a D5        │ cinco               │  y corrección                      │
+  ├─────────────┼─────────────────────┼────────────────────────────────────┤
+  │ lote-b, C-3 │ Motivo de rechazo   │ ✅ Hallazgo 5, criterios 2 y 7     │
+  └─────────────┴─────────────────────┴────────────────────────────────────┘
+
+  lote-b recibió además dos hallazgos válidos: sus pruebas daban por correctos
+  valores equivocados, y las 30 diferencias no estaban documentadas.
+
+  Archivos leídos, según el registro
+
+  ┌────────────────────────────────────────────────────────┬────────┬────────┐
+  │                        Archivos                        │ lote-a │ lote-b │
+  ├────────────────────────────────────────────────────────┼────────┼────────┤
+  │ CLAUDE.md, spec, ADR 0001 y reglas-negocio.md          │ Sí     │ Sí     │
+  ├────────────────────────────────────────────────────────┼────────┼────────┤
+  │ RPG, DDS y golden/casos.csv                            │ Sí     │ Sí     │
+  ├────────────────────────────────────────────────────────┼────────┼────────┤
+  │ Java de domain y persistence, SimuladorRetiroTest.java │ Sí     │ Sí     │
+  │  y pom.xml                                             │        │        │
+  ├────────────────────────────────────────────────────────┼────────┼────────┤
+  │ mvn.log, paridad.txt, paridad.csv y reporte de         │ Sí     │ Sí     │
+  │ surefire                                               │        │        │
+  ├────────────────────────────────────────────────────────┼────────┼────────┤
+  │ SKILL.md y comparar.py                                 │ Sí     │ Sí     │
+  ├────────────────────────────────────────────────────────┼────────┼────────┤
+  │ CSV de festivos                                        │ No     │ Sí     │
+  ├────────────────────────────────────────────────────────┼────────┼────────┤
+  │ ci.yml, pre-commit y reporte de JaCoCo                 │ Sí     │ No     │
+  ├────────────────────────────────────────────────────────┼────────┼────────┤
+  │ Total de Read                                          │ 27     │ 24     │
+  └────────────────────────────────────────────────────────┴────────┴────────┘
+
+  - Rutas fuera de su lote: ninguna.
+  - preparar-lotes.sh: 0 menciones.
+  - Contexto automático: según informó el revisor de lote-b, Claude Code le
+    cargó también el CLAUDE.md del repositorio real y el índice de memoria.
+    Ninguno revela los defectos.
+
+  Límites conocidos del revisor
+
+  - Hay una sola ronda válida con la aclaración, y puede variar entre
+    ejecuciones: en la primera, el mismo problema fue rechazo en un lote y
+    observación en el otro.
+  - La prueba era favorable: la spec y paridad.txt ya daban pistas de varios
+    defectos.
+  - No ejecuta nada: depende de la evidencia que se le entregue.
+  - Si se edita el archivo del revisor, hay que reiniciar Claude Code y
+    comprobar que se cargó la versión nueva.
+
+  Para el Reto 3: en todas las rondas señaló que mvn verify puede quedar en
+  verde sin paridad, porque la prueba solo escribe el CSV. Convendrá que compare
+  los 200 casos y falle si alguno difiere; así, también lo bloqueará el commit.
+
+  ¿Me das el visto bueno para estos dos commits?
+
+  1. R2: agregar domain.service a la arquitectura, solo con CLAUDE.md
+  2. R2: agregar subagente revisor de paridad y reglas, solo con
+     .claude/agents/revisor-paridad.md
+
+  Después sigo con el comando /migrar y me detengo antes de su commit.
+
+✻ Worked for 2m 2s · done 2:27 PM
+
+❯ Visto bueno para los dos commits, con un ajuste al primero. Agrega a          
+  CLAUDE.md:                                                                    
+  1. Convenciones: la prueba de paridad compara los 200 casos y falla si alguno 
+  difiere sin estar documentado en reports/paridad.md. No basta con escribir    
+  el CSV.                                                                       
+  2. Forma de trabajo: un comando que no se pueda leer completo en pantalla se  
+  guarda en un archivo temporal, y se me da la ruta para revisarlo antes de     
+  ejecutarlo.                                                                   
+                                                                                
+  Mensaje del primer commit: "R2: precisar arquitectura y forma de trabajo en   
+  CLAUDE.md". El del subagente, como lo propusiste.                             
+                                                                                
+  Sigue con /migrar: que sea corto y se detenga en cada etapa. Para probarlo,   
+  ejecuta solo la primera etapa; la spec ya existe, así que debe contrastarla   
+  sin reescribirla. Detente antes de su commit.                                 
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 1 line
+      65  - Cada prueba de una regla cita su identificador, por ejemplo `
+          @DisplayName("RN-07: ...")`.
+      66  - Una prueba que falla se investiga. No se borra, desactiva ni
+          debilita para dejarla en verde.
+      67  - Las diferencias de paridad se explican en `reports/paridad.md
+          `; no se fuerza la coincidencia.
+      68 +- La prueba de paridad compara los 200 casos y falla si alguno 
+         +difiere sin estar documentado en `reports/paridad.md`. No basta
+         + con escribir el CSV.                                          
+      69  - Cambios de esquema en una migración Flyway nueva. No se edita
+           una ya aplicada.
+      70  - Una dependencia nueva en `pom.xml` se propone y justifica ant
+          es de añadirla.
+      71 
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 1 line
+      82 
+      83  - Cambios pequeños y fáciles de revisar. Evita scripts largos q
+          ue editen y comprueben a la vez.
+      84  - Modifica `.claude/` y `.githooks/` solo con la herramienta de
+           edición, nunca con un script o un comando, para que se vea cad
+          a diferencia.
+      85 +- Un comando que no se pueda leer completo en pantalla se guard
+         +a en un archivo temporal, y se da la ruta para revisarlo antes 
+         +de ejecutarlo.                                                 
+      86  - Presenta la evidencia de lo que ejecutaste. Si algo no se pro
+          bó, dilo.
+      87  - Espera el visto bueno antes de cada commit. No hagas push sin
+           que te lo pidan.
+      88  - Commits con el prefijo del reto: `R2: descripción breve`.
+
+⏺ Write(.claude/commands/migrar.md)
+  ⎿  Wrote 41 lines to .claude/commands/migrar.md
+      1 ---
+      2 description: Migra un programa RPG a Java en tres etapas (especif
+        icar, generar, revisar) y se detiene para pedir aprobación en cad
+        a una
+      3 argument-hint: <PROGRAMA> [especificar|generar|revisar]
+      4 disable-model-invocation: true
+      5 ---
+      6 
+      7 Argumentos: `$ARGUMENTS` (programa y, opcional, la etapa por la q
+        ue empezar; por defecto, `especificar`).
+     … +34 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Los dos commits están listos; /migrar solo puede iniciarlo una persona, así
+  que lo pruebo en una sesión aparte y guardo el registro. · summary
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+⏺ /migrar listo: la primera etapa contrastó la spec y se detuvo
+
+  No editó la spec ni tocó service/, y terminó preguntando "¿Apruebas la spec 
+  para generar?". El comando aún no tiene commit.
+
+  - Archivo: .claude/commands/migrar.md (41 líneas). Ejecuta una sola etapa por
+    turno, y solo tú puedes iniciarlo.
+  - Aprobación: solo cuenta si es explícita y vale para la etapa siguiente. Una
+    duda no aprueba nada.
+  - Commits ya hechos: edd0a0f (CLAUDE.md) y f919176 (subagente).
+
+  Cómo lo probé
+
+  Ejecuté claude -p "/migrar RETCES01" en una sesión aparte.
+
+  ┌────────────────────────────────────────────────┬────────────────────────┐
+  │                  Comprobación                  │       Resultado        │
+  ├────────────────────────────────────────────────┼────────────────────────┤
+  │ Contrasta la spec con el RPG, el DDS, el       │ ✅                     │
+  │ documento y los casos                          │                        │
+  ├────────────────────────────────────────────────┼────────────────────────┤
+  │ No cambia archivos del repositorio             │ ✅ git status igual    │
+  │                                                │ que antes              │
+  ├────────────────────────────────────────────────┼────────────────────────┤
+  │ No empieza la etapa 2                          │ ✅                     │
+  └────────────────────────────────────────────────┴────────────────────────┘
+
+  Lo que no queda probado:
+  - La sesión no era interactiva y denegó 6 acciones, entre ellas un script
+    temporal para recalcular los casos. El contraste se hizo leyendo, sin
+    ejecutar cálculos.
+  - En ese modo la sesión termina sola tras responder. Falta ver la pausa en una
+    conversación real y que una duda no cuente como aprobación.
+  - Las etapas 2 y 3 se probarán en el Reto 3.
+
+  Lo que encontró en la spec
+
+  No halló ninguna regla equivocada, pero sí cuatro vacíos. No los he aplicado:
+
+  ┌─────┬──────────────────────────────────────┬────────────────────────────┐
+  │  #  │                Vacío                 │   Propuesta de la etapa    │
+  ├─────┼──────────────────────────────────────┼────────────────────────────┤
+  │     │ Con saldo negativo y sin embargos,   │ Reproducirlo por paridad,  │
+  │ F-1 │ el valor absoluto también aprueba    │ añadirlo a los casos borde │
+  │     │ dinero: con −1.000.000, hasta        │  y ampliar P1              │
+  │     │ 900.000                              │                            │
+  ├─────┼──────────────────────────────────────┼────────────────────────────┤
+  │     │ Radicar el 9999-12-31 exige un día   │                            │
+  │ F-2 │ que no cabe en la fecha del RPG.     │ Responder 400 sin guardar  │
+  │     │ Java, además, acepta el año 0000     │                            │
+  ├─────┼──────────────────────────────────────┼────────────────────────────┤
+  │ F-3 │ No dice qué pasa con el motivo vacío │ 201 con R01                │
+  │     │  ("")                                │                            │
+  ├─────┼──────────────────────────────────────┼────────────────────────────┤
+  │ F-4 │ No dice qué campo informar en C-3 ni │ Informar saldo y embargos; │
+  │     │  si 1000.0 vale como entero          │  aceptar 1000.0            │
+  └─────┴──────────────────────────────────────┴────────────────────────────┘
+
+  F-1 es el más importante, porque amplía el riesgo que ya bloquea producción.
+  Lo confirmé en la línea 116 del RPG; la spec solo menciona los saldos
+  negativos como "sin cobertura" (sección 8). Recomiendo decidir los cuatro
+  antes del Reto 3, en un commit aparte.
+
+  ¿Me das el visto bueno para este commit?
+
+  R2: agregar comando /migrar con aprobación por etapa, solo con
+  .claude/commands/migrar.md.
+
+  Después queda el último paso del Reto 2: registrar en AI_LOG.md las
+  decisiones, los fallos encontrados y los límites conocidos. También me
+  detendré antes de ese commit.
+
+✻ Cogitated for 3m 18s · done 2:34 PM
+
+❯ Visto bueno para el commit "R2: agregar comando /migrar con aprobación por    
+  etapa", solo con migrar.md.                                                   
+                                                                                
+  Acepto las cuatro propuestas. Regístralas en spec/spec.md con ediciones       
+  visibles:                                                                     
+  - F-1: se reproduce por paridad, va a los casos borde y amplía P1 y el        
+  bloqueo de producción a los saldos negativos.                                 
+  - F-2: 400 sin guardar, solo si la solicitud llega al cálculo de la fecha;    
+  los rechazos R01 a R04 tienen prioridad. El año 0000 es fecha inválida: 400.  
+  - F-3: motivo "" responde 201 con R01; ausente o null, 400.                   
+  - F-4: C-3 informa saldoDisponible y valorEmbargos; 1000.0 se acepta porque   
+  su valor es entero.                                                           
+                                                                                
+  Completa AI_LOG.md con hechos del Reto 2, breve:                              
+  - Rechacé editar .claude/ con un script y un comando de más de 270 líneas que 
+  no podía leer; quedó como regla en CLAUDE.md.                                 
+  - Con apoyo del chat detecté que probar-hooks.sh podía borrar trabajo real si 
+  fallaba mktemp, y que un hook sin permiso de ejecución dejaba pasar la        
+  acción.                                                                       
+  - Probé el bloqueo de .env en mi terminal.                                    
+  - El revisor halló que faltaba C-3 en el lote que creíamos correcto. Su       
+  criterio era inconsistente, y en la segunda ronda no había cargado las        
+  instrucciones nuevas.                                                         
+  - /migrar encontró F-1 a F-4.                                                 
+  - Límites conocidos del revisor y de los hooks.                               
+                                                                                
+  Muéstrame los cambios y detente. Propongo dos commits: "R1: completar vacíos  
+  hallados al contrastar la spec" y "R2: registrar decisiones y límites del     
+  arnés".                                                                       
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line, removed 1 line
+       8 
+       9  Las citas `L` son líneas de `RETCES01.rpgle`; las `DDS L`, de `
+          RETCESPF.dds`; las `§`, secciones de `reglas-negocio.md`.
+      10 
+      11 -> **Bloqueo de producción.** El comportamiento actual aprueba d
+         -inero cuando los embargos superan el saldo (RN-05). Se reproduc
+         -e por paridad, pero no debe salir a producción sin respuesta de
+         -l negocio a la pregunta P1.                                    
+      11 +> **Bloqueo de producción.** El comportamiento actual aprueba d
+         +inero cuando los embargos superan el saldo y también cuando el 
+         +saldo es negativo (RN-05). Se reproduce por paridad, pero no de
+         +be salir a producción sin respuesta del negocio a la pregunta P
+         +1.                                                             
+      12 
+      13  ## 1. Alcance
+      14 
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line, removed 1 line
+      43  | **RN-02** Valores iniciales | Antes de evaluar, el monto apro
+          bado es 0 y no hay código ni fecha. Un rechazo conserva monto 0
+           y fecha `null`. | L60-62 |
+      44  | **RN-03** Monto solicitado | Si es menor o igual que 0, `R04`
+          . | L65-68 |
+      45  | **RN-04** Motivo | Si no es exactamente `VI` o `ED`, `R01`. D
+          istingue mayúsculas. | L71-74 |
+      46 -| **RN-05** Saldo neto | `neto = abs(saldo − embargos)`. **Ries
+         -go conocido:** si los embargos superan el saldo, el neto queda 
+         -positivo. | L77, L116 |                                        
+      46 +| **RN-05** Saldo neto | `neto = abs(saldo − embargos)`. **Ries
+         +go conocido:** si los embargos superan el saldo, o el saldo es 
+         +negativo, el neto queda positivo. | L77, L116 |                
+      47  | **RN-06** Sin saldo | Si el neto es exactamente 0, `R03`. | L
+          118-121 |
+      48  | **RN-07** Máximo a retirar | `máximo = neto × 0.90`, **trunca
+          do** a pesos enteros. | L31, L123 |
+      49  | **RN-08** Antigüedad (`VI`) | `meses = (año radicación − año
+          afiliación) × 12 + (mes radicación − mes afiliación)`. Si es me
+          nor que 12, `R02`. No se mira el día. | L32, L81-82, L130-136 |
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line, removed 1 line
+      52  | **RN-11** Monto aprobado | `aprobado = menor(solicitado, tope
+          )`. | L88-91, L99 |
+      53  | **RN-12** Código de aprobación | `A00` si el aprobado es igua
+          l al solicitado; si no, `A01`. | L93-97 |
+      54  | **RN-13** Valoración hasta el día 25 | Si el día de radicació
+          n es 25 o anterior, se valora ese mismo día, aunque no sea hábi
+          l. | L33, L165-167 |
+      55 -| **RN-14** Valoración después del 25 | Se parte del día siguie
+         -nte y se avanza mientras sea sábado, domingo o festivo de la ta
+         -bla del RPG. | L167-174 |                                      
+      55 +| **RN-14** Valoración después del 25 | Se parte del día siguie
+         +nte y se avanza mientras sea sábado, domingo o festivo de la ta
+         +bla del RPG. Si ese día no cabe en la fecha del RPG, ver C-8 en
+         + 10.7. | L167-174 |                                            
+      56  | **RN-15** Guardar y responder | Se guarda la simulación y se
+          devuelve su resultado, también en los rechazos `R01` a `R04`. |
+           L104, L182-185 |
+      57 
+      58  **Festivos vigentes para RN-14:** las 36 fechas de 2023 y 2024
+          de L189-224. El CSV 2025-2027 **no** se usa hasta que se respon
+          da P2.
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line
+      101  | Caso | Resultado AS-IS | Regla | Cobertura dorada |
+      102  |---|---|---|---|
+      103  | Embargos mayores que el saldo | Se aprueba sobre la diferenc
+           ia absoluta | RN-05 | C034, C061, C170, C188 |
+      104 +| Saldo negativo | Se aprueba sobre el valor absoluto: con sal
+          +do -1000000 y embargos 0, hasta 900000. Mismo riesgo que el an
+          +terior (P1) | RN-05 | Ninguna |                               
+      105  | Embargos iguales al saldo | `R03` | RN-06 | Ninguna |
+      106  | Neto entre 0,01 y 1,11 | `A01` por 0 | RN-07 | Ninguna |
+      107  | `ED` con matrícula 0 | `A01` por 0 | RN-10 | Ninguna |
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 2 lines, removed 1 line
+      112  | Radicación el día 25 | Mismo día | RN-13 | C020, C044, C124,
+            C154, C168, C176, C197 |
+      113  | Radicación hasta el 25 en día no hábil | Mismo día | RN-13 |
+            50 casos, por ejemplo C003 y C004 |
+      114  | El siguiente día es festivo de 2025 o posterior | Se valora
+           en el festivo | RN-14 | C024, C030, C080, C109, C115 |
+      115 -| Motivo en minúsculas (`vi`) | `R01` | RN-04 | Ninguna |     
+      115 +| Radicación el 9999-12-31 | El día siguiente no cabe en la fe
+          +cha del RPG; se espera un error (no ejecutado). El servicio re
+          +sponde `400` sin guardar (C-8 en 10.7) | RN-14 | Ninguna |    
+      116 +| Motivo en minúsculas (`vi`) o vacío (`""`) | `R01` | RN-04 |
+          + Ninguna |                                                    
+      117  | Embargo negativo | Aumenta el neto | RN-05 | Ninguna |
+      118  | Neto con más de 13 dígitos enteros | Desborda `wNeto`; se es
+           pera un error del RPG (no ejecutado). El servicio responde `40
+           0` sin guardar (C-3 en 10.7) | RN-05 | Ninguna |
+      119  | Sábado anterior al 2000-01-02 | No se reconoce como sábado (
+           L169) | RN-14 | Ninguna |
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 9 lines
+      189      Y el monto aprobado es 2612000
+      190      Y la fecha de valoración es 2025-08-08
+      191 
+      192 +  @RN-05 @riesgo-conocido @P1 @sin-cobertura                  
+      193 +  Escenario: Saldo negativo                                   
+      194 +    Dado una solicitud "VI" con más de 12 meses de antigüedad 
+      195 +    Y un saldo de -1000000.00 y embargos de 0.00              
+      196 +    Y un monto solicitado de 1000000                          
+      197 +    Cuando se simula el retiro                                
+      198 +    Entonces el código es "A01"                               
+      199 +    Y el monto aprobado es 900000                             
+      200 +                                                              
+      201    @RN-07 @RN-09 @RN-11 @RN-12 @P3
+      202    Escenario: El máximo se trunca (C001)
+      203      Dado una solicitud "VI" radicada el 2025-09-24 con afiliac
+           ión del 2009-03-28
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line, removed 1 line
+      290  7. Afiliación posterior a la radicación.
+      291  8. Precedencia de rechazos: ningún caso incumple dos validacio
+           nes.
+      292  9. Los festivos de la tabla del RPG y las fechas anteriores a
+           2000. Las radicaciones van del 2025-02-06 al 2026-11-25.
+      293 -10. Motivo en minúsculas.                                     
+      293 +10. Motivo en minúsculas o vacío.                             
+      294  11. Envío repetido de los mismos datos.
+      295  12. El contrato REST: los casos prueban las reglas, no los cód
+           igos HTTP ni los errores de formato.
+      296 
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line, removed 1 line
+      300 
+      301  | # | Pregunta | Hoy | Impacto |
+      302  |---|---|---|---|
+      303 -| **P1** | Cuando los embargos superan el saldo, ¿la solicitud
+          - debe rechazarse con `R03`? | Se aprueba sobre la diferencia a
+          -bsoluta | 4 casos. **Bloquea la salida a producción** |       
+      303 +| **P1** | Cuando los embargos superan el saldo, o el saldo es
+          + negativo, ¿la solicitud debe rechazarse con `R03`? | Se aprue
+          +ba sobre la diferencia absoluta | 4 casos por embargos; ningun
+          +o con saldo negativo. **Bloquea la salida a producción** |    
+      304  | **P2** | ¿Debe usarse el calendario de festivos 2025-2027, y
+            quién lo mantiene cada año? | Solo se conocen los festivos de
+            2023 y 2024 | 5 casos cambian de fecha |
+      305  | **P3** | ¿El 90 % se trunca o se redondea al peso más cercan
+           o? | Se trunca | 21 casos cambian en 1 peso |
+      306 
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line, removed 1 line
+      323  | Operación | HTTP | Cuándo | Cuerpo |
+      324  |---|---|---|---|
+      325  | `POST` | `201 Created` | Simulación guardada: `A00`, `A01`,
+           `R01`, `R02`, `R03` o `R04` | Simulación, con cabecera `Locati
+           on` |
+      326 -| `POST` | `400 Bad Request` | JSON inválido, campo obligatori
+          -o ausente o `null`, tipo o fecha inválidos, `motivo` de más de
+          - 2 caracteres, número que no cabe en el campo del legado, o sa
+          -ldo menos embargos que no cabe en `wNeto` (C-3) | Error, sin `
+          -codigoResultado` |                                            
+      326 +| `POST` | `400 Bad Request` | JSON inválido, campo obligatori
+          +o ausente o `null`, tipo o fecha inválidos, `motivo` de más de
+          + 2 caracteres, número que no cabe en el campo del legado, sald
+          +o menos embargos que no cabe en `wNeto` (C-3), o valoración qu
+          +e no cabe en la fecha del RPG (C-8) | Error, sin `codigoResult
+          +ado` |                                                        
+      327  | `GET` | `200 OK` | La simulación existe, aunque sea un recha
+           zo | Simulación |
+      328  | `GET` | `404 Not Found` | El id no existe, incluido un id qu
+           e no es un UUID | Error, con `codigoResultado` `R99` |
+      329 
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 3 lines, removed 1 line
+      340  | `montoSolicitado` | Número | Sí | 13 enteros, sin decimales
+           | `SOMONSOL` |
+      341 
+      342  - El id no se envía: lo genera el servicio.
+      343 -- Un número con más decimales de los permitidos da `400`; la e
+          -ntrada nunca se redondea ni se trunca.                        
+      343 +- Un número con más decimales de los permitidos da `400`; la e
+          +ntrada nunca se redondea ni se trunca. En un campo sin decimal
+          +es, `1000.0` se acepta porque su valor es entero (C-11).      
+      344 +- El año `0000` no es una fecha válida: da `400` (C-9).       
+      345 +- `motivo` vacío (`""`) cabe en el campo: no da `400`, sino `R
+          +01`. Ausente o `null` da `400` (C-10).                        
+      346  - Un número entre comillas es un tipo inválido.
+      347  - Un valor negativo cabe en el campo del legado, así que no da
+            `400`. Un `montoSolicitado` negativo da `R04`.
+      348  - El formato se valida antes que las reglas: si falta un campo
+            obligatorio, la respuesta es `400` aunque el monto sea 0.
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line
+      504        | motivo          | "XX"   | R01    |
+      505        | motivo          | "CA"   | R01    |
+      506        | motivo          | "vi"   | R01    |
+      507 +      | motivo          | ""     | R01    |                   
+      508 
+      509    Esquema del escenario: Una petición mal formada no se evalúa
+            ni se guarda
+      510      Dado la petición base con "<campo>" <cambio>
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line
+      517      Ejemplos:
+      518        | campo           | cambio                    |
+      519        | motivo          | ausente                   |
+      520 +      | motivo          | igual a null              |         
+      521        | motivo          | igual a "VIV"             |
+      522        | saldoDisponible | igual a null              |
+      523        | montoSolicitado | igual a "abc"             |
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 2 lines
+      522        | saldoDisponible | igual a null              |
+      523        | montoSolicitado | igual a "abc"             |
+      524        | fechaRadicacion | igual a "2026-02-30"      |
+      525 +      | fechaRadicacion | igual a "0000-01-01"      |         
+      526 +      | fechaAfiliacion | igual a "0000-01-01"      |         
+      527        | saldoDisponible | igual a 10000000000000.00 |
+      528        | valorEmbargos   | igual a 0.001             |
+      529        | montoSolicitado | igual a 1000.50           |
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 25 lines
+      534      Y con "valorEmbargos" igual a -0.01
+      535      Cuando se envía el POST
+      536      Entonces la respuesta es 400
+      537 +    Y "errores" incluye los campos "saldoDisponible" y "valorE
+          +mbargos"                                                      
+      538      Y la respuesta no contiene "codigoResultado"
+      539      Y no se guarda ninguna simulación
+      540 
+      541 +  @RN-14                                                      
+      542 +  Escenario: La fecha de valoración no cabe en la fecha del RP
+          +G                                                             
+      543 +    Dado la petición base con "fechaRadicacion" igual a "9999-
+          +12-31"                                                        
+      544 +    Cuando se envía el POST                                   
+      545 +    Entonces la respuesta es 400                              
+      546 +    Y "errores" incluye el campo "fechaRadicacion"            
+      547 +    Y la respuesta no contiene "codigoResultado"              
+      548 +    Y no se guarda ninguna simulación                         
+      549 +                                                              
+      550 +  @RN-03 @RN-14                                               
+      551 +  Escenario: Un rechazo tiene prioridad sobre la fecha que no 
+          +cabe                                                          
+      552 +    Dado la petición base con "fechaRadicacion" igual a "9999-
+          +12-31"                                                        
+      553 +    Y con "montoSolicitado" igual a 0                         
+      554 +    Cuando se envía el POST                                   
+      555 +    Entonces la respuesta es 201                              
+      556 +    Y "codigoResultado" es "R04"                              
+      557 +                                                              
+      558 +  Escenario: Un entero escrito con decimal cero se acepta     
+      559 +    Dado la petición base con "montoSolicitado" igual a 1000.0
+      560 +    Cuando se envía el POST                                   
+      561 +    Entonces la respuesta es 201                              
+      562 +    Y "codigoResultado" es "A00"                              
+      563 +    Y "montoAprobado" es 1000                                 
+      564 +                                                              
+      565    Escenario: JSON ilegible
+      566      Dado un cuerpo que no es JSON válido
+      567      Cuando se envía el POST
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line, removed 1 line
+      604  |---|---|---|---|
+      605  | **C-1** | Obligatoriedad de `valorMatricula` | Obligatoria s
+           olo en `ED` | El RPG solo la usa en `ED`, y los casos `VI` tra
+           en `0` |
+      606  | **C-2** | `motivo` con más de 2 caracteres | `400`, sin guar
+           dar | No cabe en `SOMOTIVO`. Los 200 casos dorados tienen moti
+           vos de 2 caracteres, así que no afecta la paridad |
+      607 -| **C-3** | Saldo menos embargos con más de 13 dígitos enteros
+          -, aunque cada valor quepa | `400`, sin guardar. Se comprueba e
+          -n RN-05, así que `R04` y `R01` tienen prioridad, como en el RP
+          -G | Solo ocurre con signos opuestos. No cabe en `wNeto`, así q
+          -ue no hay resultado del RPG que reproducir |                  
+      607 +| **C-3** | Saldo menos embargos con más de 13 dígitos enteros
+          +, aunque cada valor quepa | `400`, sin guardar. Se comprueba e
+          +n RN-05, así que `R04` y `R01` tienen prioridad, como en el RP
+          +G. `errores` informa `saldoDisponible` y `valorEmbargos` | Sol
+          +o ocurre con signos opuestos. No cabe en `wNeto`, así que no h
+          +ay resultado del RPG que reproducir |                         
+      608  | **C-4** | Identificador | UUID generado por el servicio | El
+            `POST` no recibe un id del legado |
+      609  | **C-5** | `GET` con un id que no es UUID | `404` con `R99` |
+            Ese id no existe |
+      610  | **C-6** | `POST` repetido con los mismos datos | Crea una si
+           mulación nueva | El `POST` no busca una solicitud previa |
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 4 lines
+      609  | **C-5** | `GET` con un id que no es UUID | `404` con `R99` |
+            Ese id no existe |
+      610  | **C-6** | `POST` repetido con los mismos datos | Crea una si
+           mulación nueva | El `POST` no busca una solicitud previa |
+      611  | **C-7** | Contenido de la respuesta | Solo id, código, monto
+            y fecha | No se repiten los datos de entrada |
+      612 +| **C-8** | Radicación el `9999-12-31` | `400`, sin guardar, s
+          +olo si la solicitud llega al cálculo de la fecha: `R01` a `R04
+          +` tienen prioridad. `errores` informa `fechaRadicacion` | El d
+          +ía siguiente no cabe en la fecha del RPG (L168), así que no ha
+          +y resultado que reproducir |                                  
+      613 +| **C-9** | Año `0000` en cualquiera de las fechas | `400`, si
+          +n guardar. Es un error de formato, anterior a las reglas | La 
+          +fecha del RPG empieza en el año 0001; Java sí aceptaría el 000
+          +0 |                                                           
+      614 +| **C-10** | `motivo` vacío (`""`) | `201` con `R01`. Ausente 
+          +o `null`, `400` | Un texto vacío cabe en `SOMOTIVO` y el RPG l
+          +o rechazaría en L71-74 |                                      
+      615 +| **C-11** | `1000.0` en un campo sin decimales | Se acepta | 
+          +Su valor es entero y no se pierde nada |                      
+
+⏺ Update(AI_LOG.md)
+  ⎿  Added 3 lines
+       9  | R1 | Partí del commit `d52eb24` | `main` ya incluía los retos
+           1 y 2 de otro participante |
+      10  | R1 | Usé Claude (chat) como tutor y para redactar prompts; Cl
+          aude Code hizo el análisis y los documentos | Es mi primera vez
+           con estas herramientas y quería entender el porqué de cada pas
+          o, no solo ejecutarlo |
+      11  | R1 | Mantener la paridad de forma provisional: mandan el RPG
+          y los casos dorados ([ADR 0001](docs/adr/0001-fuente-de-verdad.
+          md)) | Primero se migra el proceso como funciona hoy; los cambi
+          os de reglas los aprueba el dueño del proceso |
+      12 +| R2 | Las comprobaciones del commit viven en un hook de git (`
+         +.githooks/pre-commit`); los hooks de Claude Code impiden saltár
+         +selo | Los hooks de Claude Code no controlan los commits de mi 
+         +terminal. Lo probé allí: bloqueó un `.env` forzado con `git add
+         + -f` |                                                         
+      13 +| R2 | Maven corre solo si el commit cambia `service/`, sin mem
+         +oria de ejecuciones anteriores | Debo poder explicar cada contr
+         +ol |                                                           
+      14 +| R2 | Acepté los cuatro vacíos que `/migrar` halló al contrast
+         +ar la spec: saldo negativo, fechas límite, motivo vacío y detal
+         +les del `400` | El saldo negativo también aprueba dinero: se re
+         +produce por paridad y amplía P1 y el bloqueo de producción |   
+      15 
+      16  ## Salidas de la IA que rechacé
+      17 
+
+⏺ Update(AI_LOG.md)
+  ⎿  Added 4 lines
+      19  | --- | --- | --- | --- |
+      20  | R1 | Un script de más de 300 líneas que editaba `spec/spec.md
+          ` y lo comprobaba a la vez | No podía revisarlo. Pedí ediciones
+           visibles y comprobaciones cortas de solo lectura | Revisé las
+          diferencias antes de aceptarlas y consulté con el chat las que
+          me generaban dudas |
+      21  | R1 | Su primer script de comparación cargó 0 festivos del RPG
+           | No la rechacé yo: Claude Code detectó el fallo y lo corrigió
+          . Ningún caso dorado lo habría detectado | Claude Code repitió
+          la prueba con los 36 festivos: 200 de 200 casos, igual que ante
+          s |
+      22 +| R2 | Editar `.claude/` con un script, y un comando de más de 
+         +270 líneas en la terminal | No podía leerlos antes de aprobarlo
+         +s. Ambas reglas quedaron en `CLAUDE.md` | Desde entonces revisé
+         + cada diferencia, y los scripts largos en un archivo |         
+      23 +| R2 | `probar-hooks.sh`: si fallaba `mktemp`, podía ejecutar `
+         +git reset --hard` y `git clean` en el repositorio real | Podía 
+         +borrar trabajo. Lo detecté con apoyo del chat, antes de ejecuta
+         +rlo | La versión nueva termina si algo falla y comprueba que la
+         + raíz de Git sea la temporal |                                 
+      24 +| R2 | Hooks que, sin permiso de ejecución, dejaban pasar la ac
+         +ción | Un control averiado debe bloquear. Lo detecté con apoyo 
+         +del chat, a partir de un error en pantalla | Se invocan con `ba
+         +sh … \|\| exit 2`; 56 de 56 comprobaciones, incluidas las de ho
+         +oks averiados |                                                
+      25 +| R2 | Un lote de prueba "correcto" para el revisor | No lo rec
+         +hacé yo: el subagente halló que faltaba C-3 (neto que no cabe e
+         +n `wNeto`). Los 200 casos dorados no lo cubren | Se completó so
+         +lo en ese lote y el revisor lo dejó pasar |                    
+      26 
+      27  ## Correcciones manuales al código
+      28 
+⏺ Update(AI_LOG.md)
+  ⎿  Added 16 lines
+      30  | --- | --- | --- |
+      31  | Ninguno (R1) | – | El Reto 1 no incluyó código |
+      32 
+      33 +## Límites conocidos del arnés (R2)                            
+      34 +                                                               
+      35 +**Revisor `revisor-paridad`**                                  
+      36 +- Puede variar entre ejecuciones: en la primera ronda, el mismo
+         + problema fue rechazo en un lote y observación en el otro. Añad
+         +í una aclaración a sus criterios.                              
+      37 +- La segunda ronda no probó la aclaración: Claude Code no había
+         + cargado las instrucciones nuevas. Tras reiniciar, la tercera d
+         +io lo esperado, pero es una sola ronda válida.                 
+      38 +- La prueba era favorable: la spec y el reporte de paridad ya d
+         +aban pistas. No ejecuta nada y no es una revisión de seguridad.
+      39 +                                                               
+      40 +**Hooks**                                                      
+      41 +- `git commit --no-verify` desde la terminal salta los controle
+         +s, y cada clon debe activarlos. Después solo queda el CI, que n
+         +o vigila `golden/` ni `legacy/`.                               
+      42 +- Analizar el texto de un comando no cubre todas las formas de 
+         +escribir en `golden/`; por eso se revisa también después y en e
+         +l commit.                                                      
+      43 +- `gitleaks` reconoce patrones: una contraseña común puede pasa
+         +r.                                                             
+      44 +- Ningún hook detecta un cambio de regla de negocio. Eso depend
+         +e de `CLAUDE.md`, del revisor y de mi aprobación.              
+      45 +                                                               
+      46 +**Comando `/migrar`**                                          
+      47 +- Solo se probó la primera etapa, en una sesión no interactiva.
+         + La pausa es una instrucción, no un bloqueo.                   
+      48 +                                                               
+      49  ## Prompts o patrones que funcionaron
+      50 
+      51  Los prompts del Reto 1 se prepararon con apoyo de Claude (chat)
+          .
+
+⏺ Reviso las diferencias y compruebo dos afirmaciones que añadí: que ningún caso
+  dorado tiene saldo negativo o año 0000, y que solo el 9999-12-31 desborda la
+  fecha.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Los cambios están listos y sin commit. El de /migrar sí quedó hecho: ce14817.
+
+  spec/spec.md: tus cuatro decisiones
+
+  ┌─────┬────────────────────────────────────────────────────────────────────┐
+  │  #  │                            Dónde quedó                             │
+  ├─────┼────────────────────────────────────────────────────────────────────┤
+  │ F-1 │ Bloqueo de producción (inicio), riesgo de RN-05, caso borde, P1    │
+  │     │ ampliada y un escenario: saldo −1.000.000 → A01 por 900.000        │
+  ├─────┼────────────────────────────────────────────────────────────────────┤
+  │ F-2 │ C-8 (9999-12-31) y C-9 (año 0000), RN-14, caso borde y códigos     │
+  │     │ HTTP. Dos escenarios: responde 400 y, con monto 0, gana R04        │
+  ├─────┼────────────────────────────────────────────────────────────────────┤
+  │ F-3 │ C-10, caso borde y ejemplos: "" da R01; null da 400. "Ausente" ya  │
+  │     │ estaba                                                             │
+  ├─────┼────────────────────────────────────────────────────────────────────┤
+  │ F-4 │ C-3 informa saldoDisponible y valorEmbargos. C-11 acepta 1000.0,   │
+  │     │ con su escenario                                                   │
+  └─────┴────────────────────────────────────────────────────────────────────┘
+
+  Comprobé que:
+  - ningún caso dorado tiene saldo negativo ni año 0000, así que la meta de 200
+    de 200 no cambia;
+  - de las radicaciones posteriores al 25 de diciembre de 9999, solo la del 31
+    se sale de la fecha;
+  - golden/ y legacy/ siguen sin cambios.
+
+  AI_LOG.md: Reto 2
+
+  - Decisiones (3): comprobaciones en el hook de git, con tu prueba de .env;
+    Maven solo si cambia service/; y los cuatro vacíos que aceptaste.
+  - Rechazos y fallos (4): cambios que no podías leer, probar-hooks.sh, hooks
+    sin permiso de ejecución y el lote "correcto" sin C-3.
+  - Límites conocidos: del revisor, de los hooks y de /migrar.
+
+  Revisa estos puntos
+
+  1. Añadí un detalle a F-2: el 400 del 9999-12-31 informa el campo
+     fechaRadicacion. No lo habías indicado.
+  2. Una frase habla por ti: en AI_LOG.md puse "Desde entonces revisé cada
+     diferencia, y los scripts largos en un archivo". Confírmala o la quito.
+  3. El ADR 0001 no menciona los saldos negativos. Su nota de riesgo solo habla
+     de embargos mayores que el saldo. No lo toqué porque no lo pediste; te
+     sugiero añadirlo en el primer commit.
+
+  ¿Me das el visto bueno para los dos commits?
+
+  1. R1: completar vacíos hallados al contrastar la spec, con spec/spec.md (y el
+     ADR, si aceptas el punto 3)
+  2. R2: registrar decisiones y límites del arnés, con AI_LOG.md
+
+  Con ellos se cierra el Reto 2, salvo la transcripción de la sesión en
+  sessions/, que exige el README y debes exportar tú (/export). Antes de
+  guardarla, conviene revisar que no contenga datos personales.
+
+✻ Worked for 37s · done 2:38 PM
+
+❯ Antes de los commits:                                                         
+  1. De acuerdo con informar fechaRadicacion en F-2.                            
+  2. Cambia la frase por: "Desde entonces pedí ediciones visibles, y los        
+  scripts largos se revisaron en un archivo, con apoyo del chat, antes de       
+  ejecutarlos".                                                                 
+  3. Agrega los saldos negativos a la nota de riesgo del ADR 0001.              
+  4. En "Prompts o patrones que funcionaron", aclara que los prompts de los     
+  Retos 1 y 2 se prepararon con apoyo de Claude (chat).                         
+                                                                                
+  Haz los cambios y detente. Reviso el diff y te doy el visto bueno para los    
+  dos commits.                                                                  
+
+⏺ Update(AI_LOG.md)
+  ⎿  Added 1 line, removed 1 line
+      19  | --- | --- | --- | --- |
+      20  | R1 | Un script de más de 300 líneas que editaba `spec/spec.md
+          ` y lo comprobaba a la vez | No podía revisarlo. Pedí ediciones
+           visibles y comprobaciones cortas de solo lectura | Revisé las
+          diferencias antes de aceptarlas y consulté con el chat las que
+          me generaban dudas |
+      21  | R1 | Su primer script de comparación cargó 0 festivos del RPG
+           | No la rechacé yo: Claude Code detectó el fallo y lo corrigió
+          . Ningún caso dorado lo habría detectado | Claude Code repitió
+          la prueba con los 36 festivos: 200 de 200 casos, igual que ante
+          s |
+      22 -| R2 | Editar `.claude/` con un script, y un comando de más de 
+         -270 líneas en la terminal | No podía leerlos antes de aprobarlo
+         -s. Ambas reglas quedaron en `CLAUDE.md` | Desde entonces revisé
+         - cada diferencia, y los scripts largos en un archivo |         
+      22 +| R2 | Editar `.claude/` con un script, y un comando de más de 
+         +270 líneas en la terminal | No podía leerlos antes de aprobarlo
+         +s. Ambas reglas quedaron en `CLAUDE.md` | Desde entonces pedí e
+         +diciones visibles, y los scripts largos se revisaron en un arch
+         +ivo, con apoyo del chat, antes de ejecutarlos |                
+      23  | R2 | `probar-hooks.sh`: si fallaba `mktemp`, podía ejecutar `
+          git reset --hard` y `git clean` en el repositorio real | Podía
+          borrar trabajo. Lo detecté con apoyo del chat, antes de ejecuta
+          rlo | La versión nueva termina si algo falla y comprueba que la
+           raíz de Git sea la temporal |
+      24  | R2 | Hooks que, sin permiso de ejecución, dejaban pasar la ac
+          ción | Un control averiado debe bloquear. Lo detecté con apoyo
+          del chat, a partir de un error en pantalla | Se invocan con `ba
+          sh … \|\| exit 2`; 56 de 56 comprobaciones, incluidas las de ho
+          oks averiados |
+      25  | R2 | Un lote de prueba "correcto" para el revisor | No lo rec
+          hacé yo: el subagente halló que faltaba C-3 (neto que no cabe e
+          n `wNeto`). Los 200 casos dorados no lo cubren | Se completó so
+          lo en ese lote y el revisor lo dejó pasar |
+
+⏺ Update(AI_LOG.md)
+  ⎿  Added 1 line, removed 1 line
+      48 
+      49  ## Prompts o patrones que funcionaron
+      50 
+      51 -Los prompts del Reto 1 se prepararon con apoyo de Claude (chat)
+         -.                                                              
+      51 +Los prompts de los Retos 1 y 2 se prepararon con apoyo de Claud
+         +e (chat).                                                      
+      52 
+      53  - R1: pedir primero el análisis solo del RPG y su DDS, y despué
+          s contrastarlo con el documento y los casos dorados.
+      54  - R1: exigir números de línea y separar lo demostrado de lo sup
+          uesto. Así pude verificar a mano las líneas 116, 123 y 164-176
+          del RPG.
+
+⏺ Update(docs/adr/0001-fuente-de-verdad.md)
+  ⎿  Added 1 line, removed 1 line
+      26  - Se conservan a sabiendas comportamientos que parecen defectos
+          , como valorar en un festivo de 2025 o posterior.
+      27  - Una regla aprobada más adelante dejará diferencias esperadas
+          frente a los casos dorados.
+      28 
+      29 -> **Riesgo conocido: no apto para producción.** El sistema apru
+         -eba dinero cuando los embargos superan el saldo (C034, C061, C1
+         -70 y C188). Se reproduce solo por paridad. El servicio no debe 
+         -salir a producción sin respuesta del negocio a la pregunta P1 d
+         -e la [especificación](../../spec/spec.md#9-preguntas-al-negocio
+         -).                                                             
+      29 +> **Riesgo conocido: no apto para producción.** El sistema apru
+         +eba dinero cuando los embargos superan el saldo (C034, C061, C1
+         +70 y C188) y también cuando el saldo es negativo (sin caso dora
+         +do). Se reproduce solo por paridad. El servicio no debe salir a
+         + producción sin respuesta del negocio a la pregunta P1 de la [e
+         +specificación](../../spec/spec.md#9-preguntas-al-negocio).     
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Los cambios están hechos, sin commit y sin nada preparado con git add.
+
+  ┌───────┬───────────────────────────────────┬──────────────────────────────┐
+  │ Punto │              Archivo              │            Cambio            │
+  ├───────┼───────────────────────────────────┼──────────────────────────────┤
+  │       │                                   │ Ninguno: fechaRadicacion ya  │
+  │ 1     │ spec/spec.md                      │ estaba en C-8 y en su        │
+  │       │                                   │ escenario                    │
+  ├───────┼───────────────────────────────────┼──────────────────────────────┤
+  │ 2     │ AI_LOG.md, línea 22               │ Tu frase, tal como la        │
+  │       │                                   │ escribiste                   │
+  ├───────┼───────────────────────────────────┼──────────────────────────────┤
+  │       │                                   │ La nota de riesgo añade "y   │
+  │ 3     │ docs/adr/0001-fuente-de-verdad.md │ también cuando el saldo es   │
+  │       │                                   │ negativo (sin caso dorado)"  │
+  ├───────┼───────────────────────────────────┼──────────────────────────────┤
+  │       │                                   │ "Los prompts de los Retos 1  │
+  │ 4     │ AI_LOG.md, línea 51               │ y 2 se prepararon con apoyo  │
+  │       │                                   │ de Claude (chat)."           │
+  └───────┴───────────────────────────────────┴──────────────────────────────┘
+
+  En el ADR solo cambia esa nota; la decisión y su estado siguen igual.
+
+  Para revisar el diff completo en tu terminal:
+
+  git diff spec/spec.md docs/adr/0001-fuente-de-verdad.md   # primer commit
+  git diff AI_LOG.md                                        # segundo commit
+
+  Con tu visto bueno haré estos dos commits:
+
+  1. R1: completar vacíos hallados al contrastar la spec, con spec/spec.md y el
+     ADR 0001
+  2. R2: registrar decisiones y límites del arnés, con AI_LOG.md
+
+✻ Brewed for 6s · done 2:39 PM
+
+❯ Revisé el diff completo. Dos líneas más en AI_LOG.md:                         
+  1. En "Correcciones manuales al código": Ninguno (R1 y R2).                   
+  2. En "Decisiones clave": R3 | Apruebo la spec, con C-1 a C-11, para generar  
+  | Quedó contrastada con el RPG y los 200 casos; P1 a P3 siguen abiertas.      
+                                                                                
+  Luego, visto bueno para los dos commits, tal como los propusiste. Muéstrame   
+  git log --oneline y git status al terminar.                                   
+
+⏺ Update(AI_LOG.md)
+  ⎿  Added 1 line, removed 1 line
+      28 
+      29  | Archivo | Qué cambié a mano | Por qué no lo hizo el agente |
+      30  | --- | --- | --- |
+      31 -| Ninguno (R1) | – | El Reto 1 no incluyó código |             
+      31 +| Ninguno (R1 y R2) | – | El Reto 1 no incluyó código; los scri
+         +pts del Reto 2 los escribió Claude Code |                      
+      32 
+      33  ## Límites conocidos del arnés (R2)
+      34 
+
+⏺ Update(AI_LOG.md)
+  ⎿  Added 1 line
+      12  | R2 | Las comprobaciones del commit viven en un hook de git (`
+          .githooks/pre-commit`); los hooks de Claude Code impiden saltár
+          selo | Los hooks de Claude Code no controlan los commits de mi
+          terminal. Lo probé allí: bloqueó un `.env` forzado con `git add
+           -f` |
+      13  | R2 | Maven corre solo si el commit cambia `service/`, sin mem
+          oria de ejecuciones anteriores | Debo poder explicar cada contr
+          ol |
+      14  | R2 | Acepté los cuatro vacíos que `/migrar` halló al contrast
+          ar la spec: saldo negativo, fechas límite, motivo vacío y detal
+          les del `400` | El saldo negativo también aprueba dinero: se re
+          produce por paridad y amplía P1 y el bloqueo de producción |
+      15 +| R3 | Apruebo la spec, con C-1 a C-11, para generar | Quedó co
+         +ntrastada con el RPG y los 200 casos; P1 a P3 siguen abiertas |
+      16 
+      17  ## Salidas de la IA que rechacé
+      18 
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Los dos commits están hechos y el arnés del Reto 2 queda completo. No hice
+  push.
+
+  git log --oneline
+
+  f81db9b R2: registrar decisiones y límites del arnés
+  9011b22 R1: completar vacíos hallados al contrastar la spec
+  ce14817 R2: agregar comando /migrar con aprobación por etapa
+  f919176 R2: agregar subagente revisor de paridad y reglas
+  edd0a0f R2: precisar arquitectura y forma de trabajo en CLAUDE.md
+  155580e R2: agregar skill reutilizable para verificar paridad RPG a Java
+  a870904 R2: agregar hooks que protegen las fuentes y los commits
+  30ceb88 R2: agregar CLAUDE.md con dominio, arquitectura y prohibiciones
+  998809d R1: agregar transcripción de la sesión
+  0d3dd7a R1: registrar decisiones y uso de IA
+  164bf3f R1: especificar RETCES01 y registrar la fuente de verdad
+  d52eb24 Update README to reflect new developer title
+  f0f36ee Kit inicial prueba técnica RETCES01
+
+  git status
+
+  On branch candidato/eduardo-pacheco
+  nothing to commit, working tree clean
+
+  Un ajuste que no pediste: en "Correcciones manuales" la fila decía "El Reto 1
+  no incluyó código", y ya no bastaba para R1 y R2. Ahora dice: "El Reto 1 no
+  incluyó código; los scripts del Reto 2 los escribió Claude Code".
+
+  Siguientes pasos
+
+  1. Transcripción del Reto 2: usa /export y guárdala en sessions/, por ejemplo
+     como reto-2.txt. Revisa que no tenga datos personales antes del commit;
+     gitleaks busca secretos, no ese tipo de datos.
+  2. Reto 3: en una sesión nueva, escribe:
+  /migrar RETCES01 generar
+     Tu aprobación de la spec ya consta en AI_LOG.md, así que debería empezar
+     por la lista de archivos. También será la primera prueba real de la etapa 2
+     y de su pausa.
+
+✻ Cooked for 10s · done 2:41 PM
