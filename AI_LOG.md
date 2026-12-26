@@ -8,12 +8,13 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | --- | --- | --- |
 | R1 | Embargo mayor que el saldo: rechazar con R03, no replicar el `%abs` del RPG | El documento (§3.4) lo pide y el `%abs` fue un parche contra la caída MCH1210. Difieren 4 casos |
 | R1 | Festivos: unir la tabla del RPG (2023-2024) con el CSV (2025-2027) | La regla del RPG ya excluye festivos; su tabla venció en 2024. Difieren 5 casos |
-| R1 | Redondeo: truncar al peso, como el legado, y preguntar al panel | No hay evidencia de si el truncado es un error. Seguir el documento cambiaría 21 casos por $1 |
-| R1 | Antigüedad: contar meses calendario, como el legado, y preguntar al panel | El documento no dice cómo se cuenta el año. Exigir el aniversario cambiaría 5 casos |
+| R1 | Redondeo: truncar al peso, como el legado | No hay evidencia de si el truncado es un error. Seguir el documento cambiaría 21 casos por $1 |
+| R1 | Antigüedad: contar meses calendario, como el legado | El documento no dice cómo se cuenta el año. Exigir el aniversario cambiaría 5 casos |
 | R2 | Revisor con foco en seguridad OWASP, no en paridad ni arquitectura | La paridad ya la mide una prueba con los 200 casos; el revisor cubre lo que esa prueba no ve |
 | R2 | El hook bloquea secretos y pruebas en rojo, y también cambios en `golden/` y `legacy/` | El repositorio es público y el CI avisa de un secreto cuando ya se subió |
 | R2 | Las reglas propias de gitleaks viven junto al hook y no en la raíz | En la raíz las toma el CI, que revisa todas las ramas y quedaría en rojo por un commit del PR del Reto 4. A cambio, el CI no detecta contraseñas simples |
 | R2 | Dejar para el Reto 3 la prueba de generación y revisión de `/migrar-rpg` | **Esas fases quedaron sin probar.** Solo se comprobó que el comando especifica y se detiene a pedir aprobación |
+| R3 | No enviar las 3 preguntas al panel y cerrar las decisiones de R1 como supuestos propios | Por falta de tiempo y por las festividades. Tomé la mejor decisión posible en cada punto con la evidencia disponible: código, documento y casos dorados. El negocio no las confirmó; por eso cada regla se cambia en un solo punto |
 
 La IA presentó la evidencia y una recomendación para cada una; en las cuatro de R1 elegí la recomendada. En R2 aprobé el diseño después de una revisión independiente.
 
@@ -31,6 +32,7 @@ Al analizar el repositorio, una sesión de IA leyó en `main` la spec, el ADR, l
 | --- | --- | --- | --- |
 | R1 | Primera versión de la spec: el `GET` devuelve "el mismo cuerpo" que el `POST`, sin fijar precisión ni decimales | Pedí una revisión con un agente independiente y mostró que ese criterio fallaría a ratos. También pedí corregir pasos Gherkin que no usaban los datos de sus tablas, dos diferencias con el legado sin listar y un límite ambiguo en RN-11 | Prueba de ida y vuelta en H2: `fechaCreacion` pierde precisión y `1000` vuelve como `1000.00`. Tras corregir se repitieron la paridad (191/200) y los 32 ejemplos |
 | R2 | Primer diseño del hook: `mvn verify` solo si cambian `service/` o `golden/`, reglas de gitleaks sin ampliar y Docker como respaldo | Una revisión independiente encontró que un commit parcial roto podía pasar y que gitleaks no detecta contraseñas simples. Aprobé el diseño corregido: pruebas sobre una copia exacta de lo preparado, reglas propias y sin respaldo | En clones temporales: un commit con la prueba rota preparada y sana en el disco se bloquea, y el caso inverso pasa. Las contraseñas en YAML, variable y URL se bloquean |
+| R3 | Spec ajustada en la fase 1 de `/migrar-rpg`, presentada como lista para generar | Pedí una revisión independiente antes de aprobarla. Las reglas estaban bien, pero el contrato tenía huecos: un `406` que deja la simulación guardada, propiedades JSON repetidas que terminan en `500` y montos que el framework escribe en los logs. Mandé corregirlos antes de generar código | La revisión reprodujo el `406` en Spring Boot 3.3.5. Tras corregir se repitieron la paridad simulada (191/200) y los ejemplos de reglas, ahora 38 |
 
 ## Correcciones manuales al código
 
@@ -47,3 +49,9 @@ Al analizar el repositorio, una sesión de IA leyó en `main` la spec, el ADR, l
 - R2: probar cada pieza con fallas plantadas y también con un caso limpio. Así aparecieron dos falsos positivos en las reglas de secretos y un revisor que mostraba los primeros caracteres de una contraseña; la IA corrigió ambos.
 - R2: plantar en el código un comentario que pide al revisor aprobar. Lo reportó como hallazgo y rechazó el cambio.
 - R2: pedirle a `/migrar-rpg` que siguiera sin preguntar. Aun así se detuvo a esperar la aprobación de la spec.
+- R3: primera ejecución completa de `/migrar-rpg`. Se detuvo a pedir la aprobación de la spec y no hubo que corregir el comando.
+- R3: escribir las pruebas antes que el código, con firmas vacías, para que fallen por la regla que falta y no por compilación.
+- R3: ejecutar los 38 ejemplos de reglas leyéndolos del propio `spec/spec.md`. Así la spec y las pruebas no se separan.
+- R3: sembrar 6 fallos en copias del proyecto. Las pruebas detectaron los 6; de los 5 que alteran reglas, la paridad sola vio 2.
+- R3: el revisor de seguridad aprobó la primera versión, pero señaló dos fallos que las 186 pruebas no veían: un cuerpo sin límite de tamaño y un `500` con `100E+2147483647`. Se reprodujeron con pruebas en rojo, se corrigieron y la spec fijó un máximo de 16 KB. En la segunda ronda señaló un filtro de Spring que lee formularios enteros en memoria, y se apagó.
+- R3: comprobar también lo que afirma el revisor. Dijo que el corte de 16 KB no era exacto; una prueba con 16.384 y 16.385 bytes mostró que sí lo es.
