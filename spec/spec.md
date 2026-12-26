@@ -18,7 +18,7 @@ Referencias: `L116` es la línea 116 de `legacy/RETCES01.rpgle`, `§3.4` es el n
 1. Los **casos dorados** dicen qué hace hoy el legado, no qué debería hacer. Sirven para medir paridad.
 2. El **código** manda por defecto: es el comportamiento en producción y reproduce los 200 casos.
 3. El **documento funcional** (última revisión: 2016) manda sobre el código solo si hay evidencia de que el código tiene un defecto, no una regla distinta.
-4. Si no hay evidencia suficiente, se conserva el legado y se pregunta al panel.
+4. Si no hay evidencia suficiente, se conserva el legado y la duda queda escrita como pregunta de negocio (sección 9).
 
 ### 2.2 Contradicciones que cambian resultados
 
@@ -26,10 +26,10 @@ Referencias: `L116` es la línea 116 de `legacy/RETCES01.rpgle`, `§3.4` es el n
 | --- | --- | --- | --- | --- | --- |
 | X1 | `%abs(saldo - embargo)` vuelve positivo un neto negativo y aprueba (L116) | El neto nunca es negativo; sin saldo se rechaza con R03 (§3.4) | 4: C034, C061, C170, C188 | **Documento** | El `%abs` se puso en 2016 para evitar la caída MCH1210 (L112-113). Es un parche técnico: hoy aprueba $15.220.000 en esos 4 casos a afiliados sin saldo neto. |
 | X2 | La tabla de festivos cubre solo 2023 y 2024 (L188-224) | El CSV de referencia cubre 2025 a 2027 | 5: C024, C030, C080, C109, C115 | **Calendario CSV**, unido a la tabla del RPG | La regla del propio código es "ni sábado, ni domingo, ni festivo" (L161-162). La regla está bien; los datos vencieron. |
-| X3 | Trunca los centavos del 90% al asignar a `packed(13:0)` (L40, L123) | Redondea al peso más cercano (§4) | 21, por $1 cada uno: C001, C005, C012, C015, C018, C043, C051, C055, C064, C066, C078, C082, C086, C094, C099, C122, C128, C140, C165, C195, C197 | **Código**, hasta que responda el panel (P1) | No hay evidencia de si es un descuido o una decisión. Truncar nunca supera el 90%. |
-| X4 | Resta años y meses sin mirar el día (L130-131) | Mínimo un año de afiliación (§3.1) | 5: C014, C018, C078, C132, C134 | **Código**, hasta que responda el panel (P2) | La constante `MESES_VIV = 12` es explícita (L32) y el documento no dice cómo se cuenta el año. El legado aprueba hasta 30 días antes del aniversario. |
+| X3 | Trunca los centavos del 90% al asignar a `packed(13:0)` (L40, L123) | Redondea al peso más cercano (§4) | 21, por $1 cada uno: C001, C005, C012, C015, C018, C043, C051, C055, C064, C066, C078, C082, C086, C094, C099, C122, C128, C140, C165, C195, C197 | **Código** (P1) | No hay evidencia de si es un descuido o una decisión. Truncar nunca supera el 90%. |
+| X4 | Resta años y meses sin mirar el día (L130-131) | Mínimo un año de afiliación (§3.1) | 5: C014, C018, C078, C132, C134 | **Código** (P2) | La constante `MESES_VIV = 12` es explícita (L32) y el documento no dice cómo se cuenta el año. El legado aprueba hasta 30 días antes del aniversario. |
 
-Las cuatro decisiones las tomó el candidato con esta evidencia. El detalle de X1 y X2 está en [ADR-0001](../docs/adr/0001-desviaciones-del-legado.md).
+Las cuatro decisiones las tomó el candidato con esta evidencia; el negocio no las ha confirmado. El detalle de X1 y X2 está en [ADR-0001](../docs/adr/0001-desviaciones-del-legado.md).
 
 ### 2.3 Vacíos y diferencias que no cambian los casos dorados
 
@@ -41,7 +41,7 @@ Las cuatro decisiones las tomó el candidato con esta evidencia. El detalle de X
 | X8 | El documento no dice qué rechazo gana si aplican varios. Ningún caso dorado lo prueba: los 24 órdenes posibles dan 200/200 | Manda el código: R04, R01, R03, R02 |
 | X9 | En un rechazo el RPG guarda `0001-01-01` como fecha (L62); los casos dorados la traen vacía | Se devuelve `null`. `0001-01-01` es un centinela, no una fecha |
 | X10 | Con matrícula 0 en educación, el RPG responde A01 con monto 0. El documento no lo contempla y ningún caso dorado lo prueba | Supuesto: se conserva el legado |
-| X11 | El RPG no valida saldo, embargo ni matrícula negativos: con saldo 1000 y embargo -1000 aprueba 1500, y con matrícula -500 responde A01 con monto -500. Ningún caso dorado lo prueba | Se aparta del legado: `400` (sección 5.3) |
+| X11 | El RPG no valida saldo, embargo ni matrícula negativos: con saldo 1000 y embargo -1000 aprueba hasta 1800, y con matrícula -500 responde A01 con monto -500. Ningún caso dorado lo prueba | Se aparta del legado: `400` (sección 5.3) |
 | X12 | Sin calendario para el año, el RPG calcula igual: radicada el 2027-12-31, valora el 2028-01-03. Ningún caso dorado lo prueba | Se aparta del legado: `422` (RN-11) |
 
 ## 3. Reglas de negocio
@@ -68,7 +68,7 @@ Las cuatro decisiones las tomó el candidato con esta evidencia. El detalle de X
 - Si el día de radicación es 25 o menor, es la fecha de radicación, aunque no sea día hábil.
 - Si es mayor que 25, es el primer día hábil **posterior** a la radicación, aunque ese día sea hábil.
 
-**RN-11. Día hábil.** No es sábado, ni domingo, ni festivo. El calendario une la tabla del RPG (2023-2024) con el CSV (2025-2027). *Se aparta del legado (X2).* Cada fecha candidata exige que su año tenga calendario, **aunque sea sábado o domingo**: radicada el 2022-12-30 falla, porque el día siguiente cae en 2022. Si el año está fuera de 2023-2027, la simulación falla de forma explícita (sección 5.3): el legado siguió calculando con una tabla vencida sin avisar, y eso no debe repetirse.
+**RN-11. Día hábil.** No es sábado, ni domingo, ni festivo. El calendario une la tabla del RPG (2023-2024) con el CSV (2025-2027). *Se aparta del legado (X2).* Cada fecha candidata exige que su año tenga calendario, **aunque sea sábado o domingo**: radicada el 2022-12-30 falla, porque el día siguiente cae en 2022. Si el año de una fecha candidata está fuera de 2023-2027, la simulación falla de forma explícita (sección 5.3): el legado siguió calculando con una tabla vencida sin avisar, y eso no debe repetirse. Una radicación hasta el día 25 y un rechazo no necesitan calendario.
 
 **RN-12. Rechazos.** Todo rechazo devuelve `montoAprobado = 0` y `fechaValoracion = null` (L60-62, X9).
 
@@ -166,27 +166,33 @@ Formato `application/problem+json` (RFC 9457), sin trazas ni detalles internos.
 
 | Estado | Cuándo |
 | --- | --- |
-| `400` | JSON mal formado, campo obligatorio ausente o nulo, o dato que no cabe en el tipo legado |
-| `400` | El `{id}` de la consulta no es un UUID |
+| `400` | JSON mal formado, con propiedades repetidas, con texto después del objeto o de más de 16 KB; campo obligatorio ausente o nulo; o dato que no cabe en el tipo legado |
+| `400` | El `{id}` de la consulta no es un UUID con su formato de 36 caracteres |
 | `404` | La simulación no existe. Incluye `"codigoResultado": "R99"` |
 | `422` | La fecha de valoración necesita un año sin calendario (RN-11). No se guarda nada |
+| `404`, `405`, `406`, `415` | Ruta, método o tipo de contenido no admitidos. Sin `codigoResultado`. No se guarda nada: el `406` se decide antes de simular |
+| `500` | Fallo interno. Mensaje genérico; al log va el tipo de la excepción y dónde ocurrió, sin su mensaje, que puede traer montos |
 
 Validación de formato, previa a las reglas de negocio:
 
 | Campo | Se acepta |
 | --- | --- |
-| `fechaRadicacion`, `fechaAfiliacion` | Fecha ISO `AAAA-MM-DD`, obligatoria |
-| `motivo` | Texto obligatorio de máximo 2 caracteres. Vacío o en blanco se evalúa y da R01 |
+| `fechaRadicacion`, `fechaAfiliacion` | Texto con fecha ISO `AAAA-MM-DD`, obligatoria, entre los años 0001 y 9999. Con hora se rechaza |
+| `motivo` | Texto obligatorio de máximo 2 caracteres (`String.length()`). Vacío o en blanco se evalúa y da R01. Con caracteres de control o Unicode inválido (un surrogate suelto) se rechaza: PostgreSQL no los guarda tal cual |
 | `saldoDisponible`, `valorEmbargos` | Obligatorio, 0 o mayor, máximo 13 enteros y 2 decimales |
-| `valorMatricula` | Entero, 0 o mayor, máximo 13 dígitos. Obligatorio para `ED`; si falta en otro motivo, se toma 0 |
+| `valorMatricula` | Entero, 0 o mayor, máximo 13 dígitos. Obligatorio para `ED`; si falta o es nulo en otro motivo, se toma 0 |
 | `montoSolicitado` | Entero obligatorio, de máximo 13 dígitos. Acepta cero y negativos, que dan R04. Con decimales se rechaza, no se trunca |
+
+Los montos deben ser números JSON: `"1000"` entre comillas se rechaza. Los decimales se juzgan por el valor, no por la escritura: `100.0` es un entero válido y `100.5` no.
+
+Las propiedades desconocidas se ignoran. El límite de 16 KB evita que un cuerpo enorme agote la memoria; una solicitud real ocupa menos de 1 KB.
 
 Un saldo, embargo o matrícula negativos se rechazan con `400`. El legado no los valida: un embargo negativo aumentaría el saldo y una matrícula negativa aprobaría un monto negativo.
 
 ### 5.4 Seguridad
 
 - Las consultas SQL van siempre parametrizadas.
-- Los logs registran el `id` y el código de resultado, nunca saldos, embargos ni montos.
+- Los logs registran el `id` y el código de resultado, nunca saldos, embargos ni montos. Incluye los mensajes de validación y de excepciones que el framework registra por su cuenta.
 - Las credenciales llegan solo por variables de entorno.
 
 ## 6. Casos borde
@@ -317,6 +323,7 @@ Característica: Simular un retiro parcial de cesantías
       | C041 | 2025-10-02 | VI | 2025-05-09 | 98767226.79 | 0.00 | 0 | 98007304 | R02 | 0 | - |
       | S10 | 2026-03-31 | VI | 2025-04-01 | 1000.00 | 0.00 | 0 | 100 | R02 | 0 | - |
       | S11 | 2026-03-01 | VI | 2025-03-31 | 1000.00 | 0.00 | 0 | 100 | A00 | 100 | 2026-03-01 |
+      | S16 | 2026-03-10 | VI | 2027-06-01 | 1000.00 | 0.00 | 0 | 100 | R02 | 0 | - |
 
   Esquema del escenario: RN-08 Educación no supera la matrícula ni exige antigüedad
     Dado una solicitud radicada el <radicacion> con motivo <motivo> y afiliación del <afiliacion>
@@ -332,6 +339,7 @@ Característica: Simular un retiro parcial de cesantías
       | C010 | 2025-11-21 | ED | 2022-12-17 | 5553609.47 | 2996222.87 | 18078000 | 838000 | A00 | 838000 | 2025-11-21 |
       | S12 | 2026-03-10 | ED | 2026-01-01 | 1000.00 | 0.00 | 500 | 100 | A00 | 100 | 2026-03-10 |
       | S13 | 2026-03-10 | ED | 2020-01-01 | 1000.00 | 0.00 | 0 | 100 | A01 | 0 | 2026-03-10 |
+      | S17 | 2026-03-10 | ED | 2027-06-01 | 1000.00 | 0.00 | 500 | 100 | A00 | 100 | 2026-03-10 |
 
   Esquema del escenario: RN-10 y RN-11 Después del día 25 se valora el siguiente día hábil
     Dado una solicitud radicada el <radicacion> con motivo <motivo> y afiliación del <afiliacion>
@@ -349,12 +357,21 @@ Característica: Simular un retiro parcial de cesantías
       | C109 | 2025-06-27 | VI | 2020-01-05 | 82341511.51 | 0.00 | 0 | 48942000 | A00 | 48942000 | 2025-07-01 |
       | S14 | 2024-03-27 | VI | 2020-01-01 | 1000.00 | 0.00 | 0 | 100 | A00 | 100 | 2024-04-01 |
       | S15 | 2025-12-31 | VI | 2020-01-01 | 1000.00 | 0.00 | 0 | 100 | A00 | 100 | 2026-01-02 |
+      | S18 | 2022-12-31 | VI | 2020-01-01 | 1000.00 | 0.00 | 0 | 100 | A00 | 100 | 2023-01-02 |
+      | S19 | 2023-04-30 | VI | 2020-01-01 | 1000.00 | 0.00 | 0 | 100 | A00 | 100 | 2023-05-02 |
+      | S20 | 2027-10-29 | VI | 2020-01-01 | 1000.00 | 0.00 | 0 | 100 | A00 | 100 | 2027-11-02 |
+      | S21 | 2030-03-10 | VI | 2020-01-01 | 1000.00 | 0.00 | 0 | 100 | A00 | 100 | 2030-03-10 |
 
-  Escenario: RN-11 Falta el calendario del año necesario
-    Dado una solicitud válida de vivienda radicada el 2027-12-31
+  Esquema del escenario: RN-11 Falta el calendario del año necesario
+    Dado una solicitud válida de vivienda radicada el <radicacion>
     Cuando se envía el POST de simulaciones
     Entonces la respuesta es 422
     Y no se guarda ninguna simulación
+
+    Ejemplos:
+      | radicacion |
+      | 2022-12-30 |
+      | 2027-12-31 |
 
   Escenario: RN-13 Una simulación rechazada también se guarda
     Dado una solicitud con motivo "XX"
@@ -382,6 +399,27 @@ Característica: Simular un retiro parcial de cesantías
       | valorEmbargos | 10.555 |
       | valorMatricula | ausente |
       | montoSolicitado | 100.5 |
+      | montoSolicitado | "1000" |
+      | fechaRadicacion | "2026-03-10T00:00:00Z" |
+      | motivo | "V\u0000" |
+
+  Esquema del escenario: La API rechaza un JSON ambiguo
+    Dado una solicitud válida cuyo JSON <defecto>
+    Cuando se envía el POST de simulaciones
+    Entonces la respuesta es 400
+    Y no se guarda ninguna simulación
+
+    Ejemplos:
+      | defecto |
+      | repite la propiedad montoSolicitado |
+      | trae texto después del objeto |
+      | ocupa más de 16 KB |
+
+  Escenario: Un formato de respuesta no admitido no guarda nada
+    Dado una solicitud válida
+    Cuando se envía el POST de simulaciones con la cabecera "Accept: application/xml"
+    Entonces la respuesta es 406
+    Y no se guarda ninguna simulación
 
   Escenario: Paridad con los casos dorados
     Dado los 200 casos de golden/casos.csv
@@ -390,14 +428,14 @@ Característica: Simular un retiro parcial de cesantías
     Y los 9 restantes son exactamente los de la sección 7, con los valores allí indicados
 ```
 
-## 9. Preguntas para el panel
+## 9. Preguntas para el dueño de negocio
 
-El máximo es 3. Mientras no haya respuesta, rige la columna "Mientras tanto".
+**No se enviaron al panel.** Por falta de tiempo y por las festividades, el candidato tomó la mejor decisión posible con la evidencia disponible: código, documento y casos dorados. Son supuestos suyos, no reglas confirmadas por el negocio. Cada regla se cambia en un solo punto del código.
 
-| # | Pregunta | Mientras tanto | Si la respuesta es la contraria |
-| --- | --- | --- | --- |
-| P1 | El 90% del saldo neto, ¿se trunca al peso, como hace hoy el sistema, o se redondea al peso más cercano, como dice el documento? | Se trunca | Cambia RN-05. La paridad baja de 191 a 170 |
-| P2 | "Mínimo un año" para vivienda, ¿es cumplir el aniversario exacto o completar 12 meses calendario sin mirar el día, como hoy? | 12 meses calendario | Cambia RN-06. La paridad baja de 191 a 186 |
-| P3 | ¿Confirman que el servicio debe corregir los dos defectos del legado (aprobar con embargos mayores que el saldo y valorar en festivos), en vez de replicarlos? | Se corrigen | Cambian RN-04 y RN-11. La paridad sube a 200 si se replican ambos |
+| # | Pregunta | Decisión | Por qué | Si el negocio dice lo contrario |
+| --- | --- | --- | --- | --- |
+| P1 | El 90% del saldo neto, ¿se trunca al peso, como hace hoy el sistema, o se redondea al peso más cercano, como dice el documento? | Se trunca | Es lo que hace el sistema y nunca supera el 90% (X3) | Cambia RN-05. La paridad baja de 191 a 170 |
+| P2 | "Mínimo un año" para vivienda, ¿es cumplir el aniversario exacto o completar 12 meses calendario sin mirar el día, como hoy? | 12 meses calendario | El código es explícito y el documento no dice cómo contar el año (X4) | Cambia RN-06. La paridad baja de 191 a 186 |
+| P3 | ¿Confirman que el servicio debe corregir los dos defectos del legado (aprobar con embargos mayores que el saldo y valorar en festivos), en vez de replicarlos? | Se corrigen | El documento pide R03 y la propia regla del código excluye festivos (X1, X2, ADR-0001) | Cambian RN-04 y RN-11. La paridad sube a 200 si se replican ambos |
 
-Si P1 y P2 cambian a la vez, la paridad queda en 167. Si en P3 el panel pide replicar solo los embargos, queda en 195; si pide replicar solo los festivos, en 196.
+Si P1 y P2 cambian a la vez, la paridad queda en 167. Si en P3 se pide replicar solo los embargos, queda en 195; si solo los festivos, en 196.

@@ -1,6 +1,6 @@
 # ADR-0001: corregir dos defectos del legado en vez de replicarlos
 
-- **Estado:** aceptado por el candidato; pendiente de confirmación del panel (pregunta P3 de la spec)
+- **Estado:** aceptado por el candidato. No está confirmado por el negocio: la pregunta P3 de la spec no se envió
 - **Alcance:** `RN-04` y `RN-11` de [spec.md](../../spec/spec.md)
 
 ## Contexto
@@ -17,7 +17,7 @@ El servicio corrige ambos:
 - Si el saldo neto es cero o negativo, rechaza con R03.
 - El calendario es un dato externo al código, detrás de un puerto del dominio. Une la tabla del RPG (2023-2024) con el CSV de referencia (2025-2027). Si falta el año que necesita, el servicio falla con `422` en vez de calcular con datos vencidos.
 
-El truncado a pesos y el conteo de meses también difieren del documento, pero no hay evidencia de que sean defectos. Se conservan como en el legado y se preguntan al panel.
+El truncado a pesos y el conteo de meses también difieren del documento, pero no hay evidencia de que sean defectos. Se conservan como en el legado (preguntas P1 y P2 de la spec, tampoco enviadas).
 
 ## Alternativas descartadas
 
