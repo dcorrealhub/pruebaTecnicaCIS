@@ -8,7 +8,7 @@
 
 Las citas `L` son líneas de `RETCES01.rpgle`; las `DDS L`, de `RETCESPF.dds`; las `§`, secciones de `reglas-negocio.md`.
 
-> **Bloqueo de producción.** El comportamiento actual aprueba dinero cuando los embargos superan el saldo (RN-05). Se reproduce por paridad, pero no debe salir a producción sin respuesta del negocio a la pregunta P1.
+> **Bloqueo de producción.** El comportamiento actual aprueba dinero cuando los embargos superan el saldo y también cuando el saldo es negativo (RN-05). Se reproduce por paridad, pero no debe salir a producción sin respuesta del negocio a la pregunta P1.
 
 ## 1. Alcance
 
@@ -43,7 +43,7 @@ La primera regla que rechaza termina el proceso. La precedencia al simular es `R
 | **RN-02** Valores iniciales | Antes de evaluar, el monto aprobado es 0 y no hay código ni fecha. Un rechazo conserva monto 0 y fecha `null`. | L60-62 |
 | **RN-03** Monto solicitado | Si es menor o igual que 0, `R04`. | L65-68 |
 | **RN-04** Motivo | Si no es exactamente `VI` o `ED`, `R01`. Distingue mayúsculas. | L71-74 |
-| **RN-05** Saldo neto | `neto = abs(saldo − embargos)`. **Riesgo conocido:** si los embargos superan el saldo, el neto queda positivo. | L77, L116 |
+| **RN-05** Saldo neto | `neto = abs(saldo − embargos)`. **Riesgo conocido:** si los embargos superan el saldo, o el saldo es negativo, el neto queda positivo. | L77, L116 |
 | **RN-06** Sin saldo | Si el neto es exactamente 0, `R03`. | L118-121 |
 | **RN-07** Máximo a retirar | `máximo = neto × 0.90`, **truncado** a pesos enteros. | L31, L123 |
 | **RN-08** Antigüedad (`VI`) | `meses = (año radicación − año afiliación) × 12 + (mes radicación − mes afiliación)`. Si es menor que 12, `R02`. No se mira el día. | L32, L81-82, L130-136 |
@@ -52,7 +52,7 @@ La primera regla que rechaza termina el proceso. La precedencia al simular es `R
 | **RN-11** Monto aprobado | `aprobado = menor(solicitado, tope)`. | L88-91, L99 |
 | **RN-12** Código de aprobación | `A00` si el aprobado es igual al solicitado; si no, `A01`. | L93-97 |
 | **RN-13** Valoración hasta el día 25 | Si el día de radicación es 25 o anterior, se valora ese mismo día, aunque no sea hábil. | L33, L165-167 |
-| **RN-14** Valoración después del 25 | Se parte del día siguiente y se avanza mientras sea sábado, domingo o festivo de la tabla del RPG. | L167-174 |
+| **RN-14** Valoración después del 25 | Se parte del día siguiente y se avanza mientras sea sábado, domingo o festivo de la tabla del RPG. Si ese día no cabe en la fecha del RPG, ver C-8 en 10.7. | L167-174 |
 | **RN-15** Guardar y responder | Se guarda la simulación y se devuelve su resultado, también en los rechazos `R01` a `R04`. | L104, L182-185 |
 
 **Festivos vigentes para RN-14:** las 36 fechas de 2023 y 2024 de L189-224. El CSV 2025-2027 **no** se usa hasta que se responda P2.
@@ -101,6 +101,7 @@ La precisión es "dígitos totales, decimales". Los importes se calculan con dec
 | Caso | Resultado AS-IS | Regla | Cobertura dorada |
 |---|---|---|---|
 | Embargos mayores que el saldo | Se aprueba sobre la diferencia absoluta | RN-05 | C034, C061, C170, C188 |
+| Saldo negativo | Se aprueba sobre el valor absoluto: con saldo -1000000 y embargos 0, hasta 900000. Mismo riesgo que el anterior (P1) | RN-05 | Ninguna |
 | Embargos iguales al saldo | `R03` | RN-06 | Ninguna |
 | Neto entre 0,01 y 1,11 | `A01` por 0 | RN-07 | Ninguna |
 | `ED` con matrícula 0 | `A01` por 0 | RN-10 | Ninguna |
@@ -111,7 +112,8 @@ La precisión es "dígitos totales, decimales". Los importes se calculan con dec
 | Radicación el día 25 | Mismo día | RN-13 | C020, C044, C124, C154, C168, C176, C197 |
 | Radicación hasta el 25 en día no hábil | Mismo día | RN-13 | 50 casos, por ejemplo C003 y C004 |
 | El siguiente día es festivo de 2025 o posterior | Se valora en el festivo | RN-14 | C024, C030, C080, C109, C115 |
-| Motivo en minúsculas (`vi`) | `R01` | RN-04 | Ninguna |
+| Radicación el 9999-12-31 | El día siguiente no cabe en la fecha del RPG; se espera un error (no ejecutado). El servicio responde `400` sin guardar (C-8 en 10.7) | RN-14 | Ninguna |
+| Motivo en minúsculas (`vi`) o vacío (`""`) | `R01` | RN-04 | Ninguna |
 | Embargo negativo | Aumenta el neto | RN-05 | Ninguna |
 | Neto con más de 13 dígitos enteros | Desborda `wNeto`; se espera un error del RPG (no ejecutado). El servicio responde `400` sin guardar (C-3 en 10.7) | RN-05 | Ninguna |
 | Sábado anterior al 2000-01-02 | No se reconoce como sábado (L169) | RN-14 | Ninguna |
@@ -186,6 +188,15 @@ Característica: Simulación de retiro parcial de cesantías
     Entonces el código es "A00"
     Y el monto aprobado es 2612000
     Y la fecha de valoración es 2025-08-08
+
+  @RN-05 @riesgo-conocido @P1 @sin-cobertura
+  Escenario: Saldo negativo
+    Dado una solicitud "VI" con más de 12 meses de antigüedad
+    Y un saldo de -1000000.00 y embargos de 0.00
+    Y un monto solicitado de 1000000
+    Cuando se simula el retiro
+    Entonces el código es "A01"
+    Y el monto aprobado es 900000
 
   @RN-07 @RN-09 @RN-11 @RN-12 @P3
   Escenario: El máximo se trunca (C001)
@@ -279,7 +290,7 @@ Los 200 casos no prueban:
 7. Afiliación posterior a la radicación.
 8. Precedencia de rechazos: ningún caso incumple dos validaciones.
 9. Los festivos de la tabla del RPG y las fechas anteriores a 2000. Las radicaciones van del 2025-02-06 al 2026-11-25.
-10. Motivo en minúsculas.
+10. Motivo en minúsculas o vacío.
 11. Envío repetido de los mismos datos.
 12. El contrato REST: los casos prueban las reglas, no los códigos HTTP ni los errores de formato.
 
@@ -289,7 +300,7 @@ Para estos comportamientos la única evidencia es la lectura del RPG, que no se 
 
 | # | Pregunta | Hoy | Impacto |
 |---|---|---|---|
-| **P1** | Cuando los embargos superan el saldo, ¿la solicitud debe rechazarse con `R03`? | Se aprueba sobre la diferencia absoluta | 4 casos. **Bloquea la salida a producción** |
+| **P1** | Cuando los embargos superan el saldo, o el saldo es negativo, ¿la solicitud debe rechazarse con `R03`? | Se aprueba sobre la diferencia absoluta | 4 casos por embargos; ninguno con saldo negativo. **Bloquea la salida a producción** |
 | **P2** | ¿Debe usarse el calendario de festivos 2025-2027, y quién lo mantiene cada año? | Solo se conocen los festivos de 2023 y 2024 | 5 casos cambian de fecha |
 | **P3** | ¿El 90 % se trunca o se redondea al peso más cercano? | Se trunca | 21 casos cambian en 1 peso |
 
@@ -312,7 +323,7 @@ Un rechazo de negocio es una simulación válida: se guarda y responde `201`. El
 | Operación | HTTP | Cuándo | Cuerpo |
 |---|---|---|---|
 | `POST` | `201 Created` | Simulación guardada: `A00`, `A01`, `R01`, `R02`, `R03` o `R04` | Simulación, con cabecera `Location` |
-| `POST` | `400 Bad Request` | JSON inválido, campo obligatorio ausente o `null`, tipo o fecha inválidos, `motivo` de más de 2 caracteres, número que no cabe en el campo del legado, o saldo menos embargos que no cabe en `wNeto` (C-3) | Error, sin `codigoResultado` |
+| `POST` | `400 Bad Request` | JSON inválido, campo obligatorio ausente o `null`, tipo o fecha inválidos, `motivo` de más de 2 caracteres, número que no cabe en el campo del legado, saldo menos embargos que no cabe en `wNeto` (C-3), o valoración que no cabe en la fecha del RPG (C-8) | Error, sin `codigoResultado` |
 | `GET` | `200 OK` | La simulación existe, aunque sea un rechazo | Simulación |
 | `GET` | `404 Not Found` | El id no existe, incluido un id que no es un UUID | Error, con `codigoResultado` `R99` |
 
@@ -329,7 +340,9 @@ Un rechazo de negocio es una simulación válida: se guarda y responde `201`. El
 | `montoSolicitado` | Número | Sí | 13 enteros, sin decimales | `SOMONSOL` |
 
 - El id no se envía: lo genera el servicio.
-- Un número con más decimales de los permitidos da `400`; la entrada nunca se redondea ni se trunca.
+- Un número con más decimales de los permitidos da `400`; la entrada nunca se redondea ni se trunca. En un campo sin decimales, `1000.0` se acepta porque su valor es entero (C-11).
+- El año `0000` no es una fecha válida: da `400` (C-9).
+- `motivo` vacío (`""`) cabe en el campo: no da `400`, sino `R01`. Ausente o `null` da `400` (C-10).
 - Un número entre comillas es un tipo inválido.
 - Un valor negativo cabe en el campo del legado, así que no da `400`. Un `montoSolicitado` negativo da `R04`.
 - El formato se valida antes que las reglas: si falta un campo obligatorio, la respuesta es `400` aunque el monto sea 0.
@@ -491,6 +504,7 @@ Característica: Contrato REST de simulaciones
       | motivo          | "XX"   | R01    |
       | motivo          | "CA"   | R01    |
       | motivo          | "vi"   | R01    |
+      | motivo          | ""     | R01    |
 
   Esquema del escenario: Una petición mal formada no se evalúa ni se guarda
     Dado la petición base con "<campo>" <cambio>
@@ -503,10 +517,13 @@ Característica: Contrato REST de simulaciones
     Ejemplos:
       | campo           | cambio                    |
       | motivo          | ausente                   |
+      | motivo          | igual a null              |
       | motivo          | igual a "VIV"             |
       | saldoDisponible | igual a null              |
       | montoSolicitado | igual a "abc"             |
       | fechaRadicacion | igual a "2026-02-30"      |
+      | fechaRadicacion | igual a "0000-01-01"      |
+      | fechaAfiliacion | igual a "0000-01-01"      |
       | saldoDisponible | igual a 10000000000000.00 |
       | valorEmbargos   | igual a 0.001             |
       | montoSolicitado | igual a 1000.50           |
@@ -517,8 +534,33 @@ Característica: Contrato REST de simulaciones
     Y con "valorEmbargos" igual a -0.01
     Cuando se envía el POST
     Entonces la respuesta es 400
+    Y "errores" incluye los campos "saldoDisponible" y "valorEmbargos"
     Y la respuesta no contiene "codigoResultado"
     Y no se guarda ninguna simulación
+
+  @RN-14
+  Escenario: La fecha de valoración no cabe en la fecha del RPG
+    Dado la petición base con "fechaRadicacion" igual a "9999-12-31"
+    Cuando se envía el POST
+    Entonces la respuesta es 400
+    Y "errores" incluye el campo "fechaRadicacion"
+    Y la respuesta no contiene "codigoResultado"
+    Y no se guarda ninguna simulación
+
+  @RN-03 @RN-14
+  Escenario: Un rechazo tiene prioridad sobre la fecha que no cabe
+    Dado la petición base con "fechaRadicacion" igual a "9999-12-31"
+    Y con "montoSolicitado" igual a 0
+    Cuando se envía el POST
+    Entonces la respuesta es 201
+    Y "codigoResultado" es "R04"
+
+  Escenario: Un entero escrito con decimal cero se acepta
+    Dado la petición base con "montoSolicitado" igual a 1000.0
+    Cuando se envía el POST
+    Entonces la respuesta es 201
+    Y "codigoResultado" es "A00"
+    Y "montoAprobado" es 1000
 
   Escenario: JSON ilegible
     Dado un cuerpo que no es JSON válido
@@ -562,8 +604,12 @@ Son decisiones técnicas ya confirmadas, no preguntas al negocio.
 |---|---|---|---|
 | **C-1** | Obligatoriedad de `valorMatricula` | Obligatoria solo en `ED` | El RPG solo la usa en `ED`, y los casos `VI` traen `0` |
 | **C-2** | `motivo` con más de 2 caracteres | `400`, sin guardar | No cabe en `SOMOTIVO`. Los 200 casos dorados tienen motivos de 2 caracteres, así que no afecta la paridad |
-| **C-3** | Saldo menos embargos con más de 13 dígitos enteros, aunque cada valor quepa | `400`, sin guardar. Se comprueba en RN-05, así que `R04` y `R01` tienen prioridad, como en el RPG | Solo ocurre con signos opuestos. No cabe en `wNeto`, así que no hay resultado del RPG que reproducir |
+| **C-3** | Saldo menos embargos con más de 13 dígitos enteros, aunque cada valor quepa | `400`, sin guardar. Se comprueba en RN-05, así que `R04` y `R01` tienen prioridad, como en el RPG. `errores` informa `saldoDisponible` y `valorEmbargos` | Solo ocurre con signos opuestos. No cabe en `wNeto`, así que no hay resultado del RPG que reproducir |
 | **C-4** | Identificador | UUID generado por el servicio | El `POST` no recibe un id del legado |
 | **C-5** | `GET` con un id que no es UUID | `404` con `R99` | Ese id no existe |
 | **C-6** | `POST` repetido con los mismos datos | Crea una simulación nueva | El `POST` no busca una solicitud previa |
 | **C-7** | Contenido de la respuesta | Solo id, código, monto y fecha | No se repiten los datos de entrada |
+| **C-8** | Radicación el `9999-12-31` | `400`, sin guardar, solo si la solicitud llega al cálculo de la fecha: `R01` a `R04` tienen prioridad. `errores` informa `fechaRadicacion` | El día siguiente no cabe en la fecha del RPG (L168), así que no hay resultado que reproducir |
+| **C-9** | Año `0000` en cualquiera de las fechas | `400`, sin guardar. Es un error de formato, anterior a las reglas | La fecha del RPG empieza en el año 0001; Java sí aceptaría el 0000 |
+| **C-10** | `motivo` vacío (`""`) | `201` con `R01`. Ausente o `null`, `400` | Un texto vacío cabe en `SOMOTIVO` y el RPG lo rechazaría en L71-74 |
+| **C-11** | `1000.0` en un campo sin decimales | Se acepta | Su valor es entero y no se pierde nada |

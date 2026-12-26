@@ -26,4 +26,4 @@ El RPG y los 200 casos dorados coinciden entre sí, pero contradicen al document
 - Se conservan a sabiendas comportamientos que parecen defectos, como valorar en un festivo de 2025 o posterior.
 - Una regla aprobada más adelante dejará diferencias esperadas frente a los casos dorados.
 
-> **Riesgo conocido: no apto para producción.** El sistema aprueba dinero cuando los embargos superan el saldo (C034, C061, C170 y C188). Se reproduce solo por paridad. El servicio no debe salir a producción sin respuesta del negocio a la pregunta P1 de la [especificación](../../spec/spec.md#9-preguntas-al-negocio).
+> **Riesgo conocido: no apto para producción.** El sistema aprueba dinero cuando los embargos superan el saldo (C034, C061, C170 y C188) y también cuando el saldo es negativo (sin caso dorado). Se reproduce solo por paridad. El servicio no debe salir a producción sin respuesta del negocio a la pregunta P1 de la [especificación](../../spec/spec.md#9-preguntas-al-negocio).
