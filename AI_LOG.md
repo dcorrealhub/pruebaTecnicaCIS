@@ -31,6 +31,8 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R3 | Los demás errores HTTP conservan su código (C-16), y un JSON con campos repetidos se rechaza (C-17) | Un manejador general los habría convertido en `500`; con un monto repetido no se sabe cuál vale |
 | R3 | Pedí que un número como `1E+999999999` se rechace sin expandirse, con límite de tiempo en la prueba | Una petición mínima podría agotar la memoria o el procesador. El caso realmente lento resultó ser `1E+99999999`, y también se prueba |
 | R3 | Los 200 casos dorados pasan también por el `POST` y el `GET` | La prueba anterior llamaba al dominio y no detectaría un error al leer el JSON |
+| R3 | Apruebo la generación de RETCES01 (commits `00dbebd` a `ba3e752`) para pasar a revisión | Revisé cada parte antes de su commit; falta la revisión independiente del subagente |
+| R3 | Dos revisiones de `revisor-paridad`: `RECHAZADO` sobre `ba3e752` y, tras corregir, `SIN HALLAZGOS BLOQUEANTES` sobre `80c2c2f` | La segunda la hizo una instancia nueva, con evidencia generada sobre el commit corregido |
 
 ## Salidas de la IA que rechacé
 
@@ -42,6 +44,8 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R2 | `probar-hooks.sh`: si fallaba `mktemp`, podía ejecutar `git reset --hard` y `git clean` en el repositorio real | Podía borrar trabajo. Lo detecté con apoyo del chat, antes de ejecutarlo | La versión nueva termina si algo falla y comprueba que la raíz de Git sea la temporal |
 | R2 | Hooks que, sin permiso de ejecución, dejaban pasar la acción | Un control averiado debe bloquear. Lo detecté con apoyo del chat, a partir de un error en pantalla | Se invocan con `bash … \|\| exit 2`; 56 de 56 comprobaciones, incluidas las de hooks averiados |
 | R2 | Un lote de prueba "correcto" para el revisor | No lo rechacé yo: el subagente halló que faltaba C-3 (neto que no cabe en `wNeto`). Los 200 casos dorados no lo cubren | Se completó solo en ese lote y el revisor lo dejó pasar |
+| R3 | La API generada, que yo ya había aprobado. `revisor-paridad` la dejó en `RECHAZADO` por dos bordes: un id sin el cero inicial de un grupo devolvía la simulación (C-5), y `100E2147483647` respondía `500` en vez de `400` | Contradecían la spec. No los detectaron las pruebas, ni Claude Code, ni mi revisión con el chat. Claude Code sí había visto que la lectura del id era permisiva, pero no me avisó; la revisión con el chat también lo vio y lo consideró menor | Primero se escribieron las pruebas: 6 fallaron por la causa que indicó el revisor, y pasaron tras corregir |
+| R3 | Un comando para reproducir los hallazgos, con 36 líneas ocultas y un `rm -rf` al final | No podía leerlo completo y la regla ya estaba en `CLAUDE.md`: Claude Code la incumplió | Lo rechacé antes de que se ejecutara. Tampoco ejecuté el script que lo reemplazó: pedí las pruebas en el repositorio |
 
 ## Correcciones manuales al código
 
@@ -61,6 +65,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - Analizar el texto de un comando no cubre todas las formas de escribir en `golden/`; por eso se revisa también después y en el commit.
 - `gitleaks` reconoce patrones: una contraseña común puede pasar.
 - Ningún hook detecta un cambio de regla de negocio. Eso depende de `CLAUDE.md`, del revisor y de mi aprobación.
+- El hook del commit no ejecuta las pruebas si solo cambia `reports/paridad.md`, aunque la prueba de paridad lee de ahí las diferencias aprobadas. Un cambio en esa tabla podría dejarla en rojo sin que el commit lo note; lo detectaría el CI.
 
 **Comando `/migrar`**
 - Solo se probó la primera etapa, en una sesión no interactiva. La pausa es una instrucción, no un bloqueo.
@@ -69,14 +74,14 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 
 **Prueba de PostgreSQL**
 - `PersistenciaPostgresTest` y `ApiPostgresTest` **no corren en el commit ni en el CI**: sin `PRUEBA_POSTGRES=true` aparecen como omitidas. Un cambio que solo falle en PostgreSQL pasaría esos controles; hay que ejecutarlas a mano al tocar la persistencia o la API.
-- Resultado real del 2026-12-26 con la API terminada, tras revisar yo el script, en un contenedor temporal `postgres:16` (16.16): 99 pruebas, 0 fallos y 0 omitidas. Son 79 de la API y 20 de persistencia.
+- Resultado real del 2026-12-26 sobre `80c2c2f`, con el script que revisé, en un contenedor temporal `postgres:16` (16.16): 104 pruebas, 0 fallos y 0 omitidas. Son 84 de la API y 20 de persistencia. Antes de corregir los hallazgos de la revisión fueron 99, también sin fallos.
 - Antes, el mismo día y solo con `PersistenciaPostgresTest`, en un contenedor temporal `postgres:16` (16.16): la primera ejecución dio 17 de 20, con 3 fallos porque el error mostraba los datos de la fila. Tras el ajuste del driver, 20 de 20.
 - El ajuste cubre los logs del servicio. El log propio del servidor PostgreSQL se configura aparte y puede seguir mostrando esos datos.
 
 **API**
 - No tiene autenticación y la spec no lo trata: quien alcance el puerto puede simular, y consultar cualquier id que conozca.
 - Los logs se probaron con el nivel por defecto. Con `DEBUG` en Spring podrían aparecer datos de la solicitud.
-- Las pruebas usan MockMvc, no un servidor real: los errores que Tomcat rechaza antes de llegar a Spring no tienen prueba.
+- Las pruebas usan MockMvc, no un servidor real: los errores que Tomcat rechaza antes de llegar a Spring no tienen prueba. El revisor señaló dos casos sin comprobar: un id seguido de `;x=1` y uno con `%2F`.
 
 ## Prompts o patrones que funcionaron
 

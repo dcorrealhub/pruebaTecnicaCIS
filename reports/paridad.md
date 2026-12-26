@@ -4,7 +4,8 @@
 |---|---|
 | Resultado | **200 de 200 casos coinciden** en código, monto y fecha, tanto en el cálculo como a través de la API |
 | Fecha | 2026-12-26 |
-| Código evaluado | Servicio completo (cálculo, casos de uso, persistencia y API), sobre el commit base `7506de0` |
+| Código evaluado | Servicio completo (cálculo, casos de uso, persistencia y API), en el commit `80c2c2f` |
+| Revisión | `revisor-paridad`: `RECHAZADO` sobre `ba3e752`; `SIN HALLAZGOS BLOQUEANTES` sobre `80c2c2f` |
 | Fuentes | `legacy/RETCES01.rpgle`, `golden/casos.csv`, [spec](../spec/spec.md), [ADR 0001](../docs/adr/0001-fuente-de-verdad.md) |
 
 Coincidir demuestra que Java hace lo mismo que el legado en estos 200 casos, no que las reglas sean correctas.
@@ -35,8 +36,8 @@ El segundo comando se repite con `service/target/paridad/resultados-api.csv`.
 | `ParidadCasosDoradosTest` | Solo el cálculo, y escribe `resultados.csv` |
 | `ParidadApiTest` | `POST`, cálculo, guardado en H2 y `GET`, y escribe `resultados-api.csv` |
 
-- Pruebas: 246 en total; 222 pasan, 0 fallan y 24 se omiten. Las omitidas son las de PostgreSQL, que se ejecutan aparte.
-- Pruebas en PostgreSQL 16.16, en un contenedor temporal: 99 ejecutadas, 0 fallos y 0 omitidas (79 de la API y 20 de persistencia). Los 200 casos dorados solo se ejecutaron con H2.
+- Pruebas: 253 en total; 228 pasan, 0 fallan y 25 se omiten. Las omitidas son las de PostgreSQL, que se ejecutan aparte.
+- Pruebas en PostgreSQL 16.16, en un contenedor temporal: 104 ejecutadas, 0 fallos y 0 omitidas (84 de la API y 20 de persistencia). Los 200 casos dorados solo se ejecutaron con H2.
 - Los 200 casos pasan la validación de entrada de la API.
 - Script, con cada archivo: `Casos esperados: 200. Obtenidos: 200. Coinciden: 200.` Salida 0.
 - Aviso del script: solo quedaron sin comparar las siete columnas de entrada. Ninguna es de resultado.
@@ -47,6 +48,17 @@ El segundo comando se repite con `service/target/paridad/resultados-api.csv`.
 |---|---|
 | Un peso más en C001, en el CSV obtenido | El script señala C001 y sale con 1 |
 | Redondear en vez de truncar (RN-07) | La prueba de paridad falla en los 21 casos que la spec anuncia en CT-3 |
+
+## Revisión independiente
+
+La primera revisión rechazó el código por dos bordes del contrato REST. Ninguno afectaba el cálculo ni los 200 casos:
+
+| Hallazgo | Antes | Después de `80c2c2f` |
+|---|---|---|
+| Id existente sin el cero inicial de un grupo (C-5) | `200` con la simulación | `404` con `R99` |
+| `100E2147483647` en un campo numérico (10.2) | `500` | `400` |
+
+La segunda revisión los dio por resueltos y dejó dos observaciones que no bloquean: las cifras de este reporte, ya actualizadas, y la falta de pruebas con un id que lleve caracteres especiales en la ruta (`;x=1` o `%2F`).
 
 ## Relación de reglas
 
