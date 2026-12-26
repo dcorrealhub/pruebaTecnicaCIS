@@ -1,0 +1,51 @@
+#!/bin/sh
+# Impide un commit si:
+#   1. cambia golden/ o legacy/, que son la referencia de la paridad;
+#   2. contiene secretos;
+#   3. sus pruebas no pasan (se omiten si solo cambian *.md, sessions/ o .claude/).
+# Revisa lo preparado para el commit, no lo que hay en el disco.
+# Si falta una herramienta, bloquea: no poder revisar no equivale a estar bien.
+
+bloquear() {
+  echo "COMMIT BLOQUEADO: $1" >&2
+  exit 1
+}
+
+raiz=$(git rev-parse --show-toplevel) && cd "$raiz" || bloquear "no se encontró la raíz del repositorio."
+cambios=$(git -c core.quotepath=off diff --cached --name-only --no-renames) || bloquear "no se pudo leer lo preparado."
+[ -n "$cambios" ] || exit 0
+
+# 1. Fuentes de referencia
+protegidos=$(printf '%s\n' "$cambios" | grep -iE '^(golden|legacy)/')
+[ -z "$protegidos" ] || bloquear "golden/ y legacy/ no se modifican:
+$protegidos"
+
+# 2. Secretos
+command -v gitleaks >/dev/null 2>&1 || bloquear "falta gitleaks, que busca secretos.
+  Windows: winget install Gitleaks.Gitleaks
+  macOS:   brew install gitleaks
+  Linux:   https://github.com/gitleaks/gitleaks/releases"
+gitleaks git --pre-commit --staged --config .claude/hooks/gitleaks.toml \
+  --ignore-gitleaks-allow --redact --no-banner --verbose . >&2 ||
+  bloquear "gitleaks encontró un posible secreto (o no pudo revisar). Usa una variable de entorno."
+
+# 3. Pruebas
+printf '%s\n' "$cambios" | grep -qvE '(\.md$|^sessions/|^\.claude/)' || exit 0
+git cat-file -e :service/pom.xml 2>/dev/null || bloquear "falta service/pom.xml en lo preparado."
+command -v mvn >/dev/null 2>&1 || bloquear "falta Maven (mvn) para correr las pruebas."
+
+copia=$(mktemp -d) || bloquear "no se pudo crear la carpeta temporal."
+trap 'rm -rf "$copia"' EXIT
+trap 'exit 1' HUP INT TERM
+git checkout-index --all --prefix="$copia/" || bloquear "no se pudo exportar lo preparado."
+
+echo "pre-commit: corriendo las pruebas sobre lo preparado..." >&2
+(
+  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
+  cd "$copia/service" &&
+    mvn -B test -DskipTests=false -Dmaven.test.skip=false -Dmaven.test.failure.ignore=false
+) >"$copia/mvn.log" 2>&1 || {
+  grep -E '^\[ERROR\]' "$copia/mvn.log" | head -25 >&2
+  bloquear "las pruebas no pasan."
+}
+echo "pre-commit: secretos y pruebas en orden." >&2

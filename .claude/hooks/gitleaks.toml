@@ -1,0 +1,49 @@
+# Reglas del pre-commit. Amplían las de gitleaks, que no detectan contraseñas simples.
+# No mover a .gitleaks.toml en la raíz: el CI la tomaría y revisa el historial de todas las ramas.
+title = "Reglas de secretos del pre-commit"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "contrasena-en-configuracion"
+description = "Contraseña escrita en un archivo de configuración"
+path = '''(?i)(\.(ya?ml|properties|env|conf|cfg|ini|toml|sh|ps1|sql)|(^|/)\.env[^/]*|dockerfile[^/]*)$'''
+regex = '''(?i)(?:password|passwd|contrasena|contraseña|_pwd|(?:^|[\s;&?"'])pwd)[\w.-]*["']?\s*[:=]\s*-?["']?([^\s"'`$%<{&\\][^\s"'`&}\\]{3,})'''
+secretGroup = 1
+keywords = ["password", "passwd", "pwd", "contrasena", "contraseña"]
+
+[[rules]]
+id = "contrasena-en-literal"
+description = "Contraseña escrita entre comillas en el código"
+regex = '''(?i)(?:password|passwd|pwd|contrasena|contraseña)\w*\\*["']?\s*[:=,]\s*\\*["']([^\s"'`$%<{&\\][^\s"'`&}\\]{3,})\\*["']'''
+secretGroup = 1
+keywords = ["password", "passwd", "pwd", "contrasena", "contraseña"]
+
+[[rules]]
+id = "contrasena-en-variable"
+description = "Variable de entorno con una contraseña escrita"
+regex = '''[A-Z0-9_]*(?:PASSWORD|PASSWD|_PWD)=["']?([^\s"'`$%<{&\\][^\s"'`&}\\]{3,})'''
+secretGroup = 1
+keywords = ["password", "passwd", "pwd"]
+
+[[rules]]
+id = "contrasena-en-parametro-de-url"
+description = "Contraseña como parámetro de una URL de conexión"
+regex = '''(?i)[?&;]password=([^\s"'`$%<{&;@\\][^\s"'`&;@}\\]{3,})'''
+secretGroup = 1
+keywords = ["password="]
+
+[[rules]]
+id = "credenciales-en-url"
+description = "Usuario y contraseña dentro de una URL"
+regex = '''(?i)\b[a-z][a-z0-9+.-]*://[^\s:/@"'`]+:([^\s"'`$%<{&;@\\][^\s"'`&;@}\\]{3,})@'''
+secretGroup = 1
+keywords = ["://"]
+
+# Valor de ejemplo de .env.example. Se exceptúa el valor y no el archivo,
+# para detectar una contraseña real escrita allí.
+[[allowlists]]
+description = "Marcador de .env.example"
+regexTarget = "secret"
+regexes = ['''^cambia-esto-localmente$''']
