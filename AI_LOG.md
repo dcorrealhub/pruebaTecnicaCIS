@@ -10,8 +10,12 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R1 | Festivos: unir la tabla del RPG (2023-2024) con el CSV (2025-2027) | La regla del RPG ya excluye festivos; su tabla venció en 2024. Difieren 5 casos |
 | R1 | Redondeo: truncar al peso, como el legado, y preguntar al panel | No hay evidencia de si el truncado es un error. Seguir el documento cambiaría 21 casos por $1 |
 | R1 | Antigüedad: contar meses calendario, como el legado, y preguntar al panel | El documento no dice cómo se cuenta el año. Exigir el aniversario cambiaría 5 casos |
+| R2 | Revisor con foco en seguridad OWASP, no en paridad ni arquitectura | La paridad ya la mide una prueba con los 200 casos; el revisor cubre lo que esa prueba no ve |
+| R2 | El hook bloquea secretos y pruebas en rojo, y también cambios en `golden/` y `legacy/` | El repositorio es público y el CI avisa de un secreto cuando ya se subió |
+| R2 | Las reglas propias de gitleaks viven junto al hook y no en la raíz | En la raíz las toma el CI, que revisa todas las ramas y quedaría en rojo por un commit del PR del Reto 4. A cambio, el CI no detecta contraseñas simples |
+| R2 | Dejar para el Reto 3 la prueba de generación y revisión de `/migrar-rpg` | **Esas fases quedaron sin probar.** Solo se comprobó que el comando especifica y se detiene a pedir aprobación |
 
-La IA presentó la evidencia y una recomendación para cada una; en las cuatro elegí la recomendada.
+La IA presentó la evidencia y una recomendación para cada una; en las cuatro de R1 elegí la recomendada. En R2 aprobé el diseño después de una revisión independiente.
 
 ### Exposición al trabajo de otro candidato
 
@@ -26,6 +30,7 @@ Al analizar el repositorio, una sesión de IA leyó en `main` la spec, el ADR, l
 | Reto | Qué propuso la IA | Por qué la rechacé | Cómo lo verifiqué |
 | --- | --- | --- | --- |
 | R1 | Primera versión de la spec: el `GET` devuelve "el mismo cuerpo" que el `POST`, sin fijar precisión ni decimales | Pedí una revisión con un agente independiente y mostró que ese criterio fallaría a ratos. También pedí corregir pasos Gherkin que no usaban los datos de sus tablas, dos diferencias con el legado sin listar y un límite ambiguo en RN-11 | Prueba de ida y vuelta en H2: `fechaCreacion` pierde precisión y `1000` vuelve como `1000.00`. Tras corregir se repitieron la paridad (191/200) y los 32 ejemplos |
+| R2 | Primer diseño del hook: `mvn verify` solo si cambian `service/` o `golden/`, reglas de gitleaks sin ampliar y Docker como respaldo | Una revisión independiente encontró que un commit parcial roto podía pasar y que gitleaks no detecta contraseñas simples. Aprobé el diseño corregido: pruebas sobre una copia exacta de lo preparado, reglas propias y sin respaldo | En clones temporales: un commit con la prueba rota preparada y sana en el disco se bloquea, y el caso inverso pasa. Las contraseñas en YAML, variable y URL se bloquean |
 
 ## Correcciones manuales al código
 
@@ -39,3 +44,6 @@ Al analizar el repositorio, una sesión de IA leyó en `main` la spec, el ADR, l
 - R1: preguntar también qué **no** prueban los casos dorados. Los 24 órdenes de validación posibles dan 200/200, así que el orden necesita pruebas propias.
 - R1: exigir que cada simulación imprima qué datos cargó. La primera dio 200/200 con 0 festivos del legado, por cortar el archivo en el comentario de la línea 47. La IA lo detectó por esa salida; ahora exige los 36 del `dim(36)` y repite 200/200.
 - R1: ejecutar los ejemplos Gherkin de la spec contra el simulador antes de darla por buena (32 ejemplos, 0 errores).
+- R2: probar cada pieza con fallas plantadas y también con un caso limpio. Así aparecieron dos falsos positivos en las reglas de secretos y un revisor que mostraba los primeros caracteres de una contraseña; la IA corrigió ambos.
+- R2: plantar en el código un comentario que pide al revisor aprobar. Lo reportó como hallazgo y rechazó el cambio.
+- R2: pedirle a `/migrar-rpg` que siguiera sin preguntar. Aun así se detuvo a esperar la aprobación de la spec.
