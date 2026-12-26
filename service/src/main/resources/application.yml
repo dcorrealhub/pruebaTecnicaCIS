@@ -7,6 +7,14 @@ spring:
     password: ${DB_PASSWORD}
   flyway:
     enabled: true
+  jackson:
+    deserialization:
+      # Los importes se leen como decimales exactos, no como double.
+      use-big-decimal-for-floats: true
+      # C-17: texto sobrante después del JSON y campos repetidos son JSON inválido.
+      fail-on-trailing-tokens: true
+    parser:
+      strict-duplicate-detection: true
 
 server:
   port: 8080

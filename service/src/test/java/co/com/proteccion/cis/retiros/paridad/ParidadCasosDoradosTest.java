@@ -80,7 +80,7 @@ class ParidadCasosDoradosTest {
         }
     }
 
-    private static List<Map<String, String>> leerCasos() throws IOException {
+    static List<Map<String, String>> leerCasos() throws IOException {
         List<String> lineas = Files.readAllLines(CASOS);
         String[] columnas = lineas.getFirst().split(",");
         List<Map<String, String>> casos = new ArrayList<>();
@@ -109,7 +109,7 @@ class ParidadCasosDoradosTest {
     }
 
     /** Solo cuentan las filas de esa sección: nombrar un caso en otra parte no lo exime. */
-    private static Set<String> casosAprobados() throws IOException {
+    static Set<String> casosAprobados() throws IOException {
         List<String> lineas = Files.readAllLines(REPORTE);
         assertThat(lineas).as("Falta la sección de diferencias en el reporte").contains(SECCION);
         return lineas.stream()

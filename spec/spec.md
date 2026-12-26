@@ -324,9 +324,11 @@ Un rechazo de negocio es una simulación válida: se guarda y responde `201`. El
 | Operación | HTTP | Cuándo | Cuerpo |
 |---|---|---|---|
 | `POST` | `201 Created` | Simulación guardada: `A00`, `A01`, `R01`, `R02`, `R03` o `R04` | Simulación, con cabecera `Location` |
-| `POST` | `400 Bad Request` | JSON inválido, campo obligatorio ausente o `null`, tipo o fecha inválidos, `motivo` de más de 2 caracteres, número que no cabe en el campo del legado, saldo menos embargos que no cabe en `wNeto` (C-3), o valoración que no cabe en la fecha del RPG (C-8) | Error, sin `codigoResultado` |
+| `POST` | `400 Bad Request` | JSON inválido, campo obligatorio ausente o `null`, tipo o fecha inválidos, `motivo` de más de 2 caracteres o con caracteres que no se pueden guardar (C-14), número que no cabe en el campo del legado, saldo menos embargos que no cabe en `wNeto` (C-3), o valoración que no cabe en la fecha del RPG (C-8) | Error, sin `codigoResultado` |
 | `GET` | `200 OK` | La simulación existe, aunque sea un rechazo | Simulación |
 | `GET` | `404 Not Found` | El id no existe, incluido un id que no es un UUID | Error, con `codigoResultado` `R99` |
+| Cualquiera | `404`, `405`, `406` o `415` | Ruta inexistente, método no permitido, formato de respuesta o tipo de contenido no admitido (C-16) | Error, sin `codigoResultado` |
+| Cualquiera | `500 Internal Server Error` | Fallo inesperado (C-15) | Error genérico, sin `codigoResultado` |
 
 ### 10.2 Petición del `POST`
 
@@ -344,6 +346,9 @@ Un rechazo de negocio es una simulación válida: se guarda y responde `201`. El
 - Un número con más decimales de los permitidos da `400`; la entrada nunca se redondea ni se trunca. En un campo sin decimales, `1000.0` se acepta porque su valor es entero (C-11).
 - El año `0000` no es una fecha válida: da `400` (C-9).
 - `motivo` vacío (`""`) cabe en el campo: no da `400`, sino `R01`. Ausente o `null` da `400` (C-10).
+- `motivo` con `U+0000` o con medio carácter, como `"\ud83d"`, da `400` (C-14).
+- Los campos desconocidos se ignoran. Un campo repetido, texto después del JSON o un cuerpo que no es un objeto dan `400` (C-17).
+- Los dígitos de un número se cuentan sin expandirlo: `1E+999999999` da `400` de inmediato, y `1E3` se acepta como `1000`.
 - Un número entre comillas es un tipo inválido.
 - Un valor negativo cabe en el campo del legado, así que no da `400`. Un `montoSolicitado` negativo da `R04`.
 - El formato se valida antes que las reglas: si falta un campo obligatorio, la respuesta es `400` aunque el monto sea 0.
@@ -364,15 +369,15 @@ Un rechazo de negocio es una simulación válida: se guarda y responde `201`. El
 
 El `GET` devuelve el resultado guardado; no lo vuelve a calcular.
 
-### 10.4 Respuesta de error (`400` y `404`)
+### 10.4 Respuesta de error
 
 Usa `application/problem+json` (RFC 9457) y no incluye trazas ni detalles internos.
 
 | Campo | Tipo JSON | Presente en |
 |---|---|---|
-| `title`, `status`, `detail` | Texto, número, texto | `400` y `404` |
-| `errores` | Lista de `{campo, mensaje}` | `400`; vacía si el JSON no se puede leer |
-| `codigoResultado` | Texto, siempre `R99` | `404` |
+| `title`, `status`, `detail` | Texto, número, texto | Todos los errores |
+| `errores` | Lista de `{campo, mensaje}` | `400`; vacía si el JSON no se puede leer (C-17) |
+| `codigoResultado` | Texto, siempre `R99` | Solo el `404` de una simulación inexistente |
 
 ### 10.5 Ejemplos
 
@@ -520,6 +525,10 @@ Característica: Contrato REST de simulaciones
       | motivo          | ausente                   |
       | motivo          | igual a null              |
       | motivo          | igual a "VIV"             |
+      | motivo          | igual a "\u0000"          |
+      | motivo          | igual a "\ud83d"          |
+      | saldoDisponible | igual a "1000"            |
+      | montoSolicitado | igual a 1E+999999999      |
       | saldoDisponible | igual a null              |
       | montoSolicitado | igual a "abc"             |
       | fechaRadicacion | igual a "2026-02-30"      |
@@ -569,6 +578,23 @@ Característica: Contrato REST de simulaciones
     Entonces la respuesta es 400
     Y no se guarda ninguna simulación
 
+  Esquema del escenario: JSON legible pero irregular (C-17)
+    Dado la petición base con <irregularidad>
+    Cuando se envía el POST
+    Entonces la respuesta es <http>
+
+    Ejemplos:
+      | irregularidad                 | http |
+      | un campo desconocido          | 201  |
+      | "montoSolicitado" repetido    | 400  |
+      | texto después del JSON        | 400  |
+
+  Escenario: Error inesperado (C-15)
+    Dado que la base de datos falla al guardar
+    Cuando se envía la petición base
+    Entonces la respuesta es 500 con un mensaje genérico
+    Y ni la respuesta ni los logs contienen SQL, montos o datos de la solicitud
+
   @RN-10
   Escenario: La matrícula es obligatoria en educación
     Dado la petición base con motivo "ED" y sin "valorMatricula"
@@ -599,7 +625,7 @@ Característica: Contrato REST de simulaciones
 
 ### 10.7 Decisiones del contrato
 
-Son decisiones técnicas ya confirmadas, no preguntas al negocio.
+Son decisiones técnicas ya confirmadas, no preguntas al negocio. C-14 a C-17 las tomó el responsable del repositorio, Eduardo Pacheco, el 2026-12-26.
 
 | # | Punto | Decisión | Motivo |
 |---|---|---|---|
@@ -616,3 +642,7 @@ Son decisiones técnicas ya confirmadas, no preguntas al negocio.
 | **C-11** | `1000.0` en un campo sin decimales | Se acepta | Su valor es entero y no se pierde nada |
 | **C-12** | Datos que se guardan | La entrada y el resultado. El `GET` solo devuelve el resultado (C-7) y la entrada no se escribe en los logs. **Sin definir:** el plazo de conservación y quién accede a los datos de entrada (sección 9) | Permite explicar cada resultado y ubicar las simulaciones afectadas por P1 a P3. `RETCESPF` también tiene ambos en el mismo registro |
 | **C-13** | Fecha y hora de creación | La base de datos la asigna al guardar. No interviene en ninguna regla y el `GET` no la devuelve | El RPG no la tiene. Hará falta para aplicar un plazo de conservación y para saber qué simulaciones son anteriores a un cambio de regla |
+| **C-14** | `motivo` con `U+0000` o con medio carácter (surrogate suelto) | `400`, sin guardar. Es un error de formato, anterior a `R04` y `R01` | PostgreSQL no guarda `U+0000`, y medio carácter no es texto UTF-8 válido. Sin esto, el rechazo `R01` no se podría guardar |
+| **C-15** | Error inesperado | `500` con un mensaje genérico. En los logs quedan el tipo de excepción y las líneas de código, nunca los mensajes | Los mensajes pueden contener SQL o datos de la solicitud |
+| **C-16** | Errores HTTP ajenos a una simulación | `404`, `405`, `406` y `415` con el formato de 10.4 y sin `R99`. Un `406` se responde sin simular ni guardar | `R99` significa solo "simulación inexistente" |
+| **C-17** | JSON legible pero irregular | Un campo desconocido, incluido `id`, se ignora. Un campo repetido, texto después del JSON o un cuerpo que no es un objeto dan `400` con `errores` vacía | Con un campo repetido no se sabe qué valor cuenta |
