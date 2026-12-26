@@ -37,6 +37,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R4 | **Los dos** vimos la inyección SQL, la credencial, el usuario suplantable, los datos personales en el log, el dinero en `double` y la prueba desactivada. **Solo yo:** el id de simulación "N/A" y la falta de contexto para investigar. **Solo Claude Code:** no se audita ninguna simulación, el choque de migraciones V2, el total que no es diario y los endpoints fuera de la spec | El chat también me dio la pista del choque de V2. La dependencia de `application` hacia `infrastructure` no cuenta como hallazgo mío: la había visto en un comentario ajeno |
 | R4 | Dictamen: solicitar cambios. `double` baja de Crítico a Alto; el usuario suplantable y el log quedan en Crítico; `SELECT *` y la zona horaria son mejoras | Hoy los montos son pesos enteros. Suplantar al usuario anula la auditoría, y el log expone documentos |
 | R4 | Aprobé los 10 comentarios y autoricé publicarlos en una sola [revisión](https://github.com/dcorrealhub/pruebaTecnicaCIS/pull/1#pullrequestreview-6517140156) con mi cuenta | Los leí antes de publicarlos. Se comprobó que las líneas existían en el diff y que la contraseña no aparecía |
+| R4 | Pedí la revisión de `revisor-paridad` **después** de publicar los comentarios. Resultado: `RECHAZADO` por el dinero en `double`, las pruebas, una consulta que escribe y la falta de evidencia de ejecución | El enunciado la pedía y se me había pasado. Confirmó los hallazgos 1 a 9 y añadió detalles menores; no cambia el dictamen ni los comentarios |
 
 ## Salidas de la IA que rechacé
 
@@ -95,6 +96,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - No confirmó la deducción de datos mediante `orden`: falló con la condición cierta y con la falsa, así que la prueba no distinguía los casos.
 - No se compiló el PR ni se probó en PostgreSQL o por HTTP. El `500` ante entradas inválidas se deduce del código.
 - No se comprobó si la credencial sigue vigente ni si hay un gateway que autentique antes del servicio.
+- `revisor-paridad` no revisa seguridad: sus criterios son de paridad, dinero, pruebas y arquitectura. Lo que mencionó de seguridad no equivale a una revisión. Solo lee, y vio títulos de commits recientes, aunque no los informes anteriores.
 
 ## Prompts o patrones que funcionaron
 

@@ -6,7 +6,7 @@
 
 ## Cómo se revisó
 
-- Primero revisé el diff por mi cuenta. Después lo revisó Claude Code, sin ver mi informe, y comparamos los dos.
+- **Orden real:** primero revisé el diff por mi cuenta. Después lo revisó Claude Code, sin ver mi informe, comparamos los dos y publiqué los comentarios. El subagente `revisor-paridad` se ejecutó **después de publicar**, porque ese paso se me había pasado. Su resultado está en una sección aparte y no cambió los comentarios.
 - **Comentario ajeno:** antes de revisar vi en GitHub un comentario de otra persona sobre la dependencia de `application` hacia `infrastructure` (`ConsultarAuditoriaHandler.java:4`). No cuenta como hallazgo mío.
 - **Migraciones V2:** el choque lo encontró Claude Code, y el chat también me dio la pista.
 - **Uso del chat:** me ayudó a cruzar los dos informes y resumió el mío para pasárselo a Claude Code.
@@ -51,6 +51,26 @@
 - **Entregar datos sin dejar registro en `/consultas`:** descartado. Si el registro falla, la petición falla.
 - **Deducir datos con una condición en `orden`:** no confirmado. Falló igual con la condición cierta y con la falsa. No cambia el hallazgo 1, ya probado por otras vías.
 - **Falsificar líneas del log con saltos de línea:** no se probó y no se cuenta como hallazgo.
+
+## Revisión posterior del subagente `revisor-paridad`
+
+**Veredicto del subagente: `RECHAZADO`**, por cuatro de sus criterios: dinero en `double` (5), prueba desactivada y falta de pruebas (7), una consulta que escribe (8) y falta de evidencia de ejecución (9).
+
+- **Alcance:** dinero, arquitectura, pruebas, reglas de la spec y compatibilidad con mi rama. **No es una revisión de seguridad:** sus criterios no la cubren. Mencionó la inyección, la credencial, los logs y el acceso como observaciones, pero eso no garantiza que haya buscado todo.
+- **Independencia:** no recibió los hallazgos anteriores y declaró no haber abierto `reviews/`, `sessions/` ni `AI_LOG.md`. Sí vio títulos de commits recientes, entre ellos el de esta revisión.
+- **Límite:** solo leyó. No hubo compilación ni pruebas del PR.
+
+**Confirma** los hallazgos 1 a 9 y, de los medios, la validación, el campo sin uso, el total "diario", la arquitectura y CQRS, y el esquema y contrato. También confirma la mejora de la zona horaria.
+
+**Nuevo:**
+- `application-dev.yml:4-6`: el perfil `dev` ignora `DB_USER` y `DB_PASSWORD`, pero `ComprobacionCredenciales`, de mi rama, seguiría exigiéndolas para arrancar.
+- `AuditoriaJdbcRepository.java:42`: un monto nulo se leería como 0 sin avisar.
+- `ConsultarAuditoriaHandler.java:11` y `AuditoriaJdbcRepository.java:9`: los objetos se crean con anotaciones de Spring, no en `infrastructure.config`.
+- **Alternativa de diseño:** `simulacion_retiro`, de mi rama, ya guarda entrada, resultado y fecha. Quizá baste con leerla mediante un puerto, sin crear otra tabla.
+
+**Descartado:** contar como defecto que el JSON muestre `9.8798321E7`. Es un número válido; el problema es usar `double`, ya recogido en el hallazgo 6.
+
+**Diferencia de severidad:** que la consulta escriba es motivo de rechazo para el subagente y aquí figura como Medio. No está en los comentarios publicados. No cambia la decisión.
 
 ## Para aprobar
 
