@@ -15,7 +15,7 @@ Las citas `L` son líneas de `RETCES01.rpgle`; las `DDS L`, de `RETCESPF.dds`; l
 **Incluye**
 - Reproducir el resultado actual de RETCES01: código, monto aprobado y fecha de valoración.
 - Los motivos `VI` (vivienda) y `ED` (educación).
-- Guardar el resultado de la simulación, también cuando se rechaza.
+- Guardar la simulación, con sus datos de entrada y su resultado, también cuando se rechaza (C-12).
 - Exponer la simulación y su consulta por REST (sección 10).
 
 **No incluye**
@@ -308,6 +308,7 @@ Para estos comportamientos la única evidencia es la lectura del RPG, que no se 
 
 - **Antigüedad:** ¿"mínimo un año" se cuenta por meses de calendario o de fecha a fecha? Afecta a 5 casos (CT-4).
 - **Calamidad (`CA`):** ¿ya hay concepto de Jurídica? El RPG dice "NO ACTIVAR" (L153) y el documento, "En evaluación" (§2). Mientras tanto responde `R01`: C083, C113 y C123.
+- **Datos de entrada guardados (C-12):** ¿cuánto tiempo se conservan y quién puede acceder a ellos? Son datos financieros y ninguna fuente lo define.
 
 ## 10. Contrato REST
 
@@ -613,3 +614,4 @@ Son decisiones técnicas ya confirmadas, no preguntas al negocio.
 | **C-9** | Año `0000` en cualquiera de las fechas | `400`, sin guardar. Es un error de formato, anterior a las reglas | La fecha del RPG empieza en el año 0001; Java sí aceptaría el 0000 |
 | **C-10** | `motivo` vacío (`""`) | `201` con `R01`. Ausente o `null`, `400` | Un texto vacío cabe en `SOMOTIVO` y el RPG lo rechazaría en L71-74 |
 | **C-11** | `1000.0` en un campo sin decimales | Se acepta | Su valor es entero y no se pierde nada |
+| **C-12** | Datos que se guardan | La entrada y el resultado. El `GET` solo devuelve el resultado (C-7) y la entrada no se escribe en los logs. **Sin definir:** el plazo de conservación y quién accede a los datos de entrada (sección 9) | Permite explicar cada resultado y ubicar las simulaciones afectadas por P1 a P3. `RETCESPF` también tiene ambos en el mismo registro |

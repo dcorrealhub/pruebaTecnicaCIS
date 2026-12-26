@@ -17,6 +17,10 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R3 | Precisé que C-3 se comprueba en RN-05: un neto que no cabe va antes que `R02`. C-8 va después de los cuatro rechazos | La lista propuesta no aclaraba el orden de C-3 frente a `R02`. Hay una prueba para cada orden |
 | R3 | La prueba de paridad solo admite las diferencias de la tabla "Diferencias aprobadas" de `reports/paridad.md` | Nombrar un caso en otra parte del reporte no debe ocultar una diferencia |
 | R3 | `R99` no está en los códigos de la simulación, y el dominio siempre recibe una matrícula | `R99` solo aplica a la consulta; la matrícula ausente se resuelve en la API |
+| R3 | Se guardan la entrada y el resultado (C-12). El plazo de conservación y el acceso quedan como pendientes del negocio | Permite explicar cada monto y ubicar los casos de P1 a P3. No hay fuente para fijar un plazo y no quise inventarlo |
+| R3 | Pedí que el `toString` de `SolicitudRetiro` y `Simulacion` no muestre datos financieros, con una prueba. Después lo extendí a `ResultadoSimulacion` y `SimulacionConsultada` | Un log accidental los expondría: un `record` muestra todos sus campos por defecto |
+| R3 | Un puerto de escritura y otro de lectura, cada uno con su modelo, sobre la misma tabla | Separa CQRS en el código sin cambiar las dependencias de `CLAUDE.md` |
+| R3 | El handler del comando genera el UUID; la consulta de un id inexistente devuelve vacío y la API lo convertirá en `R99` | El caso de uso no depende de la base de datos para tener el id, y no encontrar un id no es un fallo |
 
 ## Salidas de la IA que rechacé
 

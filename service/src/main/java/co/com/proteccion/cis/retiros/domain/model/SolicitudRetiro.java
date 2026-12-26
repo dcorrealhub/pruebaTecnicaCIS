@@ -31,4 +31,10 @@ public record SolicitudRetiro(
         return (fechaRadicacion.getYear() - fechaAfiliacion.getYear()) * 12
                 + (fechaRadicacion.getMonthValue() - fechaAfiliacion.getMonthValue());
     }
+
+    /** No muestra ningún dato: un log accidental expondría información financiera. */
+    @Override
+    public String toString() {
+        return "SolicitudRetiro[datos omitidos]";
+    }
 }

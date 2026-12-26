@@ -10,4 +10,10 @@ public record ResultadoSimulacion(CodigoResultado codigo, BigDecimal montoAproba
     public static ResultadoSimulacion rechazado(CodigoResultado codigo) {
         return new ResultadoSimulacion(codigo, BigDecimal.ZERO, null);
     }
+
+    /** Solo el código: un log accidental no debe exponer el monto ni la fecha. */
+    @Override
+    public String toString() {
+        return "ResultadoSimulacion[codigo=" + codigo + "]";
+    }
 }
