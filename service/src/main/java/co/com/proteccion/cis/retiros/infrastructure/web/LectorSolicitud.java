@@ -105,13 +105,18 @@ final class LectorSolicitud {
         if (numero.signum() == 0) {
             return BigDecimal.ZERO; // Un cero puede traer un exponente enorme: no se normaliza.
         }
+        String mensaje = decimales == 0
+                ? "Debe tener máximo 13 dígitos enteros y ningún decimal."
+                : "Debe tener máximo 13 dígitos enteros y " + decimales + " decimales.";
         // Se cuentan los dígitos sin expandir el número: 1E+999999999 tiene mil millones de dígitos.
+        // Va antes de quitar ceros, porque con 100E2147483647 stripTrailingZeros() se desborda.
+        long enteros = (long) numero.precision() - numero.scale();
+        if (enteros > MAXIMO_ENTEROS) {
+            return invalido(campo, mensaje);
+        }
         BigDecimal sinCeros = numero.stripTrailingZeros();
-        long enteros = (long) sinCeros.precision() - sinCeros.scale();
-        if (enteros > MAXIMO_ENTEROS || sinCeros.scale() > decimales) {
-            return invalido(campo, decimales == 0
-                    ? "Debe tener máximo 13 dígitos enteros y ningún decimal."
-                    : "Debe tener máximo 13 dígitos enteros y " + decimales + " decimales.");
+        if (sinCeros.scale() > decimales) {
+            return invalido(campo, mensaje);
         }
         // Ya cabe: 1000.0 y 1E3 pasan a 1000 para que POST y GET respondan lo mismo (C-11).
         return sinCeros.setScale(decimales, RoundingMode.UNNECESSARY);

@@ -50,7 +50,7 @@ class LectorSolicitudTest {
     @ParameterizedTest(name = "{0}")
     @DisplayName("Un exponente enorme se rechaza sin expandir el número, en menos de 2 segundos")
     // 1E+99999999 es el caso lento: con más exponente, Java falla enseguida por desbordamiento.
-    @ValueSource(strings = {"1E+99999999", "1E+999999999", "-1E+999999999", "1E-999999999", "1.5E+2147483000"})
+    @ValueSource(strings = {"1E+99999999", "1E+999999999", "-1E+999999999", "1E-999999999", "1.5E+2147483000", "100E2147483647"})
     void exponenteEnorme(String numero) {
         List<String> campos = assertTimeoutPreemptively(LIMITE,
                 () -> camposConError(peticion("ED", numero, numero, numero)));

@@ -51,7 +51,8 @@ public class SimulacionesController {
     /** C-5: un id que no es UUID no existe, así que responde lo mismo que uno inexistente. */
     private static Optional<UUID> uuid(String id) {
         try {
-            return Optional.of(UUID.fromString(id));
+            // fromString completa con ceros los grupos cortos: "1-1-1-1-1" pasaría por un UUID.
+            return Optional.of(UUID.fromString(id)).filter(uuid -> uuid.toString().equalsIgnoreCase(id));
         } catch (IllegalArgumentException error) {
             return Optional.empty();
         }

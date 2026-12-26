@@ -10,8 +10,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import co.com.proteccion.cis.retiros.domain.model.CodigoResultado;
+import co.com.proteccion.cis.retiros.domain.model.ResultadoSimulacion;
+import co.com.proteccion.cis.retiros.domain.model.Simulacion;
+import co.com.proteccion.cis.retiros.domain.model.SolicitudRetiro;
+import co.com.proteccion.cis.retiros.domain.port.RepositorioSimulaciones;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,6 +48,8 @@ abstract class ApiSimulacionesContrato {
 
     @Autowired
     private MockMvc mvc;
+    @Autowired
+    private RepositorioSimulaciones repositorio;
     @Autowired
     private JdbcClient jdbc;
 
@@ -160,7 +171,12 @@ abstract class ApiSimulacionesContrato {
             "valorEmbargos, -1E+999999999",
             "valorMatricula, 1E+999999999",
             "montoSolicitado, 1E+999999999",
-            "montoSolicitado, 1E-999999999"
+            "montoSolicitado, 1E-999999999",
+            // Quitar sus ceros finales desborda la escala de BigDecimal.
+            "saldoDisponible, 100E2147483647",
+            "valorEmbargos, 100E2147483647",
+            "valorMatricula, 100E2147483647",
+            "montoSolicitado, 100E2147483647"
     })
     @Timeout(5)
     void exponenteEnorme(String campo, String numero) throws Exception {
@@ -261,6 +277,28 @@ abstract class ApiSimulacionesContrato {
                           "detail": "No existe una simulación con el id indicado.",
                           "codigoResultado": "R99"
                         }""", true));
+    }
+
+    @Test
+    @DisplayName("RN-01, C-5: un id existente sin el cero inicial de un grupo no es un UUID y responde 404 con R99")
+    void idSinCeroInicial() throws Exception {
+        var solicitud = new SolicitudRetiro(LocalDate.of(2026, 3, 10), "XX", LocalDate.of(2019, 5, 20),
+                BigDecimal.TEN, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ONE);
+        repositorio.guardar(new Simulacion(UUID.fromString("0a7e9b15-02a8-4d0f-8e21-0b93d5a7f6c2"),
+                solicitud, ResultadoSimulacion.rechazado(CodigoResultado.R01)));
+
+        for (String completo : List.of(
+                "0a7e9b15-02a8-4d0f-8e21-0b93d5a7f6c2", "0A7E9B15-02A8-4D0F-8E21-0B93D5A7F6C2")) {
+            mvc.perform(get(RUTA + "/" + completo)).andExpect(status().isOk());
+        }
+        for (String incompleto : List.of(
+                "a7e9b15-02a8-4d0f-8e21-0b93d5a7f6c2",
+                "0a7e9b15-2a8-4d0f-8e21-0b93d5a7f6c2",
+                "0a7e9b15-02a8-4d0f-8e21-b93d5a7f6c2")) {
+            mvc.perform(get(RUTA + "/" + incompleto))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.codigoResultado").value("R99"));
+        }
     }
 
     @Test
