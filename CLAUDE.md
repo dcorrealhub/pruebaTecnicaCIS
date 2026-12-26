@@ -34,6 +34,7 @@ Paquete base: `co.com.proteccion.cis.retiros`, en `service/`.
 |---|---|---|
 | `domain.model` | Entidades, objetos de valor y reglas | Solo Java |
 | `domain.port` | Interfaces que el dominio necesita | `domain.model` |
+| `domain.service` | Cálculo de reglas que usa puertos | `domain.model`, `domain.port` |
 | `application.command` | Casos de uso que escriben | `domain` |
 | `application.query` | Casos de uso que leen | `domain` |
 | `infrastructure.web` | Controladores, DTO y errores HTTP | `application`, `domain` |
@@ -64,6 +65,7 @@ Paquete base: `co.com.proteccion.cis.retiros`, en `service/`.
 - Cada prueba de una regla cita su identificador, por ejemplo `@DisplayName("RN-07: ...")`.
 - Una prueba que falla se investiga. No se borra, desactiva ni debilita para dejarla en verde.
 - Las diferencias de paridad se explican en `reports/paridad.md`; no se fuerza la coincidencia.
+- La prueba de paridad compara los 200 casos y falla si alguno difiere sin estar documentado en `reports/paridad.md`. No basta con escribir el CSV.
 - Cambios de esquema en una migración Flyway nueva. No se edita una ya aplicada.
 - Una dependencia nueva en `pom.xml` se propone y justifica antes de añadirla.
 
@@ -80,6 +82,7 @@ Paquete base: `co.com.proteccion.cis.retiros`, en `service/`.
 
 - Cambios pequeños y fáciles de revisar. Evita scripts largos que editen y comprueben a la vez.
 - Modifica `.claude/` y `.githooks/` solo con la herramienta de edición, nunca con un script o un comando, para que se vea cada diferencia.
+- Un comando que no se pueda leer completo en pantalla se guarda en un archivo temporal, y se da la ruta para revisarlo antes de ejecutarlo.
 - Presenta la evidencia de lo que ejecutaste. Si algo no se probó, dilo.
 - Espera el visto bueno antes de cada commit. No hagas push sin que te lo pidan.
 - Commits con el prefijo del reto: `R2: descripción breve`.
