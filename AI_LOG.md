@@ -24,6 +24,13 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R3 | La base de datos asigna la fecha de creación (C-13), y un importe con decimales de más da error | Hará falta para el plazo de conservación. PostgreSQL redondearía el importe sin avisar |
 | R3 | Las mismas pruebas de persistencia corren en H2 y en un PostgreSQL 16 temporal, sin dependencias nuevas | H2 ocultaba un problema real: PostgreSQL incluía todos los valores de la fila en el mensaje de error. Se corrigió con `logServerErrorDetail: false` |
 | R3 | El servicio se detiene antes de conectarse si `DB_USER` o `DB_PASSWORD` faltan o están vacías, y el mensaje solo nombra la variable | Hallazgo corregido: Claude Code supuso que Spring lo detectaría. Al probarlo vio que enviaba el texto literal `${DB_PASSWORD}` y que solo lo frenaba el rechazo de PostgreSQL |
+| R3 | Arranqué el servicio contra `retiros-db`: aplicó las 2 migraciones y `health` respondió `UP` (parte 3, antes de tener la API) | Comprueba la configuración real con mi `.env`, que Claude Code no lee |
+| R3 | Con la API terminada, arranqué de nuevo el servicio contra `retiros-db`: un `POST` respondió `201` con `A01` y 13500000, y el `GET` devolvió lo mismo. Al repetir el `POST` se creó otra simulación con un id distinto (C-6) | Comprueba a mano la API en un servidor real; las pruebas automáticas usan MockMvc |
+| R3 | Un motivo con `\u0000` responde `400` (C-14). A propuesta de Claude Code, también medio carácter, como `"\ud83d"` | PostgreSQL no lo guarda y habría sido un `500` |
+| R3 | Un error inesperado responde `500` genérico y el log no incluye los mensajes de las excepciones (C-15); los `400` tampoco registran la solicitud | Los mensajes pueden traer SQL y montos |
+| R3 | Los demás errores HTTP conservan su código (C-16), y un JSON con campos repetidos se rechaza (C-17) | Un manejador general los habría convertido en `500`; con un monto repetido no se sabe cuál vale |
+| R3 | Pedí que un número como `1E+999999999` se rechace sin expandirse, con límite de tiempo en la prueba | Una petición mínima podría agotar la memoria o el procesador. El caso realmente lento resultó ser `1E+99999999`, y también se prueba |
+| R3 | Los 200 casos dorados pasan también por el `POST` y el `GET` | La prueba anterior llamaba al dominio y no detectaría un error al leer el JSON |
 
 ## Salidas de la IA que rechacé
 
@@ -61,13 +68,19 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 ## Límites conocidos del servicio (R3)
 
 **Prueba de PostgreSQL**
-- `PersistenciaPostgresTest` **no corre en el commit ni en el CI**: sin `PRUEBA_POSTGRES=true` aparece como omitida. Un cambio que solo falle en PostgreSQL pasaría esos controles; hay que ejecutarla a mano al tocar la persistencia.
-- Resultado real del 2026-12-26, en un contenedor temporal `postgres:16` (16.16): la primera ejecución dio 17 de 20, con 3 fallos porque el error mostraba los datos de la fila. Tras el ajuste del driver, 20 de 20.
+- `PersistenciaPostgresTest` y `ApiPostgresTest` **no corren en el commit ni en el CI**: sin `PRUEBA_POSTGRES=true` aparecen como omitidas. Un cambio que solo falle en PostgreSQL pasaría esos controles; hay que ejecutarlas a mano al tocar la persistencia o la API.
+- Resultado real del 2026-12-26 con la API terminada, tras revisar yo el script, en un contenedor temporal `postgres:16` (16.16): 99 pruebas, 0 fallos y 0 omitidas. Son 79 de la API y 20 de persistencia.
+- Antes, el mismo día y solo con `PersistenciaPostgresTest`, en un contenedor temporal `postgres:16` (16.16): la primera ejecución dio 17 de 20, con 3 fallos porque el error mostraba los datos de la fila. Tras el ajuste del driver, 20 de 20.
 - El ajuste cubre los logs del servicio. El log propio del servidor PostgreSQL se configura aparte y puede seguir mostrando esos datos.
+
+**API**
+- No tiene autenticación y la spec no lo trata: quien alcance el puerto puede simular, y consultar cualquier id que conozca.
+- Los logs se probaron con el nivel por defecto. Con `DEBUG` en Spring podrían aparecer datos de la solicitud.
+- Las pruebas usan MockMvc, no un servidor real: los errores que Tomcat rechaza antes de llegar a Spring no tienen prueba.
 
 ## Prompts o patrones que funcionaron
 
-Los prompts de los Retos 1 y 2 se prepararon con apoyo de Claude (chat).
+Los prompts de los Retos 1, 2 y 3 se prepararon con apoyo de Claude (chat), que además me ayudó a revisar el código y los scripts.
 
 - R1: pedir primero el análisis solo del RPG y su DDS, y después contrastarlo con el documento y los casos dorados.
 - R1: exigir números de línea y separar lo demostrado de lo supuesto. Así pude verificar a mano las líneas 116, 123 y 164-176 del RPG.
