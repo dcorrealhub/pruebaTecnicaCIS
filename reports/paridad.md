@@ -43,11 +43,11 @@ Las solicitudes radicadas después del día 25 se valoran el siguiente día háb
 | C109 | 2025-06-27 | 2025-06-30 | Sagrado Corazón / San Pedro y San Pablo | 2025-07-01 |
 | C115 | 2026-06-26 | 2026-06-29 | San Pedro y San Pablo | 2026-06-30 |
 
-La decisión y sus alternativas están en el [ADR-0001](../docs/adr/0001-desviaciones-del-legado.md). El negocio no la ha confirmado.
+La decisión y sus alternativas están en el [ADR-0001](../docs/adr/0001-desviaciones-del-legado.md). El negocio aún no la ha confirmado: se planteará al panel en la defensa.
 
 ## Donde se conserva el legado aunque el documento diga otra cosa
 
-No hay evidencia de que sean defectos, así que el servicio hace lo mismo que el RPG. Son supuestos del candidato (preguntas P1 y P2 de la [spec](../spec/spec.md), no enviadas).
+No hay evidencia de que sean defectos, así que el servicio hace lo mismo que el RPG. Son supuestos del candidato (preguntas P1 y P2 de la [spec](../spec/spec.md), que se plantearán en la defensa).
 
 | Regla | Servicio y legado | Documento | Si se siguiera el documento |
 | --- | --- | --- | --- |

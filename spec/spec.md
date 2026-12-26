@@ -430,7 +430,7 @@ Característica: Simular un retiro parcial de cesantías
 
 ## 9. Preguntas para el dueño de negocio
 
-**No se enviaron al panel.** Por falta de tiempo y por las festividades, el candidato tomó la mejor decisión posible con la evidencia disponible: código, documento y casos dorados. Son supuestos suyos, no reglas confirmadas por el negocio. Cada regla se cambia en un solo punto del código.
+**Se plantearán al panel en la defensa.** No se enviaron durante el desarrollo, por falta de tiempo y por las festividades. Para no detener la construcción, el candidato ya tomó una decisión en cada punto con la evidencia disponible: código, documento y casos dorados. El servicio funciona con esas decisiones, que aún no están confirmadas por el negocio. Si la respuesta es otra, cada regla se cambia en un solo punto del código.
 
 | # | Pregunta | Decisión | Por qué | Si el negocio dice lo contrario |
 | --- | --- | --- | --- | --- |

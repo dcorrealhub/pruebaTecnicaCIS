@@ -14,7 +14,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R2 | El hook bloquea secretos y pruebas en rojo, y también cambios en `golden/` y `legacy/` | El repositorio es público y el CI avisa de un secreto cuando ya se subió |
 | R2 | Las reglas propias de gitleaks viven junto al hook y no en la raíz | En la raíz las toma el CI, que revisa todas las ramas y quedaría en rojo por un commit del PR del Reto 4. A cambio, el CI no detecta contraseñas simples |
 | R2 | Dejar para el Reto 3 la prueba de generación y revisión de `/migrar-rpg` | **Esas fases quedaron sin probar.** Solo se comprobó que el comando especifica y se detiene a pedir aprobación |
-| R3 | No enviar las 3 preguntas al panel y cerrar las decisiones de R1 como supuestos propios | Por falta de tiempo y por las festividades. Tomé la mejor decisión posible en cada punto con la evidencia disponible: código, documento y casos dorados. El negocio no las confirmó; por eso cada regla se cambia en un solo punto |
+| R3 | Construir con decisiones propias en los 3 puntos dudosos y plantear las preguntas al panel en la defensa | No las envié durante el desarrollo por falta de tiempo y por las festividades. Tomé la mejor decisión posible en cada punto con la evidencia disponible: código, documento y casos dorados. El negocio aún no las confirma; por eso cada regla se cambia en un solo punto |
 
 La IA presentó la evidencia y una recomendación para cada una; en las cuatro de R1 elegí la recomendada. En R2 aprobé el diseño después de una revisión independiente.
 
