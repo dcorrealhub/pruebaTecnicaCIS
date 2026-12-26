@@ -79,6 +79,7 @@ Paquete base: `co.com.proteccion.cis.retiros`, en `service/`.
 ## Forma de trabajo
 
 - Cambios pequeños y fáciles de revisar. Evita scripts largos que editen y comprueben a la vez.
+- Modifica `.claude/` y `.githooks/` solo con la herramienta de edición, nunca con un script o un comando, para que se vea cada diferencia.
 - Presenta la evidencia de lo que ejecutaste. Si algo no se probó, dilo.
 - Espera el visto bueno antes de cada commit. No hagas push sin que te lo pidan.
 - Commits con el prefijo del reto: `R2: descripción breve`.

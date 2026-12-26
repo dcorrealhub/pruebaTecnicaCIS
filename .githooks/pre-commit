@@ -1,0 +1,43 @@
+#!/bin/bash
+# Control principal del commit. Lo ejecuta git, no Claude: por eso vale igual
+# para los commits de Claude Code, de la terminal y del IDE.
+# Se activa una vez por clon: git config core.hooksPath .githooks
+set -euo pipefail
+
+bloquear() { echo "COMMIT BLOQUEADO: $1" >&2; exit 1; }
+
+# --no-renames: mover un archivo fuera de golden/ debe verse como un borrado.
+preparados=$(git -c core.quotePath=false diff --cached --name-only --no-renames)
+hay() { grep -qiE "$1" <<< "$preparados"; }
+
+# 1. golden/ y legacy/ son la evidencia del legado. Si cambian, la paridad no prueba nada.
+if hay '^(golden|legacy)/'; then
+  bloquear "golden/ y legacy/ no se modifican (ver CLAUDE.md)."
+fi
+
+# 2. .env guarda credenciales. .gitignore no basta: "git add -f" lo salta.
+if grep -vE '(^|/)\.env\.example$' <<< "$preparados" | grep -qE '(^|/)\.env(\.|$)'; then
+  bloquear "un archivo .env no se versiona."
+fi
+
+# 3. Un secreto en el historial queda expuesto aunque se borre después.
+#    Si falta gitleaks se bloquea: no revisar no es lo mismo que estar limpio.
+command -v gitleaks >/dev/null || bloquear "falta gitleaks. Instálalo con: brew install gitleaks"
+gitleaks git --pre-commit --staged --redact --no-banner --verbose >&2 \
+  || bloquear "gitleaks encontró un posible secreto o no pudo revisar."
+
+# 4. Pruebas en verde, solo si cambia el servicio: un cambio de documentación no las afecta.
+if hay '^service/'; then
+  command -v mvn >/dev/null || bloquear "falta Maven para ejecutar las pruebas."
+  copia=$(mktemp -d)
+  trap 'rm -rf "$copia"' EXIT
+
+  # Se prueba una copia de lo preparado, no la carpeta de trabajo: así no pasa
+  # un commit al que le falta un "git add".
+  git checkout-index --all --prefix="$copia/"
+  echo "Ejecutando las pruebas de service/..." >&2
+  if ! mvn -B -f "$copia/service/pom.xml" verify > "$copia/mvn.log" 2>&1; then
+    grep -E 'Tests run:|ERROR' "$copia/mvn.log" | head -15 >&2 || true
+    bloquear "mvn verify falló con el contenido preparado."
+  fi
+fi

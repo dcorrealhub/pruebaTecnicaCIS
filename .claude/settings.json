@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/golden/**)",
+      "Edit(/legacy/**)",
+      "Read(/.env)"
+    ],
+    "ask": [
+      "Edit(/.claude/**)",
+      "Edit(/.githooks/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit|Bash",
+        "hooks": [
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/proteger-fuentes.sh || exit 2" }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/vigilar-commit.sh || exit 2" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/proteger-fuentes.sh || exit 2" }
+        ]
+      }
+    ]
+  }
+}
