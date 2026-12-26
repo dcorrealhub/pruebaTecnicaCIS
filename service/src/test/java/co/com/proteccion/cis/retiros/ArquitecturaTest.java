@@ -17,7 +17,7 @@ class ArquitecturaTest {
 
     private static final String BASE = "co.com.proteccion.cis.retiros.";
     private static final Pattern REFERENCIA =
-            Pattern.compile("\\b(?:java|javax|jakarta|org|com|co)(?:\\.[a-z][a-z0-9]*)+\\.[A-Z]\\w*");
+            Pattern.compile("\\b(?:java|javax|jakarta|org|com|co)(?:\\.[a-z][a-z0-9]*)+\\.(?:[A-Z]\\w*|\\*)");
 
     @ParameterizedTest(name = "{0} solo usa java.* y {1}")
     @DisplayName("Capas internas sin framework ni dependencias hacia afuera")
