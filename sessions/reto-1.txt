@@ -1,0 +1,1633 @@
+ ▐▛███▛█   Claude Code v2.1.358
+▝▜██████▀  Opus 5.6 · Claude Pro
+ ▝▝   ▝▝   ~/prueba/retces01
+
+  ✉ You've got mail · a letter from the Claude Code team · /letter to open
+
+❯ Vamos a hacer ingeniería inversa de un programa RPG IV. Lee únicamente        
+  legacy/RETCES01.rpgle y legacy/RETCESPF.dds. No leas docs/, golden/ ni otras  
+  ramas o commits de Git.                                                       
+                                                                                
+  Entrégame:                                                                    
+  1. Qué hace el programa, en lenguaje sencillo para alguien que no sabe RPG.   
+  2. Entradas y salidas, con tipo, longitud y decimales.                        
+  3. Cada regla en el orden exacto en que se ejecuta, citando los números de    
+  línea.                                                                        
+  4. Códigos de resultado y cuándo se produce cada uno.                         
+  5. Comportamientos sospechosos: redondeo o truncamiento, fechas, festivos,    
+  valores fijos y casos límite.                                                 
+                                                                                
+  Separa lo que el código demuestra de lo que supones. No escribas archivos ni  
+  propongas código Java.                                                        
+
+  Read 2 files (ctrl+o to expand)
+
+⏺ Ingeniería inversa de RETCES01
+
+  Leí solo legacy/RETCES01.rpgle y legacy/RETCESPF.dds. No compilé ni ejecuté el
+  programa: todo sale de lectura estática. Las citas L son del RPG y las DDS L,
+  del archivo de datos.
+
+  1. Qué hace
+
+  Recibe el identificador de una solicitud de retiro parcial de cesantías y la
+  busca en un archivo. Luego:
+
+  1. Comprueba que el monto y el motivo sean válidos. El motivo puede ser VI
+     (vivienda) o ED (educación).
+  2. Calcula el saldo menos los embargos y toma el 90 % como máximo retirable.
+  3. Aplica la regla del motivo: vivienda exige 12 meses de antigüedad y
+     educación limita al valor de la matrícula.
+  4. Aprueba el menor valor entre lo solicitado y el tope.
+  5. Asigna una fecha de valoración, guarda el resultado en la misma solicitud y
+     devuelve un código.
+
+  No descuenta el saldo ni registra un pago: solo actualiza la solicitud.
+
+  2. Entradas y salidas
+
+  Parámetros (L23-26)
+
+  ┌───────────┬─────────┬──────────┬──────────┬───────────┐
+  │ Parámetro │   Uso   │   Tipo   │ Longitud │ Decimales │
+  ├───────────┼─────────┼──────────┼──────────┼───────────┤
+  │ pIdSol    │ Entrada │ Carácter │ 10       │ –         │
+  ├───────────┼─────────┼──────────┼──────────┼───────────┤
+  │ pCodRes   │ Salida  │ Carácter │ 3        │ –         │
+  └───────────┴─────────┴──────────┴──────────┴───────────┘
+
+  Campos de entrada de RETCESPF, clave única SOIDSOL (DDS L6, L25)
+
+  ┌──────────┬─────────────┬─────────────┬──────────────┬───────────┬────────┐
+  │  Campo   │ Significado │    Tipo     │   Longitud   │ Decimales │  DDS   │
+  ├──────────┼─────────────┼─────────────┼──────────────┼───────────┼────────┤
+  │ SOIDSOL  │ ID de       │ Carácter    │ 10           │ –         │ L9     │
+  │          │ solicitud   │             │              │           │        │
+  ├──────────┼─────────────┼─────────────┼──────────────┼───────────┼────────┤
+  │ SOFECRAD │ Fecha de    │ Fecha ISO   │ 10           │ –         │ L10-11 │
+  │          │ radicación  │             │ (AAAA-MM-DD) │           │        │
+  ├──────────┼─────────────┼─────────────┼──────────────┼───────────┼────────┤
+  │ SOMOTIVO │ Motivo      │ Carácter    │ 2            │ –         │ L12    │
+  ├──────────┼─────────────┼─────────────┼──────────────┼───────────┼────────┤
+  │ SOFECAFI │ Fecha de    │ Fecha ISO   │ 10           │ –         │ L13-14 │
+  │          │ afiliación  │             │              │           │        │
+  ├──────────┼─────────────┼─────────────┼──────────────┼───────────┼────────┤
+  │ SOSALDO  │ Saldo       │ Decimal     │ 15           │ 2         │ L15    │
+  │          │ disponible  │ empaquetado │              │           │        │
+  ├──────────┼─────────────┼─────────────┼──────────────┼───────────┼────────┤
+  │ SOEMBARG │ Embargos    │ Decimal     │ 15           │ 2         │ L16    │
+  │          │             │ empaquetado │              │           │        │
+  ├──────────┼─────────────┼─────────────┼──────────────┼───────────┼────────┤
+  │ SOMATRIC │ Matrícula   │ Decimal     │ 13           │ 0         │ L17    │
+  │          │ certificada │ empaquetado │              │           │        │
+  ├──────────┼─────────────┼─────────────┼──────────────┼───────────┼────────┤
+  │ SOMONSOL │ Monto       │ Decimal     │ 13           │ 0         │ L18    │
+  │          │ solicitado  │ empaquetado │              │           │        │
+  └──────────┴─────────────┴─────────────┴──────────────┴───────────┴────────┘
+
+  Campos de salida, en el mismo registro
+
+  ┌──────────┬───────────────┬───────────────┬──────────┬───────────┬────────┐
+  │  Campo   │  Significado  │     Tipo      │ Longitud │ Decimales │  DDS   │
+  ├──────────┼───────────────┼───────────────┼──────────┼───────────┼────────┤
+  │ RSCODRES │ Código de     │ Carácter      │ 3        │ –         │ L20    │
+  │          │ resultado     │               │          │           │        │
+  ├──────────┼───────────────┼───────────────┼──────────┼───────────┼────────┤
+  │ RSMONAPR │ Monto         │ Decimal       │ 13       │ 0         │ L21    │
+  │          │ aprobado      │ empaquetado   │          │           │        │
+  ├──────────┼───────────────┼───────────────┼──────────┼───────────┼────────┤
+  │ RSFECVAL │ Fecha de      │ Fecha ISO     │ 10       │ –         │ L22-23 │
+  │          │ valoración    │               │          │           │        │
+  └──────────┴───────────────┴───────────────┴──────────┴───────────┴────────┘
+
+  La longitud incluye los decimales: 15 con 2 son 13 dígitos enteros y 2
+  decimales.
+
+  Variables que afectan el cálculo (L39-45): wNeto es 15,2. wMaxRet, wTope y
+  wMonto son 13,0, es decir, sin centavos.
+
+  3. Reglas en orden de ejecución
+
+  1. Buscar la solicitud (L53-58). Si no existe, devuelve R99 y termina sin
+     grabar.
+  2. Limpiar el resultado en memoria (L60-62). Código en blanco, monto 0 y fecha
+     0001-01-01.
+  3. Validar el monto (L65-68). Si SOMONSOL <= 0, R04 y termina.
+  4. Validar el motivo (L71-74). Si no es exactamente VI ni ED, R01 y termina.
+  5. Calcular el neto (L77 → L116). wNeto = |SOSALDO − SOEMBARG|, en valor
+     absoluto.
+  6. Validar el saldo (L118-121). Si el neto es exactamente 0, R03 y termina.
+  7. Calcular el máximo (L123). wMaxRet = wNeto × 0.90, truncado a pesos
+     enteros.
+  8. Aplicar la regla del motivo (L80-85).
+     - VI (L129-139): meses = (año rad. − año afil.) × 12 + (mes rad. − mes 
+       afil.). Si es menor que 12, R02 y termina. Si no, el tope es wMaxRet.
+     - ED (L144-149): el tope es el menor entre wMaxRet y SOMATRIC. No exige
+       antigüedad.
+  9. Determinar el monto (L88-91). El menor entre lo solicitado y el tope.
+  10. Asignar el código (L93-97). A00 si el monto es igual al solicitado; si no,
+      A01.
+  11. Asignar el monto aprobado (L99).
+  12. Calcular la fecha de valoración (L101-102 → L164-176).
+      - Día de radicación 25 o anterior: la misma fecha (L165), sin comprobar si
+        es hábil.
+      - Día 26 o posterior: empieza en el día siguiente (L168) y avanza mientras
+        sea domingo, sábado o festivo de la tabla (L171-174).
+  13. Grabar y terminar (L104 → L181-186). Actualiza el registro, copia el
+      código a pCodRes y finaliza.
+
+  Todo rechazo salvo R99 pasa por srFin. Su return (L185) termina el programa
+  completo, no solo la subrutina, así que no se evalúan más reglas. La primera 
+  regla que falla gana: R04 → R01 → R03 → R02.
+
+  4. Códigos de resultado
+
+  ┌────────┬─────────────────┬──────────┬────────────┬────────────┬─────────┐
+  │ Código │   Cuándo se     │  Líneas  │   Monto    │   Fecha    │ ¿Graba? │
+  │        │     produce     │          │            │            │         │
+  ├────────┼─────────────────┼──────────┼────────────┼────────────┼─────────┤
+  │        │ Lo solicitado   │          │ El         │            │         │
+  │ A00    │ no supera el    │ L93-94   │ solicitado │ Calculada  │ Sí      │
+  │        │ tope            │          │            │            │         │
+  ├────────┼─────────────────┼──────────┼────────────┼────────────┼─────────┤
+  │        │ El tope es      │          │            │            │         │
+  │ A01    │ menor que lo    │ L95-96   │ El tope    │ Calculada  │ Sí      │
+  │        │ solicitado      │          │            │            │         │
+  ├────────┼─────────────────┼──────────┼────────────┼────────────┼─────────┤
+  │ R01    │ Motivo distinto │ L71-72   │ 0          │ 0001-01-01 │ Sí      │
+  │        │  de VI y ED     │          │            │            │         │
+  ├────────┼─────────────────┼──────────┼────────────┼────────────┼─────────┤
+  │        │ VI con menos de │          │            │            │         │
+  │ R02    │  12 meses       │ L133-134 │ 0          │ 0001-01-01 │ Sí      │
+  │        │ calculados      │          │            │            │         │
+  ├────────┼─────────────────┼──────────┼────────────┼────────────┼─────────┤
+  │        │ Saldo           │          │            │            │         │
+  │ R03    │ exactamente     │ L118-119 │ 0          │ 0001-01-01 │ Sí      │
+  │        │ igual a         │          │            │            │         │
+  │        │ embargos        │          │            │            │         │
+  ├────────┼─────────────────┼──────────┼────────────┼────────────┼─────────┤
+  │        │ Monto           │          │            │            │         │
+  │ R04    │ solicitado cero │ L65-66   │ 0          │ 0001-01-01 │ Sí      │
+  │        │  o negativo     │          │            │            │         │
+  ├────────┼─────────────────┼──────────┼────────────┼────────────┼─────────┤
+  │ R99    │ La solicitud no │ L54-55   │ –          │ –          │ No      │
+  │        │  existe         │          │            │            │         │
+  └────────┴─────────────────┴──────────┴────────────┴────────────┴─────────┘
+
+  5. Comportamientos sospechosos
+
+  Demostrado por el código
+
+  Más graves
+
+  - Embargos mayores que el saldo permiten aprobar dinero (L116). Con saldo
+    1.000.000 y embargos 5.000.000, el neto queda en 4.000.000 y el máximo en
+    3.600.000, más que el propio saldo. Solo la igualdad exacta produce R03.
+  - Los festivos solo cubren 2023 y 2024 (L189-224). Fuera de esos años solo se
+    saltan fines de semana. Una radicación del 2024-12-31 se valora el
+    2025-01-01.
+  - Puede haber "aprobado parcial" por 0 o por un valor negativo.
+    - ED con matrícula 0 da A01 con monto 0 (L146-147).
+    - Una matrícula negativa da A01 con monto negativo. El DDS no declara
+      ninguna validación que la impida.
+    - Un neto entre 0,01 y 1,11 da un máximo de 0 y también A01.
+
+  Redondeo
+
+  - El 90 % se trunca, no se redondea (L123). No hay eval(h) ni %dech. Un neto
+    de 1.000.001,99 da 900.001,791 y queda en 900.001; redondeado sería 900.002.
+
+  Fechas
+
+  - La antigüedad ignora el día (L130-131). Del 2023-01-31 al 2024-01-01 cuenta
+    12 meses y pasa. Del 2023-01-01 al 2023-12-31 cuenta 11 y se rechaza.
+  - El día 25 no supera el corte (L167), porque la comparación es > y no >=.
+  - Hasta el día 25 la valoración puede caer en sábado, domingo o festivo 
+    (L165-167).
+  - Los sábados anteriores al 2000-01-02 no se detectan (L169-171). El residuo
+    sale −1, no 6.
+
+  Valores fijos y código inactivo
+
+  - El 90 %, los 12 meses, el día 25 y los festivos están en el código (L31-34,
+    L188-224). Cambiarlos exige modificar y recompilar.
+  - srCalamidad (L155-157) nunca se invoca. No hay motivo aceptado para
+    calamidad: cualquier otro código da R01.
+
+  Otros casos límite
+
+  - El motivo distingue mayúsculas: vi da R01.
+  - Un embargo negativo aumenta el neto. Con valores extremos de signo opuesto,
+    el resultado puede no caber en wNeto y provocar un error.
+  - Una afiliación posterior a la radicación da R02 en VI, pero en ED no se
+    revisa.
+  - No se comprueba si la solicitud ya fue procesada: cada ejecución sobrescribe
+    el resultado anterior.
+  - No hay manejo explícito de errores, por ejemplo ante un registro bloqueado.
+
+  Lo que supongo, por confirmar
+
+  - %abs probablemente es un parche que ocultó el problema. El comentario
+    (L112-113) dice que evitaba una caída MCH1210, pero wNeto admite negativos,
+    así que el código actual no explica esa caída. Lo esperable sería rechazar
+    con R03, pero es una decisión de negocio.
+  - Los festivos parecen ser los de Colombia. Por mi conocimiento del
+    calendario, los 18 de cada año coinciden. El código no nombra el país.
+  - No sé si estos comportamientos son intencionales: truncar, ignorar el día en
+    la antigüedad, valorar en día no hábil hasta el 25 y no exigir antigüedad
+    en ED.
+  - Un A01 por 0 o negativo parece un defecto, salvo que otro sistema valide
+    antes los datos.
+  - Calamidad debería seguir inactiva, según el comentario "NO ACTIVAR" (L153).
+    No puedo saber si Jurídica ya respondió.
+
+  Lo primero que confirmaría con negocio es qué hacer con embargos mayores que
+  el saldo, los topes de 0 o negativos y los festivos desde 2025.
+
+✻ Worked for 1m 2s · done 12:38 PM
+
+❯ /copy                                                                         
+  ⎿  Copied to clipboard (8777 characters, 130 lines)
+     Also written to /tmp/claude-501/response.md
+
+※ recap: Goal: reverse-engineer the legacy RPG program RETCES01; the full analysis is delivered above, with no files written. Next, confirm with the business how to treat embargoes exceeding the balance, zero or negative approvals, and holidays from 2025 onward. (turn off recaps in /config)
+
+❯ Verifiqué en el código las líneas 116, 123 y 164-176, y coinciden con tu      
+  análisis.                                                                     
+                                                                                
+  Ahora lee docs/reglas-negocio.md, docs/festivos-colombia-2025-2027.csv y      
+  golden/casos.csv. No consultes otras ramas ni commits de Git.                 
+                                                                                
+  1. Compara cada regla del RPG con el documento funcional. Muestra una tabla   
+  con: regla, qué dice el código (línea), qué dice el documento, qué muestran   
+  los casos y si se contradicen.                                                
+  2. Comprueba las reglas del RPG contra los 200 casos ejecutando un script     
+  temporal en /tmp, fuera del repositorio. Reporta cuántos coinciden en código, 
+  monto y fecha, y lista cada diferencia con su ID.                             
+  3. Indica qué comportamientos sospechosos aparecen en los casos y cuáles no   
+  tienen ningún caso que los pruebe.                                            
+  4. Para cada contradicción, propón qué fuente debería mandar y por qué. No la 
+  resuelvas: la decisión es mía.                                                
+                                                                                
+  No modifiques archivos del repositorio. Si algo no se puede demostrar, dilo.  
+
+  Read 3 files (ctrl+o to expand)
+
+⏺ Ejecuto el simulador desde la entrada estándar: como sigo en modo plan, así
+  evito escribir archivos, incluso en /tmp.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Detecté un fallo en mi script: cargó 0 festivos del RPG, porque el texto
+  **CTDATA FES también aparece en el comentario de L47. Lo corrijo y repito la
+  comprobación antes de darla por buena.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Contraste de RETCES01 con el documento y los casos
+
+  Los 200 casos coinciden con el RPG en código, monto y fecha. Pero el RPG
+  contradice el documento o el CSV de festivos en cuatro puntos, y en los cuatro
+  los casos respaldan al RPG. Aplicar a la vez las lecturas alternativas de
+  esos puntos rompería 33 casos.
+
+  1. Comparación regla por regla
+
+  Regla: Embargo mayor que el saldo
+  Código (línea): Valor absoluto; R03 solo si el neto es 0 (L116-121)
+  Documento: El neto nunca es negativo; sin saldo, R03 (§3.4)
+  Casos: 4 casos aprobados como A00
+  ¿Contradicción?: Sí
+  ────────────────────────────────────────
+  Regla: Redondeo del 90 %
+  Código (línea): Trunca (L123)
+  Documento: Al peso más cercano (§4)
+  Casos: 21 casos solo cuadran truncando
+  ¿Contradicción?: Sí
+  ────────────────────────────────────────
+  Regla: Festivos
+  Código (línea): Tabla 2023-2024 (L188-224)
+  Documento: "Siguiente día hábil" (§5); el CSV trae 2025-2027
+  Casos: 5 casos valorados en un festivo del CSV
+  ¿Contradicción?: Sí
+  ────────────────────────────────────────
+  Regla: Antigüedad VI
+  Código (línea): Resta años y meses, sin mirar el día (L130-133)
+  Documento: "Mínimo un año" (§3.1)
+  Casos: 5 casos aprobados sin el año completo
+  ¿Contradicción?: Sí, si "un año" es de fecha a fecha
+  ────────────────────────────────────────
+  Regla: Porcentaje máximo
+  Código (línea): 90 % del neto (L31, L123)
+  Documento: 90 % tras embargos (§3.3)
+  Casos: Coinciden
+  ¿Contradicción?: No
+  ────────────────────────────────────────
+  Regla: Tope ED
+  Código (línea): Menor entre 90 % y matrícula (L145-148)
+  Documento: No superar la matrícula (§3.2)
+  Casos: Coinciden
+  ¿Contradicción?: No
+  ────────────────────────────────────────
+  Regla: Antigüedad ED
+  Código (línea): No se exige (L144-149)
+  Documento: Solo la pide para vivienda (§3.1)
+  Casos: Ningún caso con menos de un año
+  ¿Contradicción?: No
+  ────────────────────────────────────────
+  Regla: Total o parcial
+  Código (línea): A00 / A01 (L93-97)
+  Documento: Igual (§4, §6)
+  Casos: 78 / 109
+  ¿Contradicción?: No
+  ────────────────────────────────────────
+  Regla: Corte del día 25
+  Código (línea): Solo si el día es mayor que 25 (L167)
+  Documento: "Después del día 25" (§5)
+  Casos: 7 casos del día 25 y 10 del 26
+  ¿Contradicción?: No
+  ────────────────────────────────────────
+  Regla: Radicación hasta el 25
+  Código (línea): Mismo día, aunque no sea hábil (L165)
+  Documento: "El mismo día" (§5)
+  Casos: 50 casos en fin de semana o festivo
+  ¿Contradicción?: No
+  ────────────────────────────────────────
+  Regla: Motivo no válido
+  Código (línea): Todo salvo VI/ED es R01 (L71-74)
+  Documento: Cualquier otro, R01 (§2)
+  Casos: 6 casos
+  ¿Contradicción?: No
+  ────────────────────────────────────────
+  Regla: Calamidad CA
+  Código (línea): R01; subrutina inactiva (L155)
+  Documento: "En evaluación" (§2), sin decir cómo responder
+  Casos: 3 casos R01: C083, C113, C123
+  ¿Contradicción?: Ambiguo
+  ────────────────────────────────────────
+  Regla: Monto ≤ 0
+  Código (línea): R04 (L65-68)
+  Documento: No menciona R04
+  Casos: C065, C096 (0) y C105 (−50.000)
+  ¿Contradicción?: Omisión
+  ────────────────────────────────────────
+  Regla: Solicitud inexistente
+  Código (línea): R99 (L54-58)
+  Documento: No menciona R99
+  Casos: Sin casos
+  ¿Contradicción?: Omisión
+  ────────────────────────────────────────
+  Regla: Fecha en rechazos
+  Código (línea): 0001-01-01 (L62)
+  Documento: No lo define
+  Casos: Vacía en los 13 rechazos
+  ¿Contradicción?: Diferencia de representación
+
+  2. Prueba con los 200 casos
+
+  ┌──────────┬──────────────────────────────────────────────────┐
+  │  Campo   │                    Coinciden                     │
+  ├──────────┼──────────────────────────────────────────────────┤
+  │ Código   │ 200/200                                          │
+  ├──────────┼──────────────────────────────────────────────────┤
+  │ Monto    │ 200/200                                          │
+  ├──────────┼──────────────────────────────────────────────────┤
+  │ Fecha    │ 200/200, tratando la fecha vacía como 0001-01-01 │
+  ├──────────┼──────────────────────────────────────────────────┤
+  │ Los tres │ 200/200                                          │
+  └──────────┴──────────────────────────────────────────────────┘
+
+  Con comparación literal, la fecha coincide en 187. Las 13 diferencias son los
+  rechazos, donde el CSV la deja vacía: C023, C041, C052, C065, C083, C090,
+  C096, C105, C113, C123, C162, C181 y C184. No puedo demostrar si es una
+  conversión intencional.
+
+  Casos que cambiarían con cada lectura alternativa:
+
+  ┌──────────────────┬───────┬──────────────────────────────────────────────┐
+  │     Lectura      │ Casos │                     IDs                      │
+  ├──────────────────┼───────┼──────────────────────────────────────────────┤
+  │ Redondear al más │       │ C001, C005, C012, C015, C018, C043, C051,    │
+  │  cercano (+1     │ 21    │ C055, C064, C066, C078, C082, C086, C094,    │
+  │ peso)            │       │ C099, C122, C128, C140, C165, C195, C197     │
+  ├──────────────────┼───────┼──────────────────────────────────────────────┤
+  │ Embargo mayor    │ 4     │ C034, C061, C170, C188                       │
+  │ que saldo da R03 │       │                                              │
+  ├──────────────────┼───────┼──────────────────────────────────────────────┤
+  │ Usar los         │ 5     │ C024, C030, C080, C109, C115                 │
+  │ festivos del CSV │       │                                              │
+  ├──────────────────┼───────┼──────────────────────────────────────────────┤
+  │ Exigir el año    │       │                                              │
+  │ completo (daría  │ 5     │ C014, C018, C078, C132, C134                 │
+  │ R02)             │       │                                              │
+  ├──────────────────┼───────┼──────────────────────────────────────────────┤
+  │ Todas a la vez   │ 33    │ C018 y C078 aparecen en dos grupos           │
+  └──────────────────┴───────┴──────────────────────────────────────────────┘
+
+  En los festivos cambia la fecha:
+
+  ┌───────────┬──────────────────────────────┬──────────────────────────────┐
+  │   Caso    │ Fecha esperada en el CSV de  │   Fecha con los festivos     │
+  │           │            casos             │          oficiales           │
+  ├───────────┼──────────────────────────────┼──────────────────────────────┤
+  │ C024      │ 2026-05-01                   │ 2026-05-04                   │
+  ├───────────┼──────────────────────────────┼──────────────────────────────┤
+  │ C030,     │ 2026-06-29                   │ 2026-06-30                   │
+  │ C115      │                              │                              │
+  ├───────────┼──────────────────────────────┼──────────────────────────────┤
+  │ C080      │ 2026-11-02                   │ 2026-11-03                   │
+  ├───────────┼──────────────────────────────┼──────────────────────────────┤
+  │ C109      │ 2025-06-30                   │ 2025-07-01                   │
+  └───────────┴──────────────────────────────┴──────────────────────────────┘
+
+  Límites de la prueba
+  - Simulé las reglas en Python; no ejecuté el RPG real en IBM i.
+  - No creé el script en /tmp: seguía en modo plan y lo ejecuté desde la entrada
+    estándar. No quedó archivo, y el repositorio no cambió.
+  - Mi primera ejecución no cargó los festivos del RPG. Lo corregí y la repetí:
+    estos resultados usan los 36.
+
+  3. Cobertura de los comportamientos sospechosos
+
+  Aparecen en los casos
+  - Embargo mayor que saldo: 4.
+  - Truncamiento distinguible del redondeo: 21.
+  - Festivos ausentes de la tabla: 5.
+  - Antigüedad que ignora el día: 5.
+  - Valoración en día no hábil hasta el 25: 50.
+
+  Ningún caso los prueba
+  - R03: no hay saldo igual a embargos ni ningún resultado R03.
+  - R99.
+  - Aprobación por 0 o por monto negativo: ED con matrícula ≤ 0, o neto de hasta
+    1,11.
+  - Monto solicitado exactamente igual al tope.
+  - Saldos, embargos o matrículas negativos, y desbordamientos.
+  - ED con menos de un año de afiliación, o afiliación posterior a la
+    radicación.
+  - Orden de las validaciones: ningún caso incumple dos a la vez.
+  - Festivos de la propia tabla del RPG y fechas anteriores a 2000: las
+    radicaciones van del 2025-02-06 al 2026-11-25.
+  - Motivo en minúsculas, reproceso y registros bloqueados.
+
+  4. Qué fuente debería mandar
+
+  Son propuestas; la decisión es tuya.
+
+  Contradicción: Embargo mayor que saldo
+  Propuesta: Documento
+  Por qué: Es explícito, y el código aprueba dinero sin saldo neto. El
+    comentario (L112-113) presenta %abs como arreglo de una caída, no como
+    regla.
+  Casos afectados: 4
+  ────────────────────────────────────────
+  Contradicción: Festivos
+  Propuesta: CSV de festivos
+  Por qué: El documento pide un día hábil y la tabla está vencida. Las 53
+    fechas del CSV coinciden con el cálculo del calendario colombiano.
+  Casos afectados: 5
+  ────────────────────────────────────────
+  Contradicción: Redondeo
+  Propuesta: RPG y casos, de forma provisional
+  Por qué: El documento es explícito, pero 21 casos fijan el truncamiento y la
+    diferencia es de 1 peso. Es la menos clara: si el documento es normativo,
+    debe mandar él.
+  Casos afectados: 0 (21 si manda el documento)
+  ────────────────────────────────────────
+  Contradicción: Antigüedad
+  Propuesta: RPG y casos, hasta que negocio la aclare
+  Por qué: "Un año" no define cómo contar, y 5 casos respaldan el cálculo por
+    meses.
+  Casos afectados: 0 (5 si se exige el año completo)
+
+  Los casos no son una prueba independiente de que la regla sea correcta.
+  Coinciden con el RPG incluso en lo que parece defecto, lo que sugiere que se
+  generaron a partir de él, aunque no puedo demostrarlo. El documento tampoco es
+  infalible: se revisó por última vez en 2016 y omite R04 y R99.
+
+  Necesito que decidas:
+  1. ¿Qué fuente manda en cada una de las cuatro contradicciones?
+  2. Si alguna se aparta de los casos, ¿se corrige el valor esperado o se
+     documenta como diferencia aceptada?
+  3. ¿La fecha de un rechazo debe quedar vacía o como 0001-01-01?
+
+✻ Churned for 1m 19s · done 12:54 PM
+
+※ recap: Reverse-engineering RETCES01 against its functional document: all 200 cases match the RPG. Next, you decide which source wins on embargoes exceeding balance, holidays, rounding and seniority, plus expected-value handling and rejection dates; see my last message above. (turn off recaps in /config)
+
+❯ Mis decisiones:                                                               
+  1. En las cuatro contradicciones mandan, de forma provisional, el RPG y los   
+  casos dorados. Primero migro el proceso como funciona hoy (AS-IS); los        
+  cambios de reglas los aprueba el dueño del proceso.                           
+  2. golden/ y legacy/ no se modifican. Si el negocio aprueba un cambio, la     
+  diferencia se documenta con sus IDs.                                          
+  3. La fecha de un rechazo queda vacía (null).                                 
+                                                                                
+  Escribe spec/spec.md con: alcance, reglas numeradas RN-01 en adelante en      
+  orden de ejecución y con su línea del RPG, modelo de datos, códigos de        
+  resultado, casos borde, criterios de aceptación en Gherkin, contradicciones   
+  con la fuente que manda y por qué, y casos sin cobertura.                     
+                                                                                
+  Incluye tres preguntas al negocio: embargo mayor que el saldo, calendario de  
+  festivos 2025-2027 y truncamiento o redondeo. Deja antigüedad y calamidad     
+  como pendientes adicionales.                                                  
+                                                                                
+  Escribe también docs/adr/0001-fuente-de-verdad.md, corto: contexto, decisión, 
+  alternativas y consecuencias. Aclara que aprobar dinero con embargos mayores  
+  que el saldo es un riesgo conocido y no debe salir a producción sin           
+  respuesta.                                                                    
+                                                                                
+  No escribas código Java ni hagas commit. No consultes otras ramas ni commits. 
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ El README puede fijar requisitos para la especificación, así que lo reviso
+  antes de escribir.
+
+  Read 2 files (ctrl+o to expand)
+
+⏺ Write(spec/spec.md)
+  ⎿  Wrote 291 lines to spec/spec.md
+      1 # Especificación: simulación de retiro parcial de cesantías (RETC
+        ES01)
+      2 
+      3 | | |
+      4 |---|---|
+      5 | Estado | AS-IS, con preguntas de negocio abiertas (sección 9) |
+      6 | Fuente que manda | RPG y casos dorados, de forma provisional ([
+        ADR 0001](../docs/adr/0001-fuente-de-verdad.md)) |
+      7 | Fuentes | `legacy/RETCES01.rpgle`, `legacy/RETCESPF.dds`, `docs
+        /reglas-negocio.md`, `docs/festivos-colombia-2025-2027.csv`, `gol
+     … +285 lines (~14 KB) (ctrl+o to expand)
+
+⏺ Write(docs/adr/0001-fuente-de-verdad.md)
+  ⎿  Wrote 29 lines to docs/adr/0001-fuente-de-verdad.md
+       1 # ADR 0001: Fuente de verdad para migrar RETCES01
+       2 
+       3 - **Estado:** aceptada, provisional hasta que responda el dueño
+         del proceso
+       4 - **Fecha:** 2026-12-26
+       5 
+       6 ## Contexto
+       7 
+       8 El RPG y los 200 casos dorados coinciden entre sí, pero contradi
+         cen al documento funcional o al calendario de festivos en cuatro
+     … +22 lines (~2 KB) (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Escribí spec/spec.md y docs/adr/0001-fuente-de-verdad.md. No hice commit ni
+  toqué golden/ o legacy/, y tampoco hay código Java.
+
+  spec/spec.md
+  - Tiene 15 reglas, de RN-01 a RN-15, en orden de ejecución y con su línea del
+    RPG.
+  - Incluye todas las secciones que pediste. Las cuatro contradicciones (CT-1 a
+    CT-4) llevan la fuente que manda, el porqué y los IDs afectados.
+  - P1 es el embargo mayor que el saldo, P2 los festivos y P3 truncar o
+    redondear. Antigüedad y calamidad quedan como pendientes.
+  - Los escenarios Gherkin sin caso dorado llevan @sin-cobertura: su única
+    evidencia es la lectura del RPG.
+
+  ADR 0001
+  - Recoge tus tres decisiones, las alternativas y las consecuencias.
+  - El riesgo del embargo aparece como "no apto para producción" hasta que se
+    responda P1. La especificación lo repite al inicio.
+
+  Comprobaciones: con un script confirmé que todos los IDs citados existen, que
+  los grupos suman 4, 5, 21 y 5 (33 casos distintos) y que las líneas citadas en
+  las reglas corresponden al RPG. No ejecuté los escenarios Gherkin.
+
+  Corrección a mi respuesta anterior: dije que no podía demostrar el origen de
+  los casos dorados. Esta vez leí README.md, que dice que contienen "la salida
+  que produce hoy el legado". Lo añadí a la especificación: prueban paridad, no
+  que la regla sea correcta.
+
+  Quedan dos puntos por definir antes de construir, porque el README pide un
+  POST y un GET, y la especificación aún no los cubre:
+  1. R99: el RPG busca una solicitud ya guardada. Si el POST recibe todos los
+     datos, R99 solo tendría sentido en el GET.
+  2. Monto ≤ 0 y motivo no válido: para mantener la paridad deben devolver R04 y
+     R01 como resultado de negocio. Una validación de entrada que responda HTTP
+     400 lo impediría.
+
+✻ Worked for 1m 20s · done 1:04 PM
+
+❯ Decisiones sobre los dos puntos:                                              
+  1. R99 solo aplica al GET, cuando el id no existe, con HTTP 404. El POST      
+  recibe todos los datos y no busca una solicitud previa.                       
+  2. Monto <= 0 y motivo no válido son rechazos de negocio: devuelven R04 y R01 
+  como resultado y la simulación se guarda. HTTP 400 queda solo para            
+  peticiones mal formadas: campos obligatorios ausentes, tipos o fechas         
+  inválidos, o números que no caben en el campo del legado.                     
+                                                                                
+  Agrega a spec/spec.md una sección de contrato REST para POST                  
+  /api/v1/retiros-parciales/simulaciones y GET                                  
+  /api/v1/retiros-parciales/simulaciones/{id}: campos, ejemplos JSON con datos  
+  sintéticos, códigos HTTP y criterios Gherkin. Revisa en golden/casos.csv cómo 
+  llega la matrícula en los casos VI y dime si debe ser opcional.               
+                                                                                
+  Verifica que el resto de la especificación quede coherente. No escribas       
+  código Java ni hagas commit.                                                  
+
+  Ran 3 shell commands, did not run 1 other call (ctrl+o to expand)
+  ⎿  $ python3 -I - <<'EOF'
+     f='spec/spec.md';s=open(f).read()…
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ No ejecutes ese script largo: no puedo revisarlo. Haz los cambios de          
+  spec/spec.md con tu herramienta de edición, para que yo vea cada diferencia   
+  antes de aceptarla. Para las comprobaciones, usa comandos cortos de solo      
+  lectura.                                                                      
+
+⏺ Tienes razón: el script juntaba demasiados cambios, pero no se ejecutó, así
+  que spec.md no cambió. Hago primero ajustes pequeños de coherencia y luego
+  agrego la sección REST por partes. · summary
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 2 lines, removed 1 line
+      15  **Incluye**
+      16  - Reproducir el resultado actual de RETCES01: código, monto apr
+          obado y fecha de valoración.
+      17  - Los motivos `VI` (vivienda) y `ED` (educación).
+      18 -- Guardar el resultado de la simulación.                       
+      18 +- Guardar el resultado de la simulación, también cuando se rech
+         +aza.                                                           
+      19 +- Exponer la simulación y su consulta por REST (sección 10).   
+      20 
+      21  **No incluye**
+      22  - Cambiar reglas de negocio. Los cambios los aprueba el dueño d
+          el proceso.
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 8 lines, removed 1 line
+      24  - Descontar saldo, pagar o radicar la solicitud formal.
+      25  - Modificar `legacy/` o `golden/`.
+      26 
+      27 -**Única diferencia deliberada con el RPG:** la fecha de un rech
+         -azo es `null`, no `0001-01-01`. Coincide con los casos dorados,
+         - que la traen vacía.                                           
+      27 +**Diferencias deliberadas con el RPG.** Ninguna cambia las regl
+         +as de cálculo:                                                 
+      28 
+      29 +| Tema | RPG | Servicio |                                      
+      30 +|---|---|---|                                                  
+      31 +| Fecha de un rechazo | `0001-01-01` (L62) | `null`; los casos 
+         +dorados la traen vacía |                                       
+      32 +| Origen de los datos | Busca una solicitud ya guardada (L53) |
+         + El `POST` recibe todos los datos y no busca una solicitud prev
+         +ia |                                                           
+      33 +| `R99` | Al simular una solicitud inexistente (L54-58) | Solo 
+         +en el `GET`, cuando el id no existe |                          
+      34 +| Repetición | Sobrescribe el resultado anterior (L182) | Cada 
+         +`POST` válido crea una simulación nueva |                      
+      35 +                                                               
+      36  ## 2. Reglas de negocio, en orden de ejecución
+      37 
+      38  La primera regla que rechaza termina el proceso. La precedencia
+           es `R99 → R04 → R01 → R03 → R02`.
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line, removed 1 line
+      35 
+      36  ## 2. Reglas de negocio, en orden de ejecución
+      37 
+      38 -La primera regla que rechaza termina el proceso. La precedencia
+         - es `R99 → R04 → R01 → R03 → R02`.                             
+      38 +La primera regla que rechaza termina el proceso. La precedencia
+         + al simular es `R04 → R01 → R03 → R02`. `R99` solo aplica a la 
+         +consulta (RN-01).                                              
+      39 
+      40  | Regla | Descripción | RPG |
+      41  |---|---|---|
+
+⏺ Update(spec/spec.md)  ⎿  Added 1 line, removed 1 line
+      39 
+      40  | Regla | Descripción | RPG |
+      41  |---|---|---|
+      42 -| **RN-01** Existencia | Si la solicitud no existe, el resultad
+         -o es `R99` y no se guarda nada. | L53-58 |                     
+      42 +| **RN-01** Existencia (solo consulta) | Si no existe una simul
+         +ación con el id consultado, el resultado es `R99`. No se evalúa
+         + al simular. | L53-58 |                                        
+      43  | **RN-02** Valores iniciales | Antes de evaluar, el monto apro
+          bado es 0 y no hay código ni fecha. Un rechazo conserva monto 0
+           y fecha `null`. | L60-62 |
+      44  | **RN-03** Monto solicitado | Si es menor o igual que 0, `R04`
+          . | L65-68 |
+      45  | **RN-04** Motivo | Si no es exactamente `VI` o `ED`, `R01`. D
+          istingue mayúsculas. | L71-74 |
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line, removed 1 line
+      53  | **RN-12** Código de aprobación | `A00` si el aprobado es igua
+          l al solicitado; si no, `A01`. | L93-97 |
+      54  | **RN-13** Valoración hasta el día 25 | Si el día de radicació
+          n es 25 o anterior, se valora ese mismo día, aunque no sea hábi
+          l. | L33, L165-167 |
+      55  | **RN-14** Valoración después del 25 | Se parte del día siguie
+          nte y se avanza mientras sea sábado, domingo o festivo de la ta
+          bla del RPG. | L167-174 |
+      56 -| **RN-15** Guardar y responder | Se guarda el resultado y se d
+         -evuelve el código, también en los rechazos salvo `R99`. | L104,
+         - L182-185 |                                                    
+      56 +| **RN-15** Guardar y responder | Se guarda la simulación y se 
+         +devuelve su resultado, también en los rechazos `R01` a `R04`. |
+         + L104, L182-185 |                                              
+      57 
+      58  **Festivos vigentes para RN-14:** las 36 fechas de 2023 y 2024
+          de L189-224. El CSV 2025-2027 **no** se usa hasta que se respon
+          da P2.
+      59 
+
+⏺ Update(spec/spec.md)
+  ⎿  Removed 1 line
+      65 
+      66  | Dato | Campo RPG | Tipo | Precisión | DDS |
+      67  |---|---|---|---|---|
+      68 -| ID de solicitud | `SOIDSOL` | Texto, clave única | 10 | L9, L
+         -25 |                                                           
+      68  | Fecha de radicación | `SOFECRAD` | Fecha | ISO | L10-11 |
+      69  | Motivo | `SOMOTIVO` | Texto | 2 | L12 |
+      70  | Fecha de afiliación | `SOFECAFI` | Fecha | ISO | L13-14 |
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line, removed 1 line
+      70  | Fecha de afiliación | `SOFECAFI` | Fecha | ISO | L13-14 |
+      71  | Saldo disponible | `SOSALDO` | Decimal | 15,2 | L15 |
+      72  | Valor de embargos | `SOEMBARG` | Decimal | 15,2 | L16 |
+      73 -| Valor de matrícula | `SOMATRIC` | Decimal | 13,0 | L17 |     
+      73 +| Valor de matrícula (obligatorio solo en `ED`, ver 10.2) | `SO
+         +MATRIC` | Decimal | 13,0 | L17 |                               
+      74  | Monto solicitado | `SOMONSOL` | Decimal | 13,0 | L18 |
+      75 
+      76  ### Salida
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line
+      77 
+      78  | Dato | Campo RPG | Tipo | Precisión | DDS |
+      79  |---|---|---|---|---|
+      80 +| ID de simulación | Reemplaza a `SOIDSOL` (texto de 10, clave 
+         +única) | UUID generado por el servicio | – | L9, L25 |         
+      81  | Código de resultado | `RSCODRES` | Texto | 3 | L20 |
+      82  | Monto aprobado | `RSMONAPR` | Decimal | 13,0 | L21 |
+      83  | Fecha de valoración | `RSFECVAL` | Fecha o `null` | ISO | L22
+          -23 |
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line, removed 1 line
+       94  | `R02` | No cumple antigüedad | RN-08 | 0 | `null` | Sí |
+       95  | `R03` | Sin saldo | RN-06 | 0 | `null` | Sí |
+       96  | `R04` | Monto inválido | RN-03 | 0 | `null` | **No** |
+       97 -| `R99` | Solicitud inexistente | RN-01 | – | – | **No** |    
+       97 +| `R99` | Simulación inexistente (solo `GET`) | RN-01 | – | – 
+          +| **No** |                                                    
+       98 
+       99  ## 5. Casos borde
+      100 
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line, removed 1 line
+      113  | El siguiente día es festivo de 2025 o posterior | Se valora
+           en el festivo | RN-14 | C024, C030, C080, C109, C115 |
+      114  | Motivo en minúsculas (`vi`) | `R01` | RN-04 | Ninguna |
+      115  | Embargo negativo | Aumenta el neto | RN-05 | Ninguna |
+      116 -| Neto con más de 13 dígitos enteros | Desborda `wNeto`; se es
+          -pera un error del RPG (no ejecutado) | RN-05 | Ninguna |      
+      116 +| Neto con más de 13 dígitos enteros | Desborda `wNeto`; se es
+          +pera un error del RPG (no ejecutado). Ver C-3 en 10.7 | RN-05 
+          +| Ninguna |                                                   
+      117  | Sábado anterior al 2000-01-02 | No se reconoce como sábado (
+           L169) | RN-14 | Ninguna |
+      118  | Solicitud ya procesada | Se recalcula y se sobrescribe | RN-
+           15 | Ninguna |
+      119 
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line, removed 1 line
+      115  | Embargo negativo | Aumenta el neto | RN-05 | Ninguna |
+      116  | Neto con más de 13 dígitos enteros | Desborda `wNeto`; se es
+           pera un error del RPG (no ejecutado). Ver C-3 en 10.7 | RN-05
+           | Ninguna |
+      117  | Sábado anterior al 2000-01-02 | No se reconoce como sábado (
+           L169) | RN-14 | Ninguna |
+      118 -| Solicitud ya procesada | Se recalcula y se sobrescribe | RN-
+          -15 | Ninguna |                                                
+      118 +| Mismos datos enviados dos veces | El RPG sobrescribe; el ser
+          +vicio crea dos simulaciones | RN-15 | Ninguna |               
+      119 
+      120  ## 6. Criterios de aceptación
+      121 
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 3 lines, removed 4 lines
+      133      Y una fecha esperada vacía equivale a null
+      134 
+      135    @RN-01 @sin-cobertura
+      136 -  Escenario: Solicitud inexistente                            
+      137 -    Dado que no existe la solicitud "NOEXISTE"                
+      138 -    Cuando se procesa esa solicitud                           
+      136 +  Escenario: Consulta de una simulación inexistente           
+      137 +    Dado que no existe una simulación con el id consultado    
+      138 +    Cuando se consulta ese id                                 
+      139      Entonces el código es "R99"
+      140 -    Y no se guarda ningún resultado                           
+      140 
+      141    @RN-02 @RN-03 @RN-04 @RN-08
+      142    Esquema del escenario: Rechazos con monto 0 y sin fecha
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 2 lines, removed 1 line
+      280  8. Precedencia de rechazos: ningún caso incumple dos validacio
+           nes.
+      281  9. Los festivos de la tabla del RPG y las fechas anteriores a
+           2000. Las radicaciones van del 2025-02-06 al 2026-11-25.
+      282  10. Motivo en minúsculas.
+      283 -11. Reproceso de una solicitud y registros bloqueados.        
+      283 +11. Envío repetido de los mismos datos.                       
+      284 +12. El contrato REST: los casos prueban las reglas, no los cód
+          +igos HTTP ni los errores de formato.                          
+      285 
+      286  Para estos comportamientos la única evidencia es la lectura de
+           l RPG, que no se ha ejecutado en IBM i.
+      287 
+
+⏺ Las correcciones de coherencia ya están aplicadas. Ahora agrego la sección 10
+  en cuatro partes.
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 41 lines
+      297 
+      298  - **Antigüedad:** ¿"mínimo un año" se cuenta por meses de cale
+           ndario o de fecha a fecha? Afecta a 5 casos (CT-4).
+      299  - **Calamidad (`CA`):** ¿ya hay concepto de Jurídica? El RPG d
+           ice "NO ACTIVAR" (L153) y el documento, "En evaluación" (§2).
+           Mientras tanto responde `R01`: C083, C113 y C123.
+      300 +                                                              
+      301 +## 10. Contrato REST                                          
+      302 +                                                              
+      303 +| Operación | Ruta | Lado CQRS |                              
+      304 +|---|---|---|                                                 
+      305 +| Simular | `POST /api/v1/retiros-parciales/simulaciones` | Co
+          +mando |                                                       
+      306 +| Consultar | `GET /api/v1/retiros-parciales/simulaciones/{id}
+          +` | Consulta |                                                
+      307 +                                                              
+      308 +Un rechazo de negocio es una simulación válida: se guarda y re
+          +sponde `201`. El `400` queda solo para peticiones mal formadas
+          +, que no se evalúan ni se guardan.                            
+      309 +                                                              
+      310 +### 10.1 Códigos HTTP                                         
+      311 +                                                              
+      312 +| Operación | HTTP | Cuándo | Cuerpo |                        
+      313 +|---|---|---|---|                                             
+      314 +| `POST` | `201 Created` | Simulación guardada: `A00`, `A01`, 
+          +`R01`, `R02`, `R03` o `R04` | Simulación, con cabecera `Locati
+          +on` |                                                         
+      315 +| `POST` | `400 Bad Request` | JSON inválido, campo obligatori
+          +o ausente o `null`, tipo o fecha inválidos, o número que no ca
+          +be en el campo del legado | Error, sin `codigoResultado` |    
+      316 +| `GET` | `200 OK` | La simulación existe, aunque sea un recha
+          +zo | Simulación |                                             
+      317 +| `GET` | `404 Not Found` | El id no existe, incluido un id qu
+          +e no es un UUID | Error, con `codigoResultado` `R99` |        
+      318 +                                                              
+      319 +### 10.2 Petición del `POST`                                  
+      320 +                                                              
+      321 +| Campo | Tipo JSON | Obligatorio | Límite de formato | Campo 
+          +RPG |                                                         
+      322 +|---|---|---|---|---|                                         
+      323 +| `fechaRadicacion` | Texto `AAAA-MM-DD` | Sí | Fecha real | `
+          +SOFECRAD` |                                                   
+      324 +| `motivo` | Texto | Sí | Ver C-2 en 10.7 | `SOMOTIVO` |      
+      325 +| `fechaAfiliacion` | Texto `AAAA-MM-DD` | Sí | Fecha real | `
+          +SOFECAFI` |                                                   
+      326 +| `saldoDisponible` | Número | Sí | 13 enteros y 2 decimales |
+          + `SOSALDO` |                                                  
+      327 +| `valorEmbargos` | Número | Sí; `0` si no hay | 13 enteros y 
+          +2 decimales | `SOEMBARG` |                                    
+      328 +| `valorMatricula` | Número | **Solo si `motivo` es `ED`** | 1
+          +3 enteros, sin decimales | `SOMATRIC` |                       
+      329 +| `montoSolicitado` | Número | Sí | 13 enteros, sin decimales 
+          +| `SOMONSOL` |                                                
+      330 +                                                              
+      331 +- El id no se envía: lo genera el servicio.                   
+      332 +- Un número con más decimales de los permitidos da `400`; la e
+          +ntrada nunca se redondea ni se trunca.                        
+      333 +- Un número entre comillas es un tipo inválido.               
+      334 +- Un valor negativo cabe en el campo del legado, así que no da
+          + `400`. Un `montoSolicitado` negativo da `R04`.               
+      335 +- El formato se valida antes que las reglas: si falta un campo
+          + obligatorio, la respuesta es `400` aunque el monto sea 0.    
+      336 +                                                              
+      337 +**Matrícula.** En `golden/casos.csv` nunca llega vacía: vale `
+          +0` en los 102 casos `VI` y en los 6 de motivo no válido, y es 
+          +positiva en los 92 casos `ED`. El RPG solo la usa en `ED` (L14
+          +6-147). Por eso:                                              
+      338 +- En `ED` es obligatoria. Si al faltar se tomara como 0, un da
+          +to olvidado se convertiría en `A01` por 0.                    
+      339 +- En los demás motivos es opcional. Si falta o es `null`, se t
+          +rata como `0`. Si llega, se valida su formato, pero no afecta 
+          +el resultado.                                                 
+      340 +- Un `0` explícito en `ED` es válido y conserva el resultado d
+          +el RPG: `A01` por 0.                                          
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 21 lines
+      338  - En `ED` es obligatoria. Si al faltar se tomara como 0, un da
+           to olvidado se convertiría en `A01` por 0.
+      339  - En los demás motivos es opcional. Si falta o es `null`, se t
+           rata como `0`. Si llega, se valida su formato, pero no afecta
+           el resultado.
+      340  - Un `0` explícito en `ED` es válido y conserva el resultado d
+           el RPG: `A01` por 0.
+      341 +                                                              
+      342 +### 10.3 Respuesta con la simulación (`201` y `200`)          
+      343 +                                                              
+      344 +| Campo | Tipo JSON | Descripción |                           
+      345 +|---|---|---|                                                 
+      346 +| `id` | Texto (UUID) | Identificador generado |              
+      347 +| `codigoResultado` | Texto | `A00`, `A01`, `R01`, `R02`, `R03
+          +` o `R04` |                                                   
+      348 +| `montoAprobado` | Número | Pesos enteros; 0 en los rechazos 
+          +|                                                             
+      349 +| `fechaValoracion` | Texto `AAAA-MM-DD` o `null` | Siempre pr
+          +esente; `null` en los rechazos |                              
+      350 +                                                              
+      351 +El `GET` devuelve el resultado guardado; no lo vuelve a calcul
+          +ar.                                                           
+      352 +                                                              
+      353 +### 10.4 Respuesta de error (`400` y `404`)                   
+      354 +                                                              
+      355 +Usa `application/problem+json` (RFC 9457) y no incluye trazas 
+          +ni detalles internos.                                         
+      356 +                                                              
+      357 +| Campo | Tipo JSON | Presente en |                           
+      358 +|---|---|---|                                                 
+      359 +| `title`, `status`, `detail` | Texto, número, texto | `400` y
+          + `404` |                                                      
+      360 +| `errores` | Lista de `{campo, mensaje}` | `400`; vacía si el
+          + JSON no se puede leer |                                      
+      361 +| `codigoResultado` | Texto, siempre `R99` | `404` |          
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 95 lines
+      359  | `title`, `status`, `detail` | Texto, número, texto | `400` y
+            `404` |
+      360  | `errores` | Lista de `{campo, mensaje}` | `400`; vacía si el
+            JSON no se puede leer |
+      361  | `codigoResultado` | Texto, siempre `R99` | `404` |
+      362 +                                                              
+      363 +### 10.5 Ejemplos                                             
+      364 +                                                              
+      365 +Todos los datos son sintéticos.                               
+      366 +                                                              
+      367 +**Petición base: vivienda, sin matrícula**                    
+      368 +                                                              
+      369 +```json                                                       
+      370 +{                                                             
+      371 +  "fechaRadicacion": "2026-03-10",                            
+      372 +  "motivo": "VI",                                             
+      373 +  "fechaAfiliacion": "2019-05-20",                            
+      374 +  "saldoDisponible": 20000000.00,                             
+      375 +  "valorEmbargos": 5000000.00,                                
+      376 +  "montoSolicitado": 15000000                                 
+      377 +}                                                             
+      378 +```                                                           
+      379 +                                                              
+      380 +`201 Created`, con `Location: /api/v1/retiros-parciales/simula
+          +ciones/3f2b8c1e-5d47-4a90-9c36-7e1a2b4d6f80`. Un `GET` a esa r
+          +uta responde `200 OK` con el mismo cuerpo:                    
+      381 +                                                              
+      382 +```json                                                       
+      383 +{                                                             
+      384 +  "id": "3f2b8c1e-5d47-4a90-9c36-7e1a2b4d6f80",               
+      385 +  "codigoResultado": "A01",                                   
+      386 +  "montoAprobado": 13500000,                                  
+      387 +  "fechaValoracion": "2026-03-10"                             
+      388 +}                                                             
+      389 +```                                                           
+      390 +                                                              
+      391 +**Educación, con matrícula**                                  
+      392 +                                                              
+      393 +```json                                                       
+      394 +{                                                             
+      395 +  "fechaRadicacion": "2026-03-10",                            
+      396 +  "motivo": "ED",                                             
+      397 +  "fechaAfiliacion": "2019-05-20",                            
+      398 +  "saldoDisponible": 20000000.00,                             
+      399 +  "valorEmbargos": 0.00,                                      
+      400 +  "valorMatricula": 4000000,                                  
+      401 +  "montoSolicitado": 3500000                                  
+      402 +}                                                             
+      403 +```                                                           
+      404 +                                                              
+      405 +`201 Created`                                                 
+      406 +                                                              
+      407 +```json                                                       
+      408 +{                                                             
+      409 +  "id": "8a6d0f42-1c95-4e3b-b7d8-52f09e6c1a34",               
+      410 +  "codigoResultado": "A00",                                   
+      411 +  "montoAprobado": 3500000,                                   
+      412 +  "fechaValoracion": "2026-03-10"                             
+      413 +}                                                             
+      414 +```                                                           
+      415 +                                                              
+      416 +**Rechazo de negocio: petición base con `montoSolicitado` en 0
+          +**                                                            
+      417 +                                                              
+      418 +`201 Created`                                                 
+      419 +                                                              
+      420 +```json                                                       
+      421 +{                                                             
+      422 +  "id": "c47e9b15-62a8-4d0f-8e21-0b93d5a7f6c2",               
+      423 +  "codigoResultado": "R04",                                   
+      424 +  "montoAprobado": 0,                                         
+      425 +  "fechaValoracion": null                                     
+      426 +}                                                             
+      427 +```                                                           
+      428 +                                                              
+      429 +**Petición mal formada: `ED` sin matrícula y con una fecha ine
+          +xistente**                                                    
+      430 +                                                              
+      431 +`400 Bad Request`                                             
+      432 +                                                              
+      433 +```json                                                       
+      434 +{                                                             
+      435 +  "title": "Petición mal formada",                            
+      436 +  "status": 400,                                              
+      437 +  "detail": "La petición tiene campos ausentes o inválidos.", 
+      438 +  "errores": [                                                
+      439 +    { "campo": "fechaRadicacion", "mensaje": "Debe ser una fec
+          +ha válida con formato AAAA-MM-DD." },                         
+      440 +    { "campo": "valorMatricula", "mensaje": "Es obligatorio cu
+          +ando el motivo es ED." }                                      
+      441 +  ]                                                           
+      442 +}                                                             
+      443 +```                                                           
+      444 +                                                              
+      445 +**Consulta de un id inexistente**                             
+      446 +                                                              
+      447 +`404 Not Found`                                               
+      448 +                                                              
+      449 +```json                                                       
+      450 +{                                                             
+      451 +  "title": "Simulación no encontrada",                        
+      452 +  "status": 404,                                              
+      453 +  "detail": "No existe una simulación con el id indicado.",   
+      454 +  "codigoResultado": "R99"                                    
+      455 +}                                                             
+      456 +```                                                           
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 99 lines
+      454    "codigoResultado": "R99"
+      455  }
+      456  ```
+      457 +                                                              
+      458 +### 10.6 Criterios de aceptación del contrato                 
+      459 +                                                              
+      460 +La "petición base" es la primera de 10.5.                     
+      461 +                                                              
+      462 +```gherkin                                                    
+      463 +# language: es                                                
+      464 +Característica: Contrato REST de simulaciones                 
+      465 +                                                              
+      466 +  @RN-15                                                      
+      467 +  Escenario: Crear y consultar una simulación                 
+      468 +    Dado la petición base                                     
+      469 +    Cuando se envía el POST                                   
+      470 +    Entonces la respuesta es 201                              
+      471 +    Y la cabecera "Location" apunta a la simulación creada    
+      472 +    Y "codigoResultado" es "A01"                              
+      473 +    Y "montoAprobado" es 13500000                             
+      474 +    Y "fechaValoracion" es "2026-03-10"                       
+      475 +    Y un GET a esa ubicación responde 200 con el mismo cuerpo 
+      476 +                                                              
+      477 +  @RN-03 @RN-04 @RN-15                                        
+      478 +  Esquema del escenario: Un rechazo de negocio se guarda      
+      479 +    Dado la petición base con "<campo>" igual a <valor>       
+      480 +    Cuando se envía el POST                                   
+      481 +    Entonces la respuesta es 201                              
+      482 +    Y "codigoResultado" es "<codigo>"                         
+      483 +    Y "montoAprobado" es 0                                    
+      484 +    Y "fechaValoracion" está presente y es null               
+      485 +    Y un GET a la ubicación devuelta responde 200 con el mismo
+          + cuerpo                                                       
+      486 +                                                              
+      487 +    Ejemplos:                                                 
+      488 +      | campo           | valor  | codigo |                   
+      489 +      | montoSolicitado | 0      | R04    |                   
+      490 +      | montoSolicitado | -50000 | R04    |                   
+      491 +      | motivo          | "XX"   | R01    |                   
+      492 +      | motivo          | "CA"   | R01    |                   
+      493 +      | motivo          | "vi"   | R01    |                   
+      494 +                                                              
+      495 +  Esquema del escenario: Una petición mal formada no se evalúa
+          + ni se guarda                                                 
+      496 +    Dado la petición base con "<campo>" <cambio>              
+      497 +    Cuando se envía el POST                                   
+      498 +    Entonces la respuesta es 400                              
+      499 +    Y "errores" incluye el campo "<campo>"                    
+      500 +    Y la respuesta no contiene "codigoResultado"              
+      501 +    Y no se guarda ninguna simulación                         
+      502 +                                                              
+      503 +    Ejemplos:                                                 
+      504 +      | campo           | cambio                    |         
+      505 +      | motivo          | ausente                   |         
+      506 +      | saldoDisponible | igual a null              |         
+      507 +      | montoSolicitado | igual a "abc"             |         
+      508 +      | fechaRadicacion | igual a "2026-02-30"      |         
+      509 +      | saldoDisponible | igual a 10000000000000.00 |         
+      510 +      | valorEmbargos   | igual a 0.001             |         
+      511 +      | montoSolicitado | igual a 1000.50           |         
+      512 +                                                              
+      513 +  Escenario: JSON ilegible                                    
+      514 +    Dado un cuerpo que no es JSON válido                      
+      515 +    Cuando se envía el POST                                   
+      516 +    Entonces la respuesta es 400                              
+      517 +    Y no se guarda ninguna simulación                         
+      518 +                                                              
+      519 +  @RN-10                                                      
+      520 +  Escenario: La matrícula es obligatoria en educación         
+      521 +    Dado la petición base con motivo "ED" y sin "valorMatricul
+          +a"                                                            
+      522 +    Cuando se envía el POST                                   
+      523 +    Entonces la respuesta es 400                              
+      524 +    Y "errores" incluye el campo "valorMatricula"             
+      525 +                                                              
+      526 +  @RN-09                                                      
+      527 +  Escenario: La matrícula no afecta a vivienda                
+      528 +    Dado la petición base con "valorMatricula" igual a 1      
+      529 +    Cuando se envía el POST                                   
+      530 +    Entonces la respuesta es 201                              
+      531 +    Y "codigoResultado" es "A01"                              
+      532 +    Y "montoAprobado" es 13500000                             
+      533 +                                                              
+      534 +  @RN-01                                                      
+      535 +  Esquema del escenario: Consultar un id inexistente          
+      536 +    Dado que no existe una simulación con id "<id>"           
+      537 +    Cuando se envía el GET con ese id                         
+      538 +    Entonces la respuesta es 404                              
+      539 +    Y "codigoResultado" es "R99"                              
+      540 +                                                              
+      541 +    Ejemplos:                                                 
+      542 +      | id                                   |                
+      543 +      | 00000000-0000-4000-8000-000000000000 |                
+      544 +      | no-es-un-uuid                        |                
+      545 +```                                                           
+      546 +                                                              
+      547 +### 10.7 Puntos del contrato por confirmar                    
+      548 +                                                              
+      549 +Son decisiones técnicas, no preguntas al negocio.             
+      550 +                                                              
+      551 +| # | Punto | Propuesta | Motivo |                            
+      552 +|---|---|---|---|                                             
+      553 +| **C-1** | Obligatoriedad de `valorMatricula` | Obligatoria s
+          +olo en `ED`; ya reflejada en 10.2 | El RPG solo la usa en `ED`
+          +, y los casos `VI` traen `0` |                                
+      554 +| **C-2** | `motivo` con más de 2 caracteres | `400`. Hasta co
+          +nfirmarlo rige lo acordado: `R01` | No cabe en `SOMOTIVO`, per
+          +o el `400` acordado solo menciona números que no caben |      
+      555 +| **C-3** | Saldo menos embargos con más de 13 dígitos enteros
+          +, aunque cada valor quepa | `400`, sin guardar | Solo ocurre c
+          +on signos opuestos. No cabe en `wNeto`, así que no hay resulta
+          +do del RPG que reproducir |                                   
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line, removed 1 line
+      2 
+      3  | | |
+      4  |---|---|
+      5 -| Estado | AS-IS, con preguntas de negocio abiertas (sección 9) 
+        -|                                                               
+      5 +| Estado | AS-IS, con preguntas de negocio abiertas (sección 9) 
+        +y puntos del contrato por confirmar (10.7) |                    
+      6  | Fuente que manda | RPG y casos dorados, de forma provisional (
+         [ADR 0001](../docs/adr/0001-fuente-de-verdad.md)) |
+      7  | Fuentes | `legacy/RETCES01.rpgle`, `legacy/RETCESPF.dds`, `doc
+         s/reglas-negocio.md`, `docs/festivos-colombia-2025-2027.csv`, `g
+         olden/casos.csv` |
+      8 
+
+⏺ Ahora hago las comprobaciones, con comandos cortos de solo lectura, y guardo
+  tu preferencia de trabajo en mi memoria, fuera del repositorio.
+
+  Searched for 2 patterns, listed 1 directory, ran 1 shell command, wrote 2 memories (ctrl+o to expand)
+
+⏺ Agregué el contrato REST como sección 10 de spec/spec.md y ajusté el resto a
+  tus dos decisiones. No hay código Java ni commit.
+
+  ¿La matrícula debe ser opcional?
+
+  Sí, salvo en ED, donde debe ser obligatoria. En los casos dorados nunca llega
+  vacía:
+
+  ┌────────────────────────────┬───────┬──────────────────┐
+  │           Motivo           │ Casos │    Matrícula     │
+  ├────────────────────────────┼───────┼──────────────────┤
+  │ VI                         │ 102   │ Siempre 0        │
+  ├────────────────────────────┼───────┼──────────────────┤
+  │ No válido (CA, SA, VJ, XX) │ 6     │ Siempre 0        │
+  ├────────────────────────────┼───────┼──────────────────┤
+  │ ED                         │ 92    │ Siempre positiva │
+  └────────────────────────────┴───────┴──────────────────┘
+
+  El RPG solo la usa en ED. Si ahí faltara y se tomara como 0, un dato olvidado
+  acabaría como aprobación parcial por 0. Por eso su ausencia en ED da 400; en
+  los demás motivos se trata como 0. Ya está escrito así.
+
+  Ajustes de coherencia
+
+  - R99 sale de la precedencia al simular y queda solo en el GET.
+  - Rechazos R01 a R04: se guardan y responden 201.
+  - Diferencias con el RPG: antes la especificación decía que había una sola;
+    ahora lista cuatro.
+  - Cobertura: añadí que los casos dorados no prueban el contrato HTTP.
+
+  Con búsquedas cortas revisé las menciones a R99 y a la solicitud previa, los
+  títulos y los conteos de matrícula. No validé los JSON ni el Gherkin con una
+  herramienta.
+
+  Elecciones mías que conviene revisar
+
+  - El id es un UUID generado por el servicio, no el texto de 10 caracteres del
+    legado.
+  - Un id que no es UUID responde 404 con R99, no 400.
+  - Cada POST válido crea una simulación nueva, aunque se repitan los datos.
+  - La respuesta trae solo id, código, monto y fecha, sin repetir los datos de
+    entrada.
+
+  Necesito que confirmes
+
+  1. Matrícula (C-1): ¿obligatoria solo en ED, como quedó escrito?
+  2. Motivo de más de 2 caracteres (C-2): ¿400 o R01? Propongo 400, porque no
+     cabe en el campo del legado. Dejé R01, porque tu decisión solo menciona
+     números que no caben.
+  3. Saldo menos embargos que no cabe en el campo de trabajo del RPG (C-3): ¿400
+     sin guardar? Es lo que propongo. Solo ocurre con valores extremos de signo
+     opuesto, y el RPG no da un resultado que reproducir.
+
+✻ Churned for 40s · done 1:13 PM
+
+❯ Confirmo:                                                                     
+  1. Matrícula obligatoria solo en ED.                                          
+  2. Motivo de más de 2 caracteres: 400. Antes, confirma que ningún caso dorado 
+  tenga un motivo así; si lo hay, detente y avísame.                            
+  3. Saldo menos embargos que no cabe en el campo de trabajo: 400, sin guardar. 
+     Acepto tus elecciones: UUID, 404 con R99 para un id que no es UUID, una    
+  simulación nueva por cada POST y respuesta sin datos de entrada.              
+                                                                                
+  Actualiza spec/spec.md con ediciones visibles. Después completa AI_LOG.md     
+  respetando su plantilla, solo con hechos del Reto 1:                          
+  - Partí del commit d52eb24 porque main ya incluía los retos 1 y 2 de otro     
+  participante.                                                                 
+  - Usé Claude (chat) como tutor y para redactar prompts; Claude Code hizo el   
+  análisis y los documentos.                                                    
+  - Verifiqué a mano las líneas 116, 123 y 164-176 del RPG.                     
+  - Tu primer script cargó 0 festivos; lo corregiste. Ningún caso dorado lo     
+  habría detectado.                                                             
+  - Rechacé un script de más de 300 líneas que no podía revisar y pedí          
+  ediciones visibles.                                                           
+  - Decidí mantener la paridad de forma provisional (ADR 0001).                 
+                                                                                
+  No hagas commit.                                                              
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Ningún caso dorado tiene un motivo de más de 2 caracteres: los 200 tienen
+  exactamente 2. Sigo con las ediciones.
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line, removed 1 line
+      2 
+      3  | | |
+      4  |---|---|
+      5 -| Estado | AS-IS, con preguntas de negocio abiertas (sección 9) 
+        -y puntos del contrato por confirmar (10.7) |                    
+      5 +| Estado | AS-IS, con preguntas de negocio abiertas (sección 9) 
+        +|                                                               
+      6  | Fuente que manda | RPG y casos dorados, de forma provisional (
+         [ADR 0001](../docs/adr/0001-fuente-de-verdad.md)) |
+      7  | Fuentes | `legacy/RETCES01.rpgle`, `legacy/RETCESPF.dds`, `doc
+         s/reglas-negocio.md`, `docs/festivos-colombia-2025-2027.csv`, `g
+         olden/casos.csv` |
+      8 
+
+⏺ Update(spec/spec.md)  ⎿  Added 1 line, removed 1 line
+      113  | El siguiente día es festivo de 2025 o posterior | Se valora
+           en el festivo | RN-14 | C024, C030, C080, C109, C115 |
+      114  | Motivo en minúsculas (`vi`) | `R01` | RN-04 | Ninguna |
+      115  | Embargo negativo | Aumenta el neto | RN-05 | Ninguna |
+      116 -| Neto con más de 13 dígitos enteros | Desborda `wNeto`; se es
+          -pera un error del RPG (no ejecutado). Ver C-3 en 10.7 | RN-05 
+          -| Ninguna |                                                   
+      116 +| Neto con más de 13 dígitos enteros | Desborda `wNeto`; se es
+          +pera un error del RPG (no ejecutado). El servicio responde `40
+          +0` sin guardar (C-3 en 10.7) | RN-05 | Ninguna |              
+      117  | Sábado anterior al 2000-01-02 | No se reconoce como sábado (
+           L169) | RN-14 | Ninguna |
+      118  | Mismos datos enviados dos veces | El RPG sobrescribe; el ser
+           vicio crea dos simulaciones | RN-15 | Ninguna |
+      119 
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line, removed 1 line
+      312  | Operación | HTTP | Cuándo | Cuerpo |
+      313  |---|---|---|---|
+      314  | `POST` | `201 Created` | Simulación guardada: `A00`, `A01`,
+           `R01`, `R02`, `R03` o `R04` | Simulación, con cabecera `Locati
+           on` |
+      315 -| `POST` | `400 Bad Request` | JSON inválido, campo obligatori
+          -o ausente o `null`, tipo o fecha inválidos, o número que no ca
+          -be en el campo del legado | Error, sin `codigoResultado` |    
+      315 +| `POST` | `400 Bad Request` | JSON inválido, campo obligatori
+          +o ausente o `null`, tipo o fecha inválidos, `motivo` de más de
+          + 2 caracteres, número que no cabe en el campo del legado, o sa
+          +ldo menos embargos que no cabe en `wNeto` (C-3) | Error, sin `
+          +codigoResultado` |                                            
+      316  | `GET` | `200 OK` | La simulación existe, aunque sea un recha
+           zo | Simulación |
+      317  | `GET` | `404 Not Found` | El id no existe, incluido un id qu
+           e no es un UUID | Error, con `codigoResultado` `R99` |
+      318 
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line, removed 1 line
+      321  | Campo | Tipo JSON | Obligatorio | Límite de formato | Campo
+           RPG |
+      322  |---|---|---|---|---|
+      323  | `fechaRadicacion` | Texto `AAAA-MM-DD` | Sí | Fecha real | `
+           SOFECRAD` |
+      324 -| `motivo` | Texto | Sí | Ver C-2 en 10.7 | `SOMOTIVO` |      
+      324 +| `motivo` | Texto | Sí | Máximo 2 caracteres | `SOMOTIVO` |  
+      325  | `fechaAfiliacion` | Texto `AAAA-MM-DD` | Sí | Fecha real | `
+           SOFECAFI` |
+      326  | `saldoDisponible` | Número | Sí | 13 enteros y 2 decimales |
+            `SOSALDO` |
+      327  | `valorEmbargos` | Número | Sí; `0` si no hay | 13 enteros y
+           2 decimales | `SOEMBARG` |
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 1 line
+      503      Ejemplos:
+      504        | campo           | cambio                    |
+      505        | motivo          | ausente                   |
+      506 +      | motivo          | igual a "VIV"             |         
+      507        | saldoDisponible | igual a null              |
+      508        | montoSolicitado | igual a "abc"             |
+      509        | fechaRadicacion | igual a "2026-02-30"      |
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 9 lines
+      511        | valorEmbargos   | igual a 0.001             |
+      512        | montoSolicitado | igual a 1000.50           |
+      513 
+      514 +  @RN-05                                                      
+      515 +  Escenario: Saldo menos embargos no cabe en el campo de traba
+          +jo                                                            
+      516 +    Dado la petición base con "saldoDisponible" igual a 999999
+          +9999999.99                                                    
+      517 +    Y con "valorEmbargos" igual a -0.01                       
+      518 +    Cuando se envía el POST                                   
+      519 +    Entonces la respuesta es 400                              
+      520 +    Y la respuesta no contiene "codigoResultado"              
+      521 +    Y no se guarda ninguna simulación                         
+      522 +                                                              
+      523    Escenario: JSON ilegible
+      524      Dado un cuerpo que no es JSON válido
+      525      Cuando se envía el POST
+
+⏺ Update(spec/spec.md)
+  ⎿  Added 10 lines, removed 6 lines
+      554        | no-es-un-uuid                        |
+      555  ```
+      556 
+      557 -### 10.7 Puntos del contrato por confirmar                    
+      557 +### 10.7 Decisiones del contrato                              
+      558 
+      559 -Son decisiones técnicas, no preguntas al negocio.             
+      559 +Son decisiones técnicas ya confirmadas, no preguntas al negoci
+          +o.                                                            
+      560 
+      561 -| # | Punto | Propuesta | Motivo |                            
+      561 +| # | Punto | Decisión | Motivo |                             
+      562  |---|---|---|---|
+      563 -| **C-1** | Obligatoriedad de `valorMatricula` | Obligatoria s
+          -olo en `ED`; ya reflejada en 10.2 | El RPG solo la usa en `ED`
+          -, y los casos `VI` traen `0` |                                
+      564 -| **C-2** | `motivo` con más de 2 caracteres | `400`. Hasta co
+          -nfirmarlo rige lo acordado: `R01` | No cabe en `SOMOTIVO`, per
+          -o el `400` acordado solo menciona números que no caben |      
+      565 -| **C-3** | Saldo menos embargos con más de 13 dígitos enteros
+          -, aunque cada valor quepa | `400`, sin guardar | Solo ocurre c
+          -on signos opuestos. No cabe en `wNeto`, así que no hay resulta
+          -do del RPG que reproducir |                                   
+      563 +| **C-1** | Obligatoriedad de `valorMatricula` | Obligatoria s
+          +olo en `ED` | El RPG solo la usa en `ED`, y los casos `VI` tra
+          +en `0` |                                                      
+      564 +| **C-2** | `motivo` con más de 2 caracteres | `400`, sin guar
+          +dar | No cabe en `SOMOTIVO`. Los 200 casos dorados tienen moti
+          +vos de 2 caracteres, así que no afecta la paridad |           
+      565 +| **C-3** | Saldo menos embargos con más de 13 dígitos enteros
+          +, aunque cada valor quepa | `400`, sin guardar. Se comprueba e
+          +n RN-05, así que `R04` y `R01` tienen prioridad, como en el RP
+          +G | Solo ocurre con signos opuestos. No cabe en `wNeto`, así q
+          +ue no hay resultado del RPG que reproducir |                  
+      566 +| **C-4** | Identificador | UUID generado por el servicio | El
+          + `POST` no recibe un id del legado |                          
+      567 +| **C-5** | `GET` con un id que no es UUID | `404` con `R99` |
+          + Ese id no existe |                                           
+      568 +| **C-6** | `POST` repetido con los mismos datos | Crea una si
+          +mulación nueva | El `POST` no busca una solicitud previa |    
+      569 +| **C-7** | Contenido de la respuesta | Solo id, código, monto
+          + y fecha | No se repiten los datos de entrada |               
+
+⏺ Update(AI_LOG.md)
+  ⎿  Added 3 lines, removed 1 line
+       6 
+       7  | Reto | Decisión | Por qué |
+       8  | --- | --- | --- |
+       9 -| | | |                                                        
+       9 +| R1 | Partí del commit `d52eb24` | `main` ya incluía los retos
+         + 1 y 2 de otro participante |                                  
+      10 +| R1 | Usé Claude (chat) como tutor y para redactar prompts; Cl
+         +aude Code hizo el análisis y los documentos | Separar la prepar
+         +ación de los prompts del trabajo sobre el repositorio |        
+      11 +| R1 | Mantener la paridad de forma provisional: mandan el RPG 
+         +y los casos dorados ([ADR 0001](docs/adr/0001-fuente-de-verdad.
+         +md)) | Primero se migra el proceso como funciona hoy; los cambi
+         +os de reglas los aprueba el dueño del proceso |                
+      12 
+      13  ## Salidas de la IA que rechacé
+      14 
+
+⏺ Update(AI_LOG.md)
+  ⎿  Added 2 lines, removed 1 line
+      14 
+      15  | Reto | Qué propuso la IA | Por qué la rechacé | Cómo lo verif
+          iqué |
+      16  | --- | --- | --- | --- |
+      17 -| | | | |                                                      
+      17 +| R1 | Un script de más de 300 líneas que editaba `spec/spec.md
+         +` y lo comprobaba a la vez | No podía revisarlo. Pedí ediciones
+         + visibles y comprobaciones cortas de solo lectura | Revisé cada
+         + diferencia antes de aceptarla |                               
+      18 +| R1 | Su primer script de comparación cargó 0 festivos del RPG
+         + | No la rechacé yo: Claude Code detectó el fallo y lo corrigió
+         +. Ningún caso dorado lo habría detectado | Claude Code repitió 
+         +la prueba con los 36 festivos: 200 de 200 casos, igual que ante
+         +s |                                                            
+      19 
+      20  ## Correcciones manuales al código
+      21 
+
+⏺ Update(AI_LOG.md)
+  ⎿  Added 1 line, removed 1 line
+      21 
+      22  | Archivo | Qué cambié a mano | Por qué no lo hizo el agente |
+      23  | --- | --- | --- |
+      24 -| | | |                                                        
+      24 +| Ninguno (R1) | – | El Reto 1 no incluyó código |             
+      25 
+      26  ## Prompts o patrones que funcionaron
+      27 
+
+⏺ Update(AI_LOG.md)
+  ⎿  Added 2 lines, removed 1 line
+      25 
+      26  ## Prompts o patrones que funcionaron
+      27 
+      28 --                                                              
+      28 +- R1: pedir primero el análisis solo del RPG y su DDS, y despué
+         +s contrastarlo con el documento y los casos dorados.           
+      29 +- R1: exigir números de línea y separar lo demostrado de lo sup
+         +uesto. Así pude verificar a mano las líneas 116, 123 y 164-176 
+         +del RPG.                                                       
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Actualicé spec/spec.md y completé AI_LOG.md con ediciones visibles, sin hacer
+  commit. Ningún caso dorado tiene un motivo de más de 2 caracteres: los 200
+  tienen exactamente 2, así que el 400 no afecta la paridad.
+
+  spec/spec.md
+
+  - Motivo de más de 2 caracteres: 400, sin guardar. Añadí el ejemplo "VIV" al
+    Gherkin.
+  - Saldo menos embargos que no cabe: 400, sin guardar, con su propio escenario.
+  - Sección 10.7: pasa de "puntos por confirmar" a "decisiones del contrato",
+    con tus tres confirmaciones y las cuatro elecciones que aceptaste.
+
+  Un detalle que añadí en C-3: ese desborde se comprueba al calcular el neto. Si
+  además el monto es ≤ 0 o el motivo no es válido, gana R04 o R01, porque el
+  RPG rechaza antes de hacer la resta. Dime si prefieres que el 400 vaya
+  primero.
+
+  AI_LOG.md: revisa estas frases, que hablan en tu nombre
+
+  1. "Separar la preparación de los prompts del trabajo sobre el repositorio".
+     Es el motivo que puse para usar Claude (chat) como tutor. Tú no me lo
+     diste, así que cámbialo si no es el tuyo.
+  2. "Revisé cada diferencia antes de aceptarla". Lo tomé de lo que pediste al
+     rechazar el script; confirma que fue así.
+  3. El fallo de los 0 festivos está en la tabla de salidas rechazadas porque es
+     donde mejor encaja en la plantilla. Aclaré que lo detectó Claude Code y
+     que no fue un rechazo tuyo.
+  4. Los dos patrones que funcionaron los deduje de cómo planteaste los prompts
+     del Reto 1.
+
+  En correcciones manuales puse "Ninguno", porque el Reto 1 no incluyó código.
+
+✻ Cooked for 27s · done 1:17 PM
+
+❯ En C-3, mantén que R04 y R01 ganen: respeta el orden del RPG.                 
+                                                                                
+  Corrige AI_LOG.md:                                                            
+  1. Motivo para usar Claude (chat): "Es mi primera vez con estas herramientas  
+  y quería entender el porqué de cada paso, no solo ejecutarlo".                
+  2. Cambia "Revisé cada diferencia antes de aceptarla" por "Revisé las         
+  diferencias antes de aceptarlas y consulté con el chat las que me generaban   
+  dudas".                                                                       
+  3. En los patrones que funcionaron, aclara que los prompts se prepararon con  
+  apoyo del chat.                                                               
+                                                                                
+  No hagas commit.                                                              
+
+⏺ Update(AI_LOG.md)
+  ⎿  Added 1 line, removed 1 line
+       7  | Reto | Decisión | Por qué |
+       8  | --- | --- | --- |
+       9  | R1 | Partí del commit `d52eb24` | `main` ya incluía los retos
+           1 y 2 de otro participante |
+      10 -| R1 | Usé Claude (chat) como tutor y para redactar prompts; Cl
+         -aude Code hizo el análisis y los documentos | Separar la prepar
+         -ación de los prompts del trabajo sobre el repositorio |        
+      10 +| R1 | Usé Claude (chat) como tutor y para redactar prompts; Cl
+         +aude Code hizo el análisis y los documentos | Es mi primera vez
+         + con estas herramientas y quería entender el porqué de cada pas
+         +o, no solo ejecutarlo |                                        
+      11  | R1 | Mantener la paridad de forma provisional: mandan el RPG
+          y los casos dorados ([ADR 0001](docs/adr/0001-fuente-de-verdad.
+          md)) | Primero se migra el proceso como funciona hoy; los cambi
+          os de reglas los aprueba el dueño del proceso |
+      12 
+      13  ## Salidas de la IA que rechacé
+
+⏺ Update(AI_LOG.md)
+  ⎿  Added 1 line, removed 1 line
+      14 
+      15  | Reto | Qué propuso la IA | Por qué la rechacé | Cómo lo verif
+          iqué |
+      16  | --- | --- | --- | --- |
+      17 -| R1 | Un script de más de 300 líneas que editaba `spec/spec.md
+         -` y lo comprobaba a la vez | No podía revisarlo. Pedí ediciones
+         - visibles y comprobaciones cortas de solo lectura | Revisé cada
+         - diferencia antes de aceptarla |                               
+      17 +| R1 | Un script de más de 300 líneas que editaba `spec/spec.md
+         +` y lo comprobaba a la vez | No podía revisarlo. Pedí ediciones
+         + visibles y comprobaciones cortas de solo lectura | Revisé las 
+         +diferencias antes de aceptarlas y consulté con el chat las que 
+         +me generaban dudas |                                           
+      18  | R1 | Su primer script de comparación cargó 0 festivos del RPG
+           | No la rechacé yo: Claude Code detectó el fallo y lo corrigió
+          . Ningún caso dorado lo habría detectado | Claude Code repitió
+          la prueba con los 36 festivos: 200 de 200 casos, igual que ante
+          s |
+      19 
+      20  ## Correcciones manuales al código
+
+⏺ Update(AI_LOG.md)
+  ⎿  Added 2 lines
+      25 
+      26  ## Prompts o patrones que funcionaron
+      27 
+      28 +Los prompts del Reto 1 se prepararon con apoyo de Claude (chat)
+         +.                                                              
+      29 +                                                               
+      30  - R1: pedir primero el análisis solo del RPG y su DDS, y despué
+          s contrastarlo con el documento y los casos dorados.
+      31  - R1: exigir números de línea y separar lo demostrado de lo sup
+          uesto. Así pude verificar a mano las líneas 116, 123 y 164-176
+          del RPG.
+
+⏺ Hice las tres correcciones en AI_LOG.md, sin commit:
+
+  1. Motivo para usar Claude (chat): ahora lleva tu frase textual.
+  2. Revisión de diferencias: dice "Revisé las diferencias antes de aceptarlas y
+     consulté con el chat las que me generaban dudas".
+  3. Patrones que funcionaron: la sección empieza aclarando que los prompts del
+     Reto 1 se prepararon con apoyo de Claude (chat).
+
+  C-3 queda como estaba: spec/spec.md ya dice que R04 y R01 tienen prioridad
+  sobre el 400, como en el RPG, así que no tuve que cambiarlo.
+
+  Los entregables del Reto 1 siguen sin commit: spec/spec.md,
+  docs/adr/0001-fuente-de-verdad.md y AI_LOG.md. El README pide el prefijo R1: y
+  avisa que lo que no esté en un commit no se evalúa. También pide las
+  transcripciones de las sesiones en sessions/.
+
+✻ Baked for 6s · done 1:19 PM
+
+※ recap: Estamos migrando RETCES01 a un microservicio con paridad; la especificación, el ADR y la bitácora del Reto 1 están listos, sin commit. Siguiente paso: que autorices el commit con prefijo R1:. En spec/spec.md esperan respuesta del negocio embargos, festivos, redondeo, antigüedad y calamidad. (turn off recaps in /config)
