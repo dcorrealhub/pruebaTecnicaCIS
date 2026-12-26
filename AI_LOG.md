@@ -13,6 +13,14 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 
 La IA presentó la evidencia y una recomendación para cada una; en las cuatro elegí la recomendada.
 
+### Exposición al trabajo de otro candidato
+
+Al analizar el repositorio, una sesión de IA leyó en `main` la spec, el ADR, la bitácora y el arnés de otro candidato, que ya estaban fusionados ahí. No abrió el código de las ramas de otros candidatos. Al notarlo, decidí:
+
+- Partir de `d52eb24`, el último commit del kit original, y no de `main`.
+- Redactar la spec en una sesión nueva, con las fuentes originales y sin las conclusiones de la primera.
+- Pedir la revisión a un agente con instrucción de no mirar `main` ni el trabajo de otros candidatos. Las correcciones que salieron de esa revisión las aplicó la primera sesión.
+
 ## Salidas de la IA que rechacé
 
 | Reto | Qué propuso la IA | Por qué la rechacé | Cómo lo verifiqué |
