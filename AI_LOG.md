@@ -20,6 +20,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R3 | No se persisten saldo ni embargos. | La consulta no los necesita; menos datos sensibles guardados. |
 | R3 | Se aceptaron los 5 hallazgos del `revisor` (1 media, 4 bajas): modelo de lectura separado, prueba intermitente, POST que guardaba y respondía 406, fechas numéricas aceptadas y log de error 500 sin diagnóstico. | Todos demostrables; el primero es una regla de `CLAUDE.md`. |
 | R3 | Un `implementador` (sonnet) por paso, en secuencia: dominio, persistencia, API. Opus revisó cada diff y repitió las pruebas antes de cada commit. | Cada commit queda en verde y revisable por separado. |
+| R4 | Pedir cambios en el PR de auditoría, tras ejecutarlo en local con datos inventados. | Solo leer el diff no muestra que la inyección permite escribir, que no se audita ninguna simulación ni que la migración choca con R3. |
 
 ## Salidas de la IA que rechacé
 
@@ -32,6 +33,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R3 | El plan inicial (Opus) daba por hecho que el entorno compilaba y no preveía qué hacer al terminar el calendario en 2027. | Había Java 11, sin Maven; y calcular fuera del calendario habría dado fechas erróneas en silencio. | Replanteé el plan antes de generar código; instalé JDK 21 y Maven verificando checksums y añadí la regla R-11. |
 | R3 | `implementador` cerró la persistencia probando solo en H2 y reportó que no había Docker. | Docker ya estaba disponible, y H2 no garantiza que la migración funcione en PostgreSQL. | Ejecuté la migración y las pruebas del repositorio sobre PostgreSQL 16.16, y después la API completa con curl. |
 | R3 | El `revisor` propuso `@JsonFormat(lenient = FALSE)` para rechazar fechas que no fueran texto. | No bastaba: el arreglo `[2026,3,10]` seguía dando 201. | `implementador` lo probó antes de adoptarlo; quedó un deserializador que solo acepta `AAAA-MM-DD`, con 6 casos de prueba. |
+| R4 | El `revisor` afirmó que `motivo = x' OR '1'='1` vuelca la tabla por el `POST`, y propuso `NUMERIC(18,2)`. | El `POST` responde 500 sin datos; el legado usa 13 dígitos sin decimales. | Ejecuté la petición: la inyección funciona por `orden` (incluso modifica datos) y por `/total/{motivo}`. El tipo sale de `RETCESPF.dds`. |
 
 ## Correcciones manuales al código
 

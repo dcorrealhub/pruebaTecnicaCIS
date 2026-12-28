@@ -1,0 +1,91 @@
+{
+  "commit_id": "f821967e4ecbea513cb1d9487f781285ad89a5e9",
+  "event": "REQUEST_CHANGES",
+  "body": "Gracias por el PR, Andrés. La necesidad es válida, pero pido cambios antes de fusionarlo.\n\nLo ejecuté en una copia local con datos inventados. Lo más importante:\n\n1. **Rotar hoy la contraseña de `application-dev.yml`**, se fusione o no el PR.\n2. **Los endpoints no piden autenticación y aceptan SQL del cliente.** Con una petición se puede alterar la propia tabla de auditoría.\n3. **Todavía no se audita ninguna simulación**, así que el reporte del cierre de mes daría 0.\n\nEl detalle y la corrección propuesta están en cada línea. Para aprobar: los puntos de severidad alta corregidos, con pruebas de inyección y de acceso sin permiso, y el CI en verde sin pruebas deshabilitadas.",
+  "comments": [
+    {
+      "path": "service/src/main/java/co/com/proteccion/cis/retiros/infrastructure/persistence/AuditoriaJdbcRepository.java",
+      "line": 33,
+      "side": "RIGHT",
+      "body": "**Alta — Inyección SQL en `motivo`.** El valor se concatena en la consulta. En `GET /total/{motivo}` una condición siempre verdadera devuelve la suma de todos los motivos.\n\n**Corrección:** `WHERE motivo = ?` y pasar `motivo` como parámetro."
+    },
+    {
+      "path": "service/src/main/java/co/com/proteccion/cis/retiros/infrastructure/persistence/AuditoriaJdbcRepository.java",
+      "line": 35,
+      "side": "RIGHT",
+      "body": "**Alta — Inyección SQL en `orden`, con escritura.** Lo probé en local: una sentencia adicional en `orden` cambió un monto ya registrado. La petición respondió 500, pero el cambio quedó guardado y no hubo rastro de la consulta.\n\n**Corrección:** un `ORDER BY` no admite parámetros; usar una lista blanca de columnas y sentido, y responder 400 a cualquier otro valor."
+    },
+    {
+      "path": "service/src/main/resources/application-dev.yml",
+      "line": 6,
+      "side": "RIGHT",
+      "body": "**Alta — Contraseña en el repositorio** (también el usuario y el host interno, líneas 4 y 5). Borrarla en otro commit no basta: sigue en el historial.\n\n**Corrección:** rotarla ya, leer `${DB_URL}`, `${DB_USER}` y `${DB_PASSWORD}` del entorno, y limpiar el historial de la rama."
+    },
+    {
+      "path": "service/src/main/java/co/com/proteccion/cis/retiros/infrastructure/web/AuditoriaController.java",
+      "line": 26,
+      "side": "RIGHT",
+      "body": "**Alta — Sin autenticación ni autorización.** Cualquiera que llegue al servicio obtiene los registros con `numeroDocumento`. Lo mismo ocurre con `GET /total/{motivo}` (línea 32).\n\n**Corrección:** exigir un rol de auditor y responder con un DTO sin el documento."
+    },
+    {
+      "path": "service/src/main/java/co/com/proteccion/cis/retiros/infrastructure/web/AuditoriaController.java",
+      "line": 23,
+      "side": "RIGHT",
+      "body": "**Alta — El usuario que consulta se declara a sí mismo.** Como `usuario` llega en el cuerpo, cualquiera puede firmar como otra persona, y el rastro no sirve como evidencia.\n\n**Corrección:** tomarlo de la identidad autenticada y quitarlo de la petición."
+    },
+    {
+      "path": "service/src/main/java/co/com/proteccion/cis/retiros/application/query/ConsultarAuditoriaHandler.java",
+      "line": 25,
+      "side": "RIGHT",
+      "body": "**Alta — No se audita ninguna simulación.** Esta es la única llamada a `registrar` y solo guarda consultas de soporte, con monto 0. Por eso el total del reporte diario siempre será 0.\n\n**Corrección:** registrar desde el command de simulación, en la misma transacción. Además, una query no debería escribir: el acceso se puede registrar con un command propio, antes de entregar los datos."
+    },
+    {
+      "path": "service/src/main/java/co/com/proteccion/cis/retiros/infrastructure/web/AuditoriaController.java",
+      "line": 28,
+      "side": "RIGHT",
+      "body": "**Alta — Datos personales en el log.** Se imprime la petición completa, con `numeroDocumentoAfiliado`.\n\n**Corrección:** no registrar la petición. Ese campo no se usa en ninguna parte; conviene quitarlo."
+    },
+    {
+      "path": "service/src/main/java/co/com/proteccion/cis/retiros/domain/model/AuditoriaSimulacion.java",
+      "line": 14,
+      "side": "RIGHT",
+      "body": "**Alta — Dinero en `double`.** También en las líneas 23-28, el repositorio, el handler, el controller y la migración. Además de los decimales, el total sale como `9.8798321E7`. El rendimiento no lo justifica: para miles de filas es mejor un `SUM` en la base.\n\n**Corrección:** `BigDecimal` en Java y `NUMERIC(13,0)` en la tabla."
+    },
+    {
+      "path": "service/src/test/java/co/com/proteccion/cis/retiros/application/query/ConsultarAuditoriaHandlerTest.java",
+      "line": 15,
+      "side": "RIGHT",
+      "body": "**Alta — Prueba deshabilitada que mostraba un defecto real.** Al activarla falla: espera `0.3` y obtiene `0.30000000000000004`. El pipeline está en verde porque se silenció.\n\n**Corrección:** reactivarla con `BigDecimal`, junto con el cambio de tipo."
+    },
+    {
+      "path": "service/src/main/resources/db/migration/V2__auditoria_simulacion.sql",
+      "line": 1,
+      "side": "RIGHT",
+      "body": "**Alta — Versión de migración en conflicto.** La migración de simulaciones, aún sin fusionar, también usa `V2`. Con ambas, Flyway no arranca: `Found more than one migration with version 2`.\n\n**Corrección:** acordar el orden y renumerar esta a la siguiente versión libre.\n\n**Media —** faltan `NOT NULL`, un índice por `motivo` y zona horaria en `fecha_evento`."
+    },
+    {
+      "path": "service/src/main/java/co/com/proteccion/cis/retiros/application/query/ConsultarAuditoriaHandler.java",
+      "line": 14,
+      "side": "RIGHT",
+      "body": "**Media — La capa de aplicación depende de infraestructura.**\n\n**Corrección:** definir un puerto en `domain/port` y que el repositorio lo implemente."
+    },
+    {
+      "path": "service/src/main/java/co/com/proteccion/cis/retiros/application/query/ConsultarAuditoriaHandler.java",
+      "line": 26,
+      "side": "RIGHT",
+      "body": "**Media — El usuario de soporte se guarda en `numero_documento`.** Mezcla empleados con afiliados y, si supera 20 caracteres, la consulta responde 500.\n\n**Corrección:** una columna `usuario`, o una tabla aparte para los accesos."
+    },
+    {
+      "path": "service/src/main/java/co/com/proteccion/cis/retiros/infrastructure/web/AuditoriaController.java",
+      "line": 27,
+      "side": "RIGHT",
+      "body": "**Media — Entradas sin validar.** Un `motivo` de tres letras responde 500.\n\n**Corrección:** `@Valid`, con `@NotBlank` y `@Size(max = 2)` en `motivo`."
+    },
+    {
+      "path": "service/src/test/java/co/com/proteccion/cis/retiros/application/query/ConsultarAuditoriaHandlerTest.java",
+      "line": 23,
+      "side": "RIGHT",
+      "body": "**Baja — La única prueba activa suma una lista vacía.** Faltan pruebas de la consulta, del registro y de intentos de inyección."
+    }
+  ]
+}

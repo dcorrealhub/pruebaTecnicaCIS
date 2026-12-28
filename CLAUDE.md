@@ -94,5 +94,6 @@ Comando `/migrar <spec|generar|revisar|todo> <tarea>`: spec (`spec/spec.md`) →
 
 - **Hecho:** R1, R2 y R3 (69 pruebas; paridad 200/200 en código y monto, 195/200 en fecha con 5 diferencias explicadas en `reports/paridad.md`).
 - **Calendario:** si el año no está en el CSV, el servicio responde 422 y no calcula (R-11). Para añadir años hay que actualizar `docs/` y la copia de `service/src/main/resources/`; una prueba exige que sean idénticas.
-- **Pendiente:** R4 (comentarios en GitHub y `reviews/pr-auditoria.md`), revisar la transcripción de cada sesión antes del push y decidir cómo se entrega (sin push aún).
+- **R4:** decisión en `reviews/pr-auditoria.md`; `reviews/pr-comentarios.json` es la revisión lista para la API de GitHub (PR #1).
+- **Pendiente:** publicar esa revisión en GitHub, revisar la transcripción de cada sesión antes del push y decidir cómo se entrega (sin push aún).
 - **Entorno local:** requiere JDK 21 y Maven 3.9; el hook `save-transcript.sh` sanea las transcripciones con `sanear.py`.
