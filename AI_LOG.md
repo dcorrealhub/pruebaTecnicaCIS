@@ -12,6 +12,10 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R1 | Las cuatro reglas quedan tras políticas independientes y configurables | Permite aplicar en segundos la respuesta del panel o un cambio en vivo |
 | R1 | `reglasAplicadas` en el cuerpo base de la respuesta | El reto no define un contrato cerrado y el campo es aditivo |
 | R1 | Swagger diferido hasta cerrar los retos 3 y 4 | No aporta a la paridad |
+| R2 | El hook bloquea secretos, términos ajenos al reto y pruebas rotas en `service/`; si se agota su tiempo, también bloquea | Un hook que falla o se demora deja pasar el commit, salvo que se configure lo contrario |
+| R2 | Los términos vetados van en un archivo local sin versionar | Escribirlos en el script los publicaría |
+| R2 | El subagente revisor no tiene Bash, solo lectura y búsqueda | Con Bash podría modificar lo que revisa |
+| R2 | `/migrar-regla` exige ver fallar la prueba primero, no cierra si el revisor rechaza y no hace commit solo | La decisión final queda en una persona |
 
 ## Salidas de la IA que rechacé
 
@@ -25,17 +29,20 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | Reto | Error | Cómo se detectó | Qué enseñó |
 | --- | --- | --- | --- |
 | R1 | La réplica en Python del legado leyó 1 festivo en vez de 36, y aun así dio 200/200 | Imprimía el conteo de festivos y no cuadraba con el RPG. Se corrigió y se repitió | Los casos dorados no ejercitan la tabla de festivos del RPG: hacen falta pruebas propias (spec, sección 10) |
+| R2 | La prueba de `/migrar-regla` falló porque Git Bash convirtió la barra inicial en una ruta de Windows | La respuesta hablaba de una carpeta inexistente. Se repitió sin esa conversión | El error estaba en la prueba, no en el comando |
+| R2 | El primer exportador de transcripciones dejó pasar contexto ajeno al reto y nombres de terceros | Lectura del resultado antes de incluirlo en un commit | Buscar palabras conocidas no basta: hay que leer lo que se va a publicar |
 
 ## Correcciones manuales al código
 
 | Archivo | Qué cambié a mano | Por qué no lo hizo el agente |
 | --- | --- | --- |
-| Ninguno en R1 | | |
+| Ninguno en R1 ni en R2 | | |
 
 ## Prompts o patrones que funcionaron
 
 - Replicar el legado en un script desechable y activar cada corrección por separado. Así, cada contradicción quedó con sus casos y su impacto en pesos, en lugar de ser una opinión.
 - Pedir opciones con recomendación y decidir yo antes de cada commit.
+- Probar el arnés como código. El hook se ejecutó contra 24 situaciones en clones temporales y en dos sesiones reales de Claude Code. Al revisor se le dio una clase con errores a propósito (Spring en el dominio, `double`, redondeo distinto y sin prueba) y la rechazó por esos motivos.
 
 ## Transparencia
 
