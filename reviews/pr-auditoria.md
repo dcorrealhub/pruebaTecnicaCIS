@@ -1,6 +1,7 @@
 # Revisión del PR #1 — Agrega auditoría de simulaciones
 
 - **Rama:** `feature/auditoria-simulaciones` (`f821967`) → `main`
+- **Revisión publicada:** [Request changes, con 14 comentarios de línea](https://github.com/dcorrealhub/pruebaTecnicaCIS/pull/1#pullrequestreview-6536052630)
 - **Decisión: pedir cambios (Request changes).** No debe llegar a `main` ni al ambiente compartido.
 
 ## Por qué
