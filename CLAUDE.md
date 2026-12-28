@@ -36,14 +36,14 @@ Las pruebas usan H2 en modo PostgreSQL (`application-test.yml`): no necesitan Do
 
 ## Arquitectura
 
-Paquete base `co.com.proteccion.cis.retiros` (hoy solo `package-info.java`):
-`domain/model`, `domain/port`, `application/command`, `application/query`, `infrastructure/persistence`, `infrastructure/web`.
+Paquete base `co.com.proteccion.cis.retiros`:
+`domain/model`, `domain/port`, `application/command`, `application/query`, `infrastructure/{persistence,web,calendario,config}`.
 
 - **Dominio puro**: sin imports de Spring, JDBC, Jackson ni jakarta. Reglas del legado como lógica de dominio testeable sin framework.
 - **CQRS**: `POST /api/v1/retiros-parciales/simulaciones` (command) y `GET /api/v1/retiros-parciales/simulaciones/{id}` (query), con handlers y modelos separados. Una query nunca escribe.
 - **Puertos y adaptadores**: los handlers dependen de interfaces en `domain/port`; JDBC las implementa en `infrastructure/persistence`. Controllers solo traducen HTTP ↔ command/query.
 - **SOLID**: una responsabilidad por clase; inyección por constructor; sin lógica de negocio en controllers.
-- Persistencia JDBC + Flyway (`db/migration`, `V1` es placeholder). Sin JPA.
+- Persistencia JDBC + Flyway (`db/migration`; `V2__simulacion.sql` crea la tabla; no se guardan saldo ni embargos). Sin JPA.
 - Dinero: `BigDecimal` (nunca `double`/`float`), columnas `NUMERIC`.
 
 ## Convenciones
@@ -90,7 +90,9 @@ Comando `/migrar <spec|generar|revisar|todo> <tarea>`: spec (`spec/spec.md`) →
 
 `spec/spec.md` (+ ADR en `docs/adr/` si aplica), `CLAUDE.md` y `.claude/`, `service/` con pipeline verde, `reports/paridad.md`, `reviews/pr-auditoria.md` (PR `feature/auditoria-simulaciones`), `AI_LOG.md`, transcripciones en `sessions/`. Graphify (`graphify-out/`) se usó solo como lectura y está en `.gitignore`.
 
-## Estado (fin de la sesión 1)
+## Estado
 
-- **Hecho:** R1 (`spec/spec.md`, decisión P1: se saltan festivos) y R2 (arnés, 4+ commits). El revisor ya se validó contra el PR (6 alta, 5 media, 3 baja).
-- **Pendiente:** R3 (servicio, paridad 195/200 en fecha + 5 diferencias esperadas, `reports/paridad.md`), R4 (comentarios en GitHub y `reviews/pr-auditoria.md`), commitear `sessions/` revisado (`R2:`), decidir cómo se entrega (sin push aún), y confirmar que `save-transcript.sh` copia al cerrar sesión.
+- **Hecho:** R1, R2 y R3 (69 pruebas; paridad 200/200 en código y monto, 195/200 en fecha con 5 diferencias explicadas en `reports/paridad.md`).
+- **Calendario:** si el año no está en el CSV, el servicio responde 422 y no calcula (R-11). Para añadir años hay que actualizar `docs/` y la copia de `service/src/main/resources/`; una prueba exige que sean idénticas.
+- **Pendiente:** R4 (comentarios en GitHub y `reviews/pr-auditoria.md`), revisar la transcripción de cada sesión antes del push y decidir cómo se entrega (sin push aún).
+- **Entorno local:** requiere JDK 21 y Maven 3.9; el hook `save-transcript.sh` sanea las transcripciones con `sanear.py`.

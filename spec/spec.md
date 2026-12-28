@@ -39,6 +39,7 @@ Método: se prototipó el RPG con `Decimal` y se comparó con los 200 casos. El 
 | R-08 | Monto aprobado = mínimo(`montoSolicitado`, tope). `A00` si es igual al solicitado, si no `A01`. | RPG + golden |
 | R-09 | Fecha de valoración: si el día del mes de radicación **> 25**, se toma el siguiente día **hábil** (no sábado, no domingo, **no festivo** del calendario `docs/festivos-colombia-2025-2027.csv`); si no, la misma fecha de radicación. | RPG (intención y comentario "NI FESTIVO") + decisión P1; el golden difiere en 5 casos |
 | R-10 | En cualquier rechazo (`R01`–`R04`): `montoAprobado` = 0 y `fechaValoracion` vacía. | RPG + golden |
+| R-11 | Si hay que buscar el siguiente día hábil en un año que el calendario no cubre, no se calcula: HTTP 422 y no se guarda nada. Solo afecta a solicitudes aprobables radicadas después del día 25. | Decisión del candidato (sin equivalente en el RPG; evita repetir la tabla vencida de C-09) |
 
 Notas de implementación:
 - Aritmética con `BigDecimal` (nunca `double`).
@@ -77,7 +78,7 @@ Prioridad para las 3 preguntas al panel:
 - **P2 (alta): embargos mayores que el saldo.** El programa usa valor absoluto y aprueba retiros cuando los embargos superan el saldo (el documento dice que debe rechazar con `R03`). ¿Es intencional?
 - **P3 (media): antigüedad.** ¿"Mínimo un año" se mide por año/mes calendario (legado) o por fecha cumplida? Hoy un afiliado con 11 meses y 29 días se aprueba.
 - Sin pregunta al panel (se decide aquí): truncar vs redondear (manda el golden), `CA` inactiva (`R01`), `R04`/`R99` ausentes en el documento.
-- Para después: ¿se activará calendario de festivos con mantenimiento anual? ¿Qué hacer con solicitudes radicadas en 2027+ si el calendario no se actualiza?
+- Para después: ¿se activará calendario de festivos con mantenimiento anual? (Con solicitudes que caen fuera del calendario ya se decidió: R-11.)
 
 ## 6. Criterios de aceptación (Gherkin)
 
@@ -154,6 +155,11 @@ Característica: Simulación de retiro parcial de cesantías
   Escenario: Radicación el día 25 se valora el mismo día
     Dado una radicación el día 25 de un mes y aprobada
     Entonces la fecha de valoración es la fecha de radicación
+
+  Escenario: Calendario sin cobertura para la fecha de valoración
+    Dado una solicitud aprobable radicada el 2027-12-31
+    Cuando simulo el retiro
+    Entonces la respuesta es 422 y no se guarda la simulación
 
   Escenario: Consulta de una simulación inexistente
     Cuando consulto GET /api/v1/retiros-parciales/simulaciones/inexistente

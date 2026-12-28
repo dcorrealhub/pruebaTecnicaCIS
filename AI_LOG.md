@@ -15,6 +15,11 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R2 | Se usó graphify (herramienta de terceros) solo para leer el repo; `graphify-out/` ignorado en git y fuera del arnés. | El arnés debe ser propio; graphify no forma parte de él. |
 | R1 | Saltar festivos 2025–2027 aunque el legado no lo haga (tabla FES vencida en 2024): 195/200 fechas, 5 diferencias documentadas. | El código y el doc de negocio indican "día hábil, no festivo"; replicar la tabla vencida sería replicar un defecto. El README valora una diferencia explicada sobre una forzada. |
 | R2 | Revisor con escala de severidad estricta y un hallazgo por defecto repetido. | Primera prueba contra el PR de auditoría marcó casi todo como "alta". Segunda prueba: 17 → 14 hallazgos (6 alta, 5 media, 3 baja); `double` agrupado en un solo hallazgo. |
+| R3 | La paridad se ejecuta dos veces: sin festivos (200/200) y con el calendario real (195/200 + 5 conocidas). | Demuestra que los festivos son la única causa de las diferencias, en vez de solo afirmarlo. |
+| R3 | Año fuera del calendario → 422, sin calcular. | Calcular solo con fines de semana repetiría el defecto del legado: una tabla vencida que nadie nota. |
+| R3 | No se persisten saldo ni embargos. | La consulta no los necesita; menos datos sensibles guardados. |
+| R3 | Se aceptaron los 5 hallazgos del `revisor` (1 media, 4 bajas): modelo de lectura separado, prueba intermitente, POST que guardaba y respondía 406, fechas numéricas aceptadas y log de error 500 sin diagnóstico. | Todos demostrables; el primero es una regla de `CLAUDE.md`. |
+| R3 | Un `implementador` (sonnet) por paso, en secuencia: dominio, persistencia, API. Opus revisó cada diff y repitió las pruebas antes de cada commit. | Cada commit queda en verde y revisable por separado. |
 
 ## Salidas de la IA que rechacé
 
@@ -24,6 +29,9 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R2 | `paridad.py` con `--out reports/paridad.md` por defecto y sin validar columnas. | Habría sobrescrito el entregable redactado a mano; con columnas erróneas imprimía `0/200` sin avisar. | Lo ejecuté contra el golden; ahora valida columnas (exit 2) y escribe `paridad-auto.md`. |
 | R2 | Revisor (1.ª versión): 13 de 17 hallazgos con severidad "alta". | Infla la severidad y no deja priorizar. | Comprobé a mano los hallazgos graves en la rama del PR (SQL concatenado, credencial en `application-dev.yml`, PII en `log.info`, test `@Disabled`): eran reales; ajusté la escala. |
 | R2 | haiku confirmó el esquema de hooks pero no leyó la sección de SessionEnd. | Campos de SessionEnd sin confirmar. | El hook de PreToolUse se disparó en vivo; SessionEnd se verifica al cerrar una sesión real. |
+| R3 | El plan inicial (Opus) daba por hecho que el entorno compilaba y no preveía qué hacer al terminar el calendario en 2027. | Había Java 11, sin Maven; y calcular fuera del calendario habría dado fechas erróneas en silencio. | Replanteé el plan antes de generar código; instalé JDK 21 y Maven verificando checksums y añadí la regla R-11. |
+| R3 | `implementador` cerró la persistencia probando solo en H2 y reportó que no había Docker. | Docker ya estaba disponible, y H2 no garantiza que la migración funcione en PostgreSQL. | Ejecuté la migración y las pruebas del repositorio sobre PostgreSQL 16.16, y después la API completa con curl. |
+| R3 | El `revisor` propuso `@JsonFormat(lenient = FALSE)` para rechazar fechas que no fueran texto. | No bastaba: el arreglo `[2026,3,10]` seguía dando 201. | `implementador` lo probó antes de adoptarlo; quedó un deserializador que solo acepta `AAAA-MM-DD`, con 6 casos de prueba. |
 
 ## Correcciones manuales al código
 
