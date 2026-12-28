@@ -19,7 +19,7 @@
       "path": "service/src/main/resources/application-dev.yml",
       "line": 6,
       "side": "RIGHT",
-      "body": "**Alta — Contraseña en el repositorio** (también el usuario y el host interno, líneas 4 y 5). Borrarla en otro commit no basta: sigue en el historial.\n\n**Corrección:** rotarla ya, leer `${DB_URL}`, `${DB_USER}` y `${DB_PASSWORD}` del entorno, y limpiar el historial de la rama."
+      "body": "**Alta — Contraseña en el repositorio** (también el usuario y el host interno, líneas 4 y 5). Borrarla en otro commit no basta: sigue en el historial. El gitleaks del CI no la detecta, así que el pipeline en verde no es garantía.\n\n**Corrección:** rotarla ya, leer `${DB_URL}`, `${DB_USER}` y `${DB_PASSWORD}` del entorno, y limpiar el historial de la rama."
     },
     {
       "path": "service/src/main/java/co/com/proteccion/cis/retiros/infrastructure/web/AuditoriaController.java",

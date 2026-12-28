@@ -36,7 +36,7 @@ Origen: **A** = agente, **Y** = revisión propia (Opus, dirigido por el candidat
 | # | Severidad | Ubicación | Hallazgo | Corrección | Origen |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Alta | `AuditoriaJdbcRepository.java:33,35` | Inyección SQL en `motivo` y `orden`. Por `orden` se ejecutan sentencias completas y se altera la tabla | `WHERE motivo = ?`; `orden` desde una lista blanca de columnas y sentido | A+Y |
-| 2 | Alta | `application-dev.yml:4-6` | Contraseña, usuario y host interno versionados | Rotar la contraseña, usar `${DB_URL}`, `${DB_USER}` y `${DB_PASSWORD}`, y limpiar el historial de la rama | A |
+| 2 | Alta | `application-dev.yml:4-6` | Contraseña, usuario y host interno versionados. El gitleaks del CI **no la detecta**: el pipeline en verde no protege aquí | Rotar la contraseña, usar `${DB_URL}`, `${DB_USER}` y `${DB_PASSWORD}`, y limpiar el historial de la rama | A |
 | 3 | Alta | `AuditoriaController.java:26,32` | Sin autenticación ni autorización, y con documentos en la respuesta | Exigir un rol de auditor; responder con un DTO sin documento | A |
 | 4 | Alta | `AuditoriaController.java:23,29` | `usuario` llega en el cuerpo: cualquiera firma como otra persona | Tomarlo de la identidad autenticada | A |
 | 5 | Alta | `ConsultarAuditoriaHandler.java:25` | Nadie registra simulaciones: `registrar` solo se llama al consultar. El PR no cumple su título y el total siempre es 0 | Registrar desde el command de simulación, en la misma transacción | **Y** |
@@ -66,6 +66,7 @@ Origen: **A** = agente, **Y** = revisión propia (Opus, dirigido por el candidat
 - La inyección permite **escribir**, no solo leer (1).
 - La migración choca con la de R3 (9).
 - `/total` no deja rastro de quién consultó (10).
+- gitleaks no detecta la contraseña: lo ejecuté sobre los commits del PR y no reporta nada (2).
 
 ## Qué descarté o corregí del agente
 
@@ -80,4 +81,4 @@ Origen: **A** = agente, **Y** = revisión propia (Opus, dirigido por el candidat
 1. Contraseña rotada y fuera del repositorio.
 2. Hallazgos 1 a 9 corregidos, con pruebas que intenten la inyección y el acceso sin permiso.
 3. Hallazgos 10 a 14 corregidos o con una tarea acordada.
-4. CI en verde, incluido gitleaks, y sin pruebas deshabilitadas.
+4. CI en verde y sin pruebas deshabilitadas. La contraseña se verifica a mano, porque gitleaks no la ve.
