@@ -5,6 +5,7 @@ from pathlib import Path
 
 CORREO = re.compile(r"(?<![\w.%+-])(?!noreply@anthropic\.com|cis@example\.com)[\w.%+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}")
 CUENTA = re.compile(r'(\\*"(?:accountUuid|organizationUuid|account)\\*"\s*:\s*\\*")[^"\\]+')
+CLAVES_CUENTA = {"accountUuid", "organizationUuid", "account"}
 # Mismos patrones que pre-commit-guard.sh, más la comilla escapada del JSON.
 SECRETO = re.compile(r"""((?:password|passwd|secret|api[_-]?key|token)\s*[:=]\s*\\*['"]?)[A-Za-z0-9/+_-]{8,}""", re.I)
 CLAVE = re.compile(r"AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}")
@@ -21,13 +22,30 @@ def sanear(texto, usuario, extra=()):
     texto = OTRO_CANDIDATO.sub("candidato/[OTRO]", texto)
     for termino in extra:
         texto = re.sub(re.escape(termino), "[OCULTO]", texto, flags=re.I)
-    return re.sub(rf"(?<![A-Za-z0-9]){re.escape(usuario)}(?![A-Za-z0-9])", "usuario", texto, flags=re.I)
+    return re.sub(rf"(?:(?<![A-Za-z0-9])|(?<=\\[nrt])){re.escape(usuario)}(?![A-Za-z0-9])", "usuario", texto, flags=re.I)
+
+
+def sanear_json(o, usuario, extra=()):
+    """Sanea los textos ya decodificados: hacerlo sobre el JSON crudo rompe escapes como \\n."""
+    if isinstance(o, str):
+        return sanear(o, usuario, extra)
+    if isinstance(o, list):
+        return [sanear_json(v, usuario, extra) for v in o]
+    if isinstance(o, dict):
+        return {sanear(k, usuario, extra): "[CUENTA]" if k in CLAVES_CUENTA and isinstance(v, str) else sanear_json(v, usuario, extra)
+                for k, v in o.items()}
+    return o
+
+
+def sanear_jsonl(texto, usuario, extra=()):
+    return "".join(json.dumps(sanear_json(json.loads(l), usuario, extra), ensure_ascii=False, separators=(",", ":")) + "\n"
+                   for l in texto.split("\n") if l.strip())
 
 
 def test():
-    s = sanear('{"accountUuid":"ab-1","x":"{\\"organizationUuid\\":\\"cd-2\\"}","m":"yo.a+b@mail.com noreply@anthropic.com",'
-               '"p":"/home/pepe/x -home-pepe-y PEPE pepes","k":"password=changeme123 api_key: \\"example9999\\"","r":"candidato/Otra-Persona candidato/alejandro-gomez","z":"de PERENGANO"}', "pepe", ["perengano"])
-    json.loads(s)
+    s = sanear_jsonl('{"accountUuid":"ab-1","x":"{\\"organizationUuid\\":\\"cd-2\\"}","m":"yo.a+b@mail.com noreply@anthropic.com",'
+               '"p":"/home/pepe/x -home-pepe-y PEPE pepes","k":"password=changeme123 api_key: \\"example9999\\"","r":"candidato/Otra-Persona candidato/alejandro-gomez","z":"de PERENGANO","n":"a\\nyo.a@mail.com\\npepe b","d":"x\\\\npepe"}', "pepe", ["perengano"])
+    assert json.loads(s)["n"] == "a\n[CORREO]\nusuario b" and json.loads(s)["d"] == "x\\nusuario"
     for malo in ("ab-1", "cd-2", "yo.a", "mail.com", "/pepe/", "-pepe-", "PEPE", "Otra-Persona", "PERENGANO", "changeme123", "example9999"):
         assert malo not in s, malo
     for bueno in ("noreply@anthropic.com", "pepes", "candidato/alejandro-gomez"):
@@ -41,9 +59,6 @@ if __name__ == "__main__":
     else:
         extra = LOCALES.read_text(encoding="utf-8").split("\n") if LOCALES.exists() else []
         with open(sys.argv[1], encoding="utf-8") as f:
-            limpio = sanear(f.read(), getpass.getuser(), [t.strip() for t in extra if t.strip()])
-        for linea in limpio.splitlines():
-            if linea.strip():
-                json.loads(linea)  # si el saneo rompe el JSON, falla y no se escribe nada
+            limpio = sanear_jsonl(f.read(), getpass.getuser(), [t.strip() for t in extra if t.strip()])
         with open(sys.argv[2], "w", encoding="utf-8") as f:
             f.write(limpio)
