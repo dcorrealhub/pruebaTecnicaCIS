@@ -12,6 +12,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R2 | Hook SessionEnd copia la transcripción a `sessions/`. | Entregable obligatorio fácil de olvidar. |
 | R2 | `paridad.py` escribe `reports/paridad-auto.md`, nunca `reports/paridad.md`. | `paridad.md` es entregable redactado a mano con cada diferencia explicada. |
 | R2 | Se usó graphify (herramienta de terceros) solo para leer el repo; `graphify-out/` ignorado en git y fuera del arnés. | El arnés debe ser propio; graphify no forma parte de él. |
+| R1 | Saltar festivos 2025–2027 aunque el legado no lo haga (tabla FES vencida en 2024): 195/200 fechas, 5 diferencias documentadas. | El código y el doc de negocio indican "día hábil, no festivo"; replicar la tabla vencida sería replicar un defecto. El README valora una diferencia explicada sobre una forzada. |
 | R2 | Revisor con escala de severidad estricta y un hallazgo por defecto repetido. | Primera prueba contra el PR de auditoría marcó casi todo como "alta". |
 
 ## Salidas de la IA que rechacé

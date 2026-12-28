@@ -64,7 +64,7 @@ Rarezas a decidir explícitamente (no "corregir" en silencio):
 - Orden de validación: R04 (monto ≤ 0) → R01 (motivo ≠ VI/ED; CA/SA/VJ/XX → R01, **confirmado**) → R03 → R02 (solo VI) → tope.
 - Antigüedad VI: meses por año/mes (ignora el día), mínimo 12.
 - Máximo = neto × 0.90 en `packed(13:0)`: **trunca** (confirmado: redondear falla 21 casos; el doc dice "redondea"). ED se topa además por `valor_matricula`.
-- Fecha de valoración: día de radicación > 25 → siguiente día hábil. **El golden no salta festivos 2025+** (la tabla del RPG termina en 2024): saltarlos da 5 diferencias (C024, C030, C080, C109, C115); decisión pendiente P1 en `spec/spec.md`. En rechazos el golden deja la fecha vacía (el RPG guarda `0001-01-01`).
+- Fecha de valoración: día de radicación > 25 → siguiente día hábil. **El golden no salta festivos 2025+** (la tabla del RPG termina en 2024): saltarlos da 5 diferencias (C024, C030, C080, C109, C115); **decisión tomada (P1): se saltan festivos** con `docs/festivos-colombia-2025-2027.csv` y esas 5 diferencias se documentan en `reports/paridad.md`; la prueba de paridad las lista explícitamente como conocidas. En rechazos el golden deja la fecha vacía (el RPG guarda `0001-01-01`).
 - Sin cobertura en el golden: R03 y R99 → pruebas propias.
 
 ## Flujo de trabajo con agentes (Opus dirige)
