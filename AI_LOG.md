@@ -10,6 +10,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R2 | Rama única de trabajo `candidato/alejandro-gomez`, commits con prefijo de reto; sin push hasta confirmar cómo se entrega. | El historial se evalúa; `main` queda intacto. |
 | R2 | Hook de commits = secretos + prefijo `R1–R4` + sin `--no-verify`. No exige `mvn test`. | Rápido, sin depender de Maven; el CI cubre las pruebas. |
 | R2 | Hook SessionEnd copia la transcripción a `sessions/`. | Entregable obligatorio fácil de olvidar. |
+| R2 | Las transcripciones se sanean (`sanear.py`) antes de llegar a `sessions/`: correo, UUID de cuenta/organización, usuario del sistema, ramas de otros candidatos y cadenas con forma de secreto (aquí, solo las falsas de las pruebas del hook). El resto queda intacto. | La copia cruda de la sesión 1 traía esos datos y el remoto es compartido. |
 | R2 | `paridad.py` escribe `reports/paridad-auto.md`, nunca `reports/paridad.md`. | `paridad.md` es entregable redactado a mano con cada diferencia explicada. |
 | R2 | Se usó graphify (herramienta de terceros) solo para leer el repo; `graphify-out/` ignorado en git y fuera del arnés. | El arnés debe ser propio; graphify no forma parte de él. |
 | R1 | Saltar festivos 2025–2027 aunque el legado no lo haga (tabla FES vencida en 2024): 195/200 fechas, 5 diferencias documentadas. | El código y el doc de negocio indican "día hábil, no festivo"; replicar la tabla vencida sería replicar un defecto. El README valora una diferencia explicada sobre una forzada. |
