@@ -63,8 +63,8 @@ Rarezas a decidir explícitamente (no "corregir" en silencio):
 - `%abs(saldo − embargos)`: con embargos > saldo el neto es positivo. **Confirmado por el golden** (C034, C061, C170 → A00). R03 solo si son exactamente iguales y no hay caso golden.
 - Orden de validación: R04 (monto ≤ 0) → R01 (motivo ≠ VI/ED; CA/SA/VJ/XX → R01, **confirmado**) → R03 → R02 (solo VI) → tope.
 - Antigüedad VI: meses por año/mes (ignora el día), mínimo 12.
-- Máximo = neto × 0.90 en `packed(13:0)`: **verificar contra el golden si trunca o redondea** (el doc dice "redondea"). ED se topa además por `valor_matricula`.
-- Fecha de valoración: día de radicación > 25 → siguiente día hábil (ni sábado, domingo ni festivo). En rechazos el golden deja la fecha vacía (el RPG guarda `0001-01-01`).
+- Máximo = neto × 0.90 en `packed(13:0)`: **trunca** (confirmado: redondear falla 21 casos; el doc dice "redondea"). ED se topa además por `valor_matricula`.
+- Fecha de valoración: día de radicación > 25 → siguiente día hábil. **El golden no salta festivos 2025+** (la tabla del RPG termina en 2024): saltarlos da 5 diferencias (C024, C030, C080, C109, C115); decisión pendiente P1 en `spec/spec.md`. En rechazos el golden deja la fecha vacía (el RPG guarda `0001-01-01`).
 - Sin cobertura en el golden: R03 y R99 → pruebas propias.
 
 ## Flujo de trabajo con agentes (Opus dirige)
