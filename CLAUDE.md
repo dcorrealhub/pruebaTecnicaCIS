@@ -89,3 +89,8 @@ Comando `/migrar <spec|generar|revisar|todo> <tarea>`: spec (`spec/spec.md`) →
 ## Entregables
 
 `spec/spec.md` (+ ADR en `docs/adr/` si aplica), `CLAUDE.md` y `.claude/`, `service/` con pipeline verde, `reports/paridad.md`, `reviews/pr-auditoria.md` (PR `feature/auditoria-simulaciones`), `AI_LOG.md`, transcripciones en `sessions/`. Graphify (`graphify-out/`) se usó solo como lectura y está en `.gitignore`.
+
+## Estado (fin de la sesión 1)
+
+- **Hecho:** R1 (`spec/spec.md`, decisión P1: se saltan festivos) y R2 (arnés, 4+ commits). El revisor ya se validó contra el PR (6 alta, 5 media, 3 baja).
+- **Pendiente:** R3 (servicio, paridad 195/200 en fecha + 5 diferencias esperadas, `reports/paridad.md`), R4 (comentarios en GitHub y `reviews/pr-auditoria.md`), commitear `sessions/` revisado (`R2:`), decidir cómo se entrega (sin push aún), y confirmar que `save-transcript.sh` copia al cerrar sesión.
