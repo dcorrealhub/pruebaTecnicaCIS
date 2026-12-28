@@ -48,3 +48,4 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 
 - En el chat del grupo, un compañero publicó preguntas sobre festivos, embargos y antigüedad. Los hallazgos de la spec se obtuvieron comparando código, documento y casos dorados, y se pueden reproducir desde ahí.
 - Al cierre de R1 no se ha enviado ninguna pregunta al panel ni se ha incorporado ninguna respuesta suya.
+- En la sesión de arranque, al listar las ramas descargadas con el clone, se consultó el historial de una rama ajena (`candidato/alejandro-gomez`) solo para comprobar si era la nuestra: títulos de los últimos 8 commits, autoría, número de commits y fecha del primero. No se abrió su código ni sus diferencias. Al ver que era de otra cuenta, se quitaron de la copia local las referencias a ramas de otros candidatos y se limitó `git fetch` a `main` y a la rama del PR del reto 4. Nada de esa rama se ha usado ni se usará.
