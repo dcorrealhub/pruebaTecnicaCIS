@@ -86,3 +86,41 @@ No se modificó código productivo ni de pruebas de `service/`; tampoco `legacy/
 Las validaciones pendientes corresponden a la ejecución del
 perfil personalizado de Copilot, la ejecución integral del
 comando de migración y la CI remota.
+
+## R3 — Microservicio y paridad RETCES01
+
+| Decisión / validación | Resultado |
+| --- | --- |
+| Seguir `.opencode/commands/migrate-rpg.md` y la skill `.opencode/skills/rpg-java-parity/SKILL.md`. | Se caracterizaron README, spec, RPG, DDS, documento funcional, calendario y oráculo antes de generar código. |
+| Mantener las reglas de paridad aprobadas. | Se implementaron prioridades RPG, `abs(saldo - embargos)`, truncamiento decimal, antigüedad año-mes y calendario embebido. `legacy/`, `golden/` y `spec/spec.md` no se modificaron. |
+| Separar arquitectura y persistencia. | Dominio Java puro, command/query handlers, puertos separados, adaptadores REST/JDBC y esquema Flyway V2; se reutilizaron dependencias existentes. |
+| Diferenciar errores estructurales y resultados de negocio. | Errores de contrato HTTP son `400 ENTRADA_INVALIDA`; solicitudes completas funcionalmente rechazadas se persisten como resultados RPG. La consulta de simulación inexistente es `404`. |
+| Comparar el CSV directamente. | La prueba Maven leyó 200 filas y comparó código, monto y fecha: 200 coincidencias, 0 diferencias, 100 % en la ejecución final. Evidencia: `reports/paridad.md`. |
+| Corregir el primer fallo de prueba. | Un fixture asumía que el día 24 debía pasar al siguiente hábil. Se corrigió el escenario para activar el calendario tras el corte; no se alteró una regla ni el oráculo. La segunda ejecución completa terminó `BUILD SUCCESS`. |
+| Preservar sin inferir el contrato de R99 y de fecha rechazada. | El catálogo incluye R99; el POST recibe todos los datos y no simula búsqueda de un archivo externo. El contrato devuelve fecha nula en rechazos, como el CSV. Ambos límites quedan documentados en el reporte y el README del servicio. |
+| Mantener activos los controles Gitleaks. | `gitleaks dir --config .gitleaks.toml --redact service/src` terminó sin hallazgos actuales en los fuentes. `gitleaks detect --source=service/src --config=.gitleaks.toml --redact` escaneó 210 commits y reportó 525 hallazgos históricos, sin imprimir valores; no se atribuyen a R3 ni se investigó el contenido histórico. No se modificó ni desactivó el control. |
+| Registrar herramientas y limitaciones del entorno. | El código y las pruebas R3 fueron generados/editados por OpenCode con GPT-6 Luna, no por Claude Code. Esto no satisface literalmente la restricción de herramienta del README. Docker informó versión 27.5.1; `docker compose up -d` mostró PostgreSQL 16 como `Running`, pero Maven usó H2 y no se declara una prueba real de conexión al contenedor. |
+| Invocar revisión independiente configurada en R2. | El subagente revisó el diff y archivos nuevos siguiendo `.opencode/agents/parity-reviewer.md`: no confirmó bloqueos. Registró cinco observaciones no bloqueantes/contractuales (redacción sobre calendario, longitud de `idSolicitud`, fecha nula en rechazos, alcance de R99 y PostgreSQL real no probado). Por la instrucción de corregir solo bloqueos confirmados, no se cambió código ni documentación por esas observaciones; se mantienen explícitas las limitaciones de contrato y PostgreSQL. El revisor no ejecutó pruebas y tomó el resultado Maven del contexto. |
+
+### Archivos R3
+
+- Servicio y migración: `service/src/main/java/**`, `service/src/main/resources/db/migration/V2__crear_simulaciones.sql`.
+- Pruebas: `service/src/test/java/**`.
+- Documentación: `service/README.md`, `reports/paridad.md`.
+
+No se hicieron commits ni push. La compatibilidad literal con el requisito de generar código con Claude Code, la prueba de integración Spring contra PostgreSQL 16 y las decisiones contractuales pendientes de R99/centinela deben quedar visibles en la entrega.
+
+## R3 — Correcciones HTTP posteriores
+
+| Hallazgo / validación | Corrección o evidencia |
+| --- | --- |
+| Entrada numérica extrema podía alcanzar persistencia. | Se conserva `@Digits` con precisión DDS; se agregó prueba de regresión con magnitud exponencial extrema que espera `400 ENTRADA_INVALIDA`. |
+| Fecha inválida/fuera de rango podía escapar la validación del contrato. | Parseo ISO existente más validación explícita de años DDS 0001–9999. Se prueban fecha con formato incorrecto y año 10000; ambas reciben HTTP 400. |
+| Campos de texto con NUL podían causar fallo en almacenamiento. | `idSolicitud` y `motivo` rechazan NUL con validación estructural. Pruebas MockMvc comprueban HTTP 400 en ambos casos. |
+| Posible HTTP 500 ante entradas inválidas. | Los errores Jackson y Bean Validation se traducen a `400 ENTRADA_INVALIDA`; pruebas de regresión cubren los casos inválidos sin llegar a persistencia. |
+| Aprobación RPG con monto cero/negativo tiene contrato pendiente. | Sin cambiar el dominio, el adaptador REST evalúa el resultado antes de persistir; si A00/A01 tiene monto no positivo, responde HTTP 422 `RESULTADO_CONTRATO_PENDIENTE`. **Decisión técnica provisional**, no aprobación de negocio. R04 permanece como rechazo funcional RPG. Prueba de integración confirma que no se guarda. |
+| Verificación tras los cambios. | `mvn -B -f service/pom.xml verify`: BUILD SUCCESS, 17 pruebas, 0 fallos/errores; la prueba directa volvió a ejecutar los 200 dorados, 200 coincidencias y 0 diferencias. |
+| Resultado externo PostgreSQL y smoke test manual. | El usuario informa que Copilot confirmó 200/200 por POST+GET contra PostgreSQL 16 y que realizó exitosamente POST+GET manuales. Se registran como evidencia informada, no reejecutada por OpenCode después de estas correcciones. Las pruebas de esta ejecución usan H2. |
+| Pendientes. | Sin decisión de negocio para publicar/persistir A01 no positivo, centinela/null, R99 o normalización de `idSolicitud`; no se repitió E2E contra PG16 tras esta corrección. |
+
+Cambios limitados a la validación HTTP, manejo provisional de aprobación no positiva, pruebas de regresión y documentación de esos hallazgos. No se modificaron `legacy/`, `golden/` ni `spec/spec.md`; no hubo commit ni push.
