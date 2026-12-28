@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root=$(git rev-parse --show-toplevel)
+cd "$repo_root"
+
+if ! git diff --quiet -- service/; then
+  echo "ERROR: hay cambios de service/ en el directorio de trabajo que no coinciden con el índice; se bloquea el commit." >&2
+  exit 1
+fi
+
+if [ -n "$(git ls-files --others --exclude-standard -- service/)" ]; then
+  echo "ERROR: hay archivos de service/ sin seguimiento; prepara y revisa esos archivos antes del commit." >&2
+  exit 1
+fi
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "ERROR: gitleaks no está instalado; se bloquea el commit." >&2
+  exit 1
+fi
+
+if ! gitleaks git --staged --redact --config "$repo_root/.gitleaks.toml"; then
+  echo "ERROR: gitleaks encontró secretos en el diff preparado o no pudo revisarlo; se bloquea el commit." >&2
+  exit 1
+fi
+
+if ! command -v mvn >/dev/null 2>&1; then
+  echo "ERROR: Maven no está disponible; no se pueden verificar las pruebas; se bloquea el commit." >&2
+  exit 1
+fi
+
+if ! mvn -B -f service/pom.xml verify; then
+  echo "ERROR: mvn verify falló; se bloquea el commit." >&2
+  exit 1
+fi

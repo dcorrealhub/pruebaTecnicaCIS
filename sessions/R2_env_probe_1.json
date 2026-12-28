@@ -1,0 +1,108 @@
+﻿{
+  "info": {
+    "id": "ses_d4163ef05ffegcZ8hleGKUFOSC",
+    "projectID": "1c6a759716d9e3b91e7b6b4798f440491d478f83",
+    "agent": "build",
+    "model": {
+      "id": "gpt-6-luna",
+      "providerID": "opencode-go",
+      "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "reasoning": 365,
+      "cache": {
+        "read": 0,
+        "write": 6380
+      }
+    },
+    "outcome": "succeeded",
+    "time": {
+      "created": 1798494228820,
+      "updated": 1798494231861,
+      "busy": 1798494228837,
+      "idle": 1798494231865
+    },
+    "title": "[redacted:session-title:ses_d4163ef05ffegcZ8hleGKUFOSC]",
+    "location": {
+      "directory": "/[redacted:session-directory:ses_d4163ef05ffegcZ8hleGKUFOSC]"
+    }
+  },
+  "messages": [
+    {
+      "id": "msg_2be9c115e001epdpKGt1LIcuYw",
+      "time": {
+        "created": 1798494228845
+      },
+      "text": "[redacted:text:msg_2be9c115e001epdpKGt1LIcuYw]",
+      "files": [],
+      "type": "user"
+    },
+    {
+      "id": "msg_2be9c1175001ohaQhfk1USS7Z2",
+      "time": {
+        "created": 1798494228856,
+        "firstToken": 1798494229504,
+        "streamed": 1798494231805,
+        "completed": 1798494231861
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "gpt-6-luna",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "credentialID": "cred_2ab5ecd5c001gkTutut1gQ0YQS",
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2be9c1175001ohaQhfk1USS7Z2"
+          },
+          "time": {
+            "created": 1798494229504,
+            "completed": 1798494231653
+          }
+        },
+        {
+          "type": "text",
+          "text": "[redacted:text:msg_2be9c1175001ohaQhfk1USS7Z2]",
+          "native": {
+            "redacted": "text-native:msg_2be9c1175001ohaQhfk1USS7Z2"
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "6cc2294d06e7f3d99b92c9934ac677beef7c3624",
+        "end": "6cc2294d06e7f3d99b92c9934ac677beef7c3624",
+        "files": []
+      },
+      "finish": "stop",
+      "native": {
+        "responseId": "resp_ws_9726411079ef434f9ca23188fdd9bf76"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 3,
+        "output": 19,
+        "reasoning": 365,
+        "cache": {
+          "read": 0,
+          "write": 6380
+        }
+      }
+    },
+    {
+      "id": "msg_2be9c1d39001vtnZEyqSgjWCYx",
+      "time": {
+        "created": 1798494231865
+      },
+      "type": "idle",
+      "outcome": "succeeded"
+    }
+  ]
+}

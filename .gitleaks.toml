@@ -1,0 +1,30 @@
+title = "Reglas Gitleaks CIS — contraseñas de configuración"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "cis-password-assignment"
+description = "Detecta valores asignados a campos de contraseña"
+regex = '''(?i)\b(?:[a-z0-9_]*password|passwd)\b\s*[:=]\s*["']?([^\s"';&]+)'''
+secretGroup = 1
+keywords = ["password", "passwd"]
+
+  [[rules.allowlists]]
+  condition = "AND"
+  regexTarget = "secret"
+  regexes = ['''^cambia-esto-localmente$''']
+  paths = ['''(^|/)\.env\.example$''']
+
+[[rules]]
+id = "cis-sql-password"
+description = "Detecta contraseñas en sintaxis SQL"
+regex = '''(?i)\bpassword\s+['"]([^'"]+)['"]'''
+secretGroup = 1
+keywords = ["password"]
+
+  [[rules.allowlists]]
+  condition = "AND"
+  regexTarget = "secret"
+  regexes = ['''^cambia-esto-localmente$''']
+  paths = ['''(^|/)\.env\.example$''']

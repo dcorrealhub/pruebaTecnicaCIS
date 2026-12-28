@@ -1,0 +1,408 @@
+﻿{
+  "info": {
+    "id": "ses_d4179836effefAxOd3JvD9YM1n",
+    "projectID": "1c6a759716d9e3b91e7b6b4798f440491d478f83",
+    "model": {
+      "id": "gpt-6-luna",
+      "providerID": "opencode-go",
+      "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+      "input": 15,
+      "output": 223,
+      "reasoning": 469,
+      "cache": {
+        "read": 27670,
+        "write": 7686
+      }
+    },
+    "outcome": "succeeded",
+    "time": {
+      "created": 1798492814566,
+      "updated": 1798492822198,
+      "busy": 1798492814584,
+      "idle": 1798492822202
+    },
+    "title": "[redacted:session-title:ses_d4179836effefAxOd3JvD9YM1n]",
+    "location": {
+      "directory": "/[redacted:session-directory:ses_d4179836effefAxOd3JvD9YM1n]"
+    }
+  },
+  "messages": [
+    {
+      "id": "msg_2be867cee001UOArGx2vSImD7O",
+      "time": {
+        "created": 1798492814593
+      },
+      "text": "[redacted:text:msg_2be867cee001UOArGx2vSImD7O]",
+      "files": [],
+      "type": "user"
+    },
+    {
+      "id": "msg_2be867d09001yHgU05Ex8mkJGJ",
+      "time": {
+        "created": 1798492814605,
+        "firstToken": 1798492815395,
+        "streamed": 1798492815737,
+        "completed": 1798492815789
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "gpt-6-luna",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "credentialID": "cred_2ab5ecd5c001gkTutut1gQ0YQS",
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2be867d09001yHgU05Ex8mkJGJ"
+          },
+          "time": {
+            "created": 1798492815396,
+            "completed": 1798492815638
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_0aacd9cc2aca4b37afe6734b546746a3",
+          "name": "skill",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2be867d09001yHgU05Ex8mkJGJ"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2be867d09001yHgU05Ex8mkJGJ"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2be867d09001yHgU05Ex8mkJGJ]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2be867d09001yHgU05Ex8mkJGJ"
+            }
+          },
+          "time": {
+            "created": 1798492815639,
+            "ran": 1798492815735,
+            "completed": 1798492815741
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "e663f75d9e3186bae6593cce0906967d1e56ac51",
+        "end": "e663f75d9e3186bae6593cce0906967d1e56ac51",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "native": {
+        "responseId": "resp_ws_43e07695cfb64f7da0bed20a4be4ae74"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 3,
+        "output": 23,
+        "reasoning": 44,
+        "cache": {
+          "read": 0,
+          "write": 6355
+        }
+      }
+    },
+    {
+      "id": "msg_2be8681b6001rK2C43yMYzsj16",
+      "time": {
+        "created": 1798492815800,
+        "firstToken": 1798492816297,
+        "streamed": 1798492817411,
+        "completed": 1798492817481
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "gpt-6-luna",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "credentialID": "cred_2ab5ecd5c001gkTutut1gQ0YQS",
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2be8681b6001rK2C43yMYzsj16"
+          },
+          "time": {
+            "created": 1798492816298,
+            "completed": 1798492817344
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_aa675eeffc8f49429ca29b6bcb4cf96d",
+          "name": "glob",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2be8681b6001rK2C43yMYzsj16"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2be8681b6001rK2C43yMYzsj16"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2be8681b6001rK2C43yMYzsj16]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2be8681b6001rK2C43yMYzsj16"
+            }
+          },
+          "time": {
+            "created": 1798492817346,
+            "ran": 1798492817393,
+            "completed": 1798492817427
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "e663f75d9e3186bae6593cce0906967d1e56ac51",
+        "end": "e663f75d9e3186bae6593cce0906967d1e56ac51",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "native": {
+        "responseId": "resp_ws_f38dbb44bb4c499bad60029ea2a1f724"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 3,
+        "output": 25,
+        "reasoning": 154,
+        "cache": {
+          "read": 6355,
+          "write": 570
+        }
+      }
+    },
+    {
+      "id": "msg_2be868851001mxbZee4yFVZ3CE",
+      "time": {
+        "created": 1798492817492,
+        "firstToken": 1798492818032,
+        "streamed": 1798492818337,
+        "completed": 1798492818406
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "gpt-6-luna",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "credentialID": "cred_2ab5ecd5c001gkTutut1gQ0YQS",
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2be868851001mxbZee4yFVZ3CE"
+          },
+          "time": {
+            "created": 1798492818033,
+            "completed": 1798492818159
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_ab1fb989f8d2410bb42707abd12f86d9",
+          "name": "glob",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2be868851001mxbZee4yFVZ3CE"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2be868851001mxbZee4yFVZ3CE"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2be868851001mxbZee4yFVZ3CE]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2be868851001mxbZee4yFVZ3CE"
+            }
+          },
+          "time": {
+            "created": 1798492818161,
+            "ran": 1798492818322,
+            "completed": 1798492818354
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "e663f75d9e3186bae6593cce0906967d1e56ac51",
+        "end": "e663f75d9e3186bae6593cce0906967d1e56ac51",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "native": {
+        "responseId": "resp_ws_49ee8afa8f684a34b4de5b347830d1d9"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 3,
+        "output": 26,
+        "reasoning": 16,
+        "cache": {
+          "read": 6925,
+          "write": 192
+        }
+      }
+    },
+    {
+      "id": "msg_2be868bed001eBhtj51I76X5GK",
+      "time": {
+        "created": 1798492818415,
+        "firstToken": 1798492818957,
+        "streamed": 1798492819083,
+        "completed": 1798492819147
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "gpt-6-luna",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "credentialID": "cred_2ab5ecd5c001gkTutut1gQ0YQS",
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_6080fce920fe4c469ef27ca9586153be",
+          "name": "read",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2be868bed001eBhtj51I76X5GK"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2be868bed001eBhtj51I76X5GK"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2be868bed001eBhtj51I76X5GK]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2be868bed001eBhtj51I76X5GK"
+            }
+          },
+          "time": {
+            "created": 1798492818958,
+            "ran": 1798492819053,
+            "completed": 1798492819057
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "e663f75d9e3186bae6593cce0906967d1e56ac51",
+        "end": "e663f75d9e3186bae6593cce0906967d1e56ac51",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "native": {
+        "responseId": "resp_ws_7f192930cc41483a98865dabb395e6f0"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 3,
+        "output": 26,
+        "reasoning": 0,
+        "cache": {
+          "read": 7117,
+          "write": 156
+        }
+      }
+    },
+    {
+      "id": "msg_2be868ed30019pPwv0kh0KsMde",
+      "time": {
+        "created": 1798492819158,
+        "firstToken": 1798492819727,
+        "streamed": 1798492822135,
+        "completed": 1798492822198
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "gpt-6-luna",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "credentialID": "cred_2ab5ecd5c001gkTutut1gQ0YQS",
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2be868ed30019pPwv0kh0KsMde"
+          },
+          "time": {
+            "created": 1798492819728,
+            "completed": 1798492821419
+          }
+        },
+        {
+          "type": "text",
+          "text": "[redacted:text:msg_2be868ed30019pPwv0kh0KsMde]",
+          "native": {
+            "redacted": "text-native:msg_2be868ed30019pPwv0kh0KsMde"
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "e663f75d9e3186bae6593cce0906967d1e56ac51",
+        "end": "e663f75d9e3186bae6593cce0906967d1e56ac51",
+        "files": []
+      },
+      "finish": "stop",
+      "native": {
+        "responseId": "resp_ws_1c73231a1bb94fc9bc759fd2300de0d7"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 3,
+        "output": 123,
+        "reasoning": 255,
+        "cache": {
+          "read": 7273,
+          "write": 413
+        }
+      }
+    },
+    {
+      "id": "msg_2be869aba001ts1oWKpet2THJV",
+      "time": {
+        "created": 1798492822202
+      },
+      "type": "idle",
+      "outcome": "succeeded"
+    }
+  ]
+}
