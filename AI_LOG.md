@@ -15,6 +15,8 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R2 | Se usó graphify (herramienta de terceros) solo para leer el repo; `graphify-out/` ignorado en git y fuera del arnés. | El arnés debe ser propio; graphify no forma parte de él. |
 | R1 | Saltar festivos 2025–2027 aunque el legado no lo haga (tabla FES vencida en 2024): 195/200 fechas, 5 diferencias documentadas. | El código y el doc de negocio indican "día hábil, no festivo"; replicar la tabla vencida sería replicar un defecto. El README valora una diferencia explicada sobre una forzada. |
 | R2 | Revisor con escala de severidad estricta y un hallazgo por defecto repetido. | Primera prueba contra el PR de auditoría marcó casi todo como "alta". Segunda prueba: 17 → 14 hallazgos (6 alta, 5 media, 3 baja); `double` agrupado en un solo hallazgo. |
+| R2 | Excepción exacta en `.gitleaks.toml` para `interleaved-thinking-2025-05-14`. | Nombre público de una función de la API que aparece en las transcripciones; daba 71 falsos positivos y tumbaba el CI. El resto de reglas sigue activo. |
+| R2 | `sanear.py` admite una lista local sin versionar (`.claude/hooks/sanear.local`). | Nombres de terceros y fragmentos de identificadores que ningún patrón puede adivinar, sin escribirlos en el repositorio. |
 | R3 | La paridad se ejecuta dos veces: sin festivos (200/200) y con el calendario real (195/200 + 5 conocidas). | Demuestra que los festivos son la única causa de las diferencias, en vez de solo afirmarlo. |
 | R3 | Año fuera del calendario → 422, sin calcular. | Calcular solo con fines de semana repetiría el defecto del legado: una tabla vencida que nadie nota. |
 | R3 | No se persisten saldo ni embargos. | La consulta no los necesita; menos datos sensibles guardados. |

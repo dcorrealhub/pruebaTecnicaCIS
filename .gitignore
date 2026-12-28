@@ -8,3 +8,6 @@ target/
 .DS_Store
 graphify-out/
 .claude/settings.local.json
+
+# Textos privados que sanear.py oculta
+.claude/hooks/sanear.local

@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+# Nombre público de una función de la API de Claude que aparece en las transcripciones
+# de sessions/. Falso positivo de generic-api-key; se exceptúa solo ese texto exacto.
+[[allowlists]]
+description = "Encabezado beta público en transcripciones"
+regexes = ['''^interleaved-thinking-2025-05-14$''']
