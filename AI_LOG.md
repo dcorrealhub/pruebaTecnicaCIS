@@ -71,3 +71,18 @@ No se modificó código productivo ni de pruebas de `service/`; tampoco `legacy/
 - No se repitió Maven real porque escribe bajo `service/`; el flujo de hook se verificó con un ejecutable Maven simulado en un repo fixture. La prueba Maven real previa sigue registrada en `sessions/R2_validation.md`.
 - No se creó un commit de prueba para comprobar la eliminación de un secreto ya presente en HEAD.
 - Copilot runtime, CI de GitHub, generación completa con `/migrate-rpg` y transcripciones completas siguen pendientes.
+
+### Cierre definitivo de R2
+
+- GitHub Copilot realizó una segunda revisión y emitió APPROVE
+  sobre los seis hallazgos priorizados.
+- Se ejecutó nuevamente Maven de forma local, con BUILD SUCCESS.
+- Se exportaron las transcripciones de OpenCode y Copilot.
+- Se sanearon los valores sensibles detectados en las transcripciones,
+  conservando las evidencias de las validaciones.
+- R2 quedó versionado en el commit de44920.
+- No se realizaron modificaciones manuales al código Java.
+
+Las validaciones pendientes corresponden a la ejecución del
+perfil personalizado de Copilot, la ejecución integral del
+comando de migración y la CI remota.
