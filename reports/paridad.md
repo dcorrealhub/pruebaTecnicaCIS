@@ -42,7 +42,7 @@ Durante el primer ciclo, una prueba unitaria de calendario falló porque el esce
 
 Se corrigieron los dos hallazgos informados:
 
-1. **Entradas estructuralmente inválidas:** los campos numéricos mantienen límites DDS con `@Digits`; fechas fuera del formato ISO se rechazan durante el parseo y las fechas fuera del rango `0001–9999` se rechazan por validación; `idSolicitud` y `motivo` rechazan NUL. Los errores de parseo y Bean Validation responden `400 ENTRADA_INVALIDA`, no se envían a persistencia. Se añadieron pruebas MockMvc para magnitudes extremas, formato/rango de fechas y NUL en ambos campos de texto.
+1. **Entradas estructuralmente inválidas:** los cuatro campos numéricos se validan contra la precisión DDS con conteo de dígitos en `long`, además de controlar la escala; fechas fuera del formato ISO se rechazan durante el parseo y las fechas fuera del rango `0001–9999` se rechazan por validación; `idSolicitud` y `motivo` rechazan NUL. Los errores de parseo y Bean Validation responden `400 ENTRADA_INVALIDA`, no se envían a persistencia. Las pruebas MockMvc cubren magnitudes extremas, formato/rango de fechas y NUL en ambos campos de texto.
 2. **Aprobaciones RPG no positivas:** el dominio mantiene sin cambios `A01` con monto cero/negativo y `R04` para solicitud no positiva. Como **decisión técnica provisional, no aprobación de negocio**, el adaptador REST evita persistir y responde `422 RESULTADO_CONTRATO_PENDIENTE` solo cuando el RPG caracteriza una aprobación (`A00`/`A01`) con monto aprobado no positivo. Las pruebas verifican los bordes de matrícula cero/negativa y que no se guarden.
 
 La verificación Maven posterior a estos cambios terminó `BUILD SUCCESS`: 17 pruebas, sin fallos ni errores. La prueba dorada volvió a leer los 200 registros: 200 coincidencias y cero diferencias.
@@ -59,3 +59,58 @@ La verificación Maven posterior a estos cambios terminó `BUILD SUCCESS`: 17 pr
 - La representación externa del centinela legado de fecha de rechazo (`0001-01-01` frente a `null`) y la operación que daría sentido a `R99` siguen sin decisión.
 - El contrato admite `idSolicitud` de 1 a 10 caracteres; el DDS fuente declara `CHAR(10)`. La normalización/longitud exacta sigue pendiente de confirmación.
 - No se volvió a ejecutar contra PostgreSQL 16 la prueba de extremo a extremo reportada para la versión previa a estos cambios.
+
+## Hallazgo posterior: exponente numérico extremo
+
+Copilot identificó que `1E+2147483647` podía superar incorrectamente `@Digits` por el desbordamiento de la cuenta entera basada en `int`. Se sustituyó esa validación para `saldoDisponible`, `valorEmbargos`, `valorMatricula` y `montoSolicitado` por una comprobación estructural de escala y precisión; `precision - scale` se calcula después de ensanchar a `long`, antes de guardar. El dominio RPG no se modificó.
+
+La regresión HTTP envía exactamente `1E+2147483647` en cada uno de los cuatro campos. En todos los casos verifica `400 ENTRADA_INVALIDA` y que no aumenta el número de simulaciones persistidas para la solicitud. La ejecución final de `mvn -B -f service/pom.xml verify` terminó `BUILD SUCCESS` con 17 pruebas; la prueba dorada volvió a comparar **200/200**, sin diferencias.
+
+Esta regresión de API se ejecutó con H2 en modo PostgreSQL; no se volvió a ejecutar contra PostgreSQL 16 real después de este cambio. Las confirmaciones previas de Copilot y de la prueba manual POST/GET siguen registradas como evidencia anterior, no como prueba de esta corrección.
+
+## Validación independiente definitiva
+
+GitHub Copilot realizó una validación independiente
+sobre la implementación posterior a la corrección
+del exponente numérico extremo.
+
+La revisión utilizó una copia temporal del servicio
+y un contenedor PostgreSQL 16 real, sin modificar
+los archivos productivos del repositorio.
+
+| Validación | Resultado |
+| --- | --- |
+| Maven verify | BUILD SUCCESS |
+| Pruebas automatizadas | 17/17 |
+| Casos dorados del dominio | 200/200 |
+| Casos dorados mediante POST y GET | 200/200 |
+| Diferencias funcionales | 0 |
+| Paridad funcional | 100 % |
+| Revisión independiente | APPROVE |
+
+### Regresión de magnitudes numéricas extremas
+
+Se ejecutaron solicitudes con el valor extremo
+1E+2147483647 sobre los cuatro campos numéricos.
+
+| Campo | Respuesta HTTP | Persistencia |
+| --- | --- | --- |
+| saldoDisponible | 400 ENTRADA_INVALIDA | Sin registros |
+| valorEmbargos | 400 ENTRADA_INVALIDA | Sin registros |
+| valorMatricula | 400 ENTRADA_INVALIDA | Sin registros |
+| montoSolicitado | 400 ENTRADA_INVALIDA | Sin registros |
+
+En todos los casos se comprobó que no aumentó el
+número de registros persistidos en PostgreSQL.
+
+La corrección no modificó el dominio RPG ni alteró
+los resultados de los 200 casos dorados.
+
+La suite automatizada de Maven utiliza H2 para sus
+pruebas de integración; adicionalmente, la revisión
+independiente comprobó el comportamiento contra
+PostgreSQL 16 real.
+
+Las decisiones pendientes de negocio permanecen
+documentadas y no se consideran resueltas por
+esta validación técnica.

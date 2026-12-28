@@ -92,14 +92,16 @@ class SimulacionesApiIntegrationTest {
     @Test
     void entradasEstructuralmenteInvalidasSiempreResponden400() throws Exception {
         String base = solicitudJson("IV00000001", "ED");
+        int antesIdPrincipal = cantidadPorIdSolicitud("IV00000001");
+        int antesIdMotivoNul = cantidadPorIdSolicitud("IV00000002");
         String saldoExtremo = base.replace("\"saldoDisponible\": 10000.00",
-                "\"saldoDisponible\": 1e100000000");
+                "\"saldoDisponible\": 1E+2147483647");
         String embargoExtremo = base.replace("\"valorEmbargos\": 0.00",
-                "\"valorEmbargos\": 1e100000000");
+                "\"valorEmbargos\": 1E+2147483647");
         String matriculaExtrema = base.replace("\"valorMatricula\": 2000",
-                "\"valorMatricula\": 1e100000000");
+                "\"valorMatricula\": 1E+2147483647");
         String montoExtremo = base.replace("\"montoSolicitado\": 1000",
-                "\"montoSolicitado\": 1e100000000");
+                "\"montoSolicitado\": 1E+2147483647");
         String fechaMalFormada = base.replace("2025-01-26", "2025/01/26");
         String fechaFueraDeRango = base.replace("2025-01-26", "+10000-01-26");
         String afiliacionFueraDeRango = base.replace("\"fechaAfiliacion\": \"2020-01-01\"",
@@ -120,6 +122,8 @@ class SimulacionesApiIntegrationTest {
         assertEntradaRechazada(afiliacionFueraDeRango);
         assertEntradaRechazada(idConNul);
         assertEntradaRechazada(motivoConNul);
+        assertEquals(antesIdPrincipal, cantidadPorIdSolicitud("IV00000001"));
+        assertEquals(antesIdMotivoNul, cantidadPorIdSolicitud("IV00000002"));
     }
 
     @Test

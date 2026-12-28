@@ -114,7 +114,7 @@ No se hicieron commits ni push. La compatibilidad literal con el requisito de ge
 
 | Hallazgo / validación | Corrección o evidencia |
 | --- | --- |
-| Entrada numérica extrema podía alcanzar persistencia. | Se conserva `@Digits` con precisión DDS; se agregó prueba de regresión con magnitud exponencial extrema que espera `400 ENTRADA_INVALIDA`. |
+| Corrección inicial: entrada numérica extrema podía alcanzar persistencia. | En el primer ajuste se conservó `@Digits` con precisión DDS y se agregó una prueba de regresión que esperaba `400 ENTRADA_INVALIDA`. La sección posterior «R3 — Exponente numérico extremo» registra el reemplazo de esa validación al reproducirse el hallazgo con `1E+2147483647`. |
 | Fecha inválida/fuera de rango podía escapar la validación del contrato. | Parseo ISO existente más validación explícita de años DDS 0001–9999. Se prueban fecha con formato incorrecto y año 10000; ambas reciben HTTP 400. |
 | Campos de texto con NUL podían causar fallo en almacenamiento. | `idSolicitud` y `motivo` rechazan NUL con validación estructural. Pruebas MockMvc comprueban HTTP 400 en ambos casos. |
 | Posible HTTP 500 ante entradas inválidas. | Los errores Jackson y Bean Validation se traducen a `400 ENTRADA_INVALIDA`; pruebas de regresión cubren los casos inválidos sin llegar a persistencia. |
@@ -124,3 +124,35 @@ No se hicieron commits ni push. La compatibilidad literal con el requisito de ge
 | Pendientes. | Sin decisión de negocio para publicar/persistir A01 no positivo, centinela/null, R99 o normalización de `idSolicitud`; no se repitió E2E contra PG16 tras esta corrección. |
 
 Cambios limitados a la validación HTTP, manejo provisional de aprobación no positiva, pruebas de regresión y documentación de esos hallazgos. No se modificaron `legacy/`, `golden/` ni `spec/spec.md`; no hubo commit ni push.
+
+## R3 — Exponente numérico extremo
+
+| Hallazgo / validación | Corrección o evidencia |
+| --- | --- |
+| Copilot reportó que `1E+2147483647` podía superar `@Digits` por desbordamiento en el conteo de enteros. | Se sustituyó `@Digits` en los cuatro campos REST (`saldoDisponible`, `valorEmbargos`, `valorMatricula`, `montoSolicitado`) por validación de escala DDS y conteo `precision - scale` usando `long`, evitando overflow antes de persistencia. El dominio no cambió. |
+| Pruebas de regresión | MockMvc envía el valor exacto `1E+2147483647` en cada uno de los cuatro campos; cada solicitud obtiene HTTP 400 `ENTRADA_INVALIDA`. Se compara el conteo de filas antes/después para confirmar que ningún inválido se persiste. |
+| Verificación final | `mvn -B -f service/pom.xml verify`: BUILD SUCCESS, 17 pruebas, 0 fallos/errores; la prueba del CSV ejecutó 200 casos, 200 coincidencias y 0 diferencias. |
+| Alcance restante | La suite de API usa H2 en modo PostgreSQL; no se repitió una corrida E2E sobre PostgreSQL 16 tras este cambio. No se modificaron Gitleaks, hooks, workflow de CI, `legacy/`, `golden/` ni `spec/spec.md`; no hubo commits ni push. |
+
+
+### Aprobación definitiva de R3
+
+La revisión final de GitHub Copilot confirmó la
+corrección del defecto de validación numérica extrema.
+
+Se verificaron los cuatro campos numéricos con
+el valor 1E+2147483647.
+
+Todos respondieron HTTP 400 sin persistir registros
+inválidos en PostgreSQL 16.
+
+Resultados finales:
+
+- Maven verify: BUILD SUCCESS.
+- Pruebas automatizadas: 17/17 exitosas.
+- Paridad del dominio: 200/200.
+- Paridad mediante POST y GET contra PostgreSQL: 200/200.
+- Revisión independiente de GitHub Copilot: APPROVE.
+
+La decisión técnica provisional sobre aprobaciones
+no positivas permanece documentada.
