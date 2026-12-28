@@ -3,6 +3,7 @@ package co.com.proteccion.cis.retiros.infrastructure.persistence;
 import co.com.proteccion.cis.retiros.domain.model.CodigoResultado;
 import co.com.proteccion.cis.retiros.domain.model.ResultadoSimulacion;
 import co.com.proteccion.cis.retiros.domain.model.Simulacion;
+import co.com.proteccion.cis.retiros.domain.model.SimulacionVista;
 import co.com.proteccion.cis.retiros.domain.port.ConsultaSimulaciones;
 import co.com.proteccion.cis.retiros.domain.port.RegistroSimulaciones;
 import java.sql.ResultSet;
@@ -55,20 +56,19 @@ public class SimulacionJdbcRepository implements RegistroSimulaciones, ConsultaS
     }
 
     @Override
-    public Optional<Simulacion> buscar(UUID id) {
+    public Optional<SimulacionVista> buscar(UUID id) {
         return jdbc.query(BUSCAR, Map.of("id", id), SimulacionJdbcRepository::mapear).stream().findFirst();
     }
 
-    private static Simulacion mapear(ResultSet rs, int fila) throws SQLException {
-        return new Simulacion(
+    private static SimulacionVista mapear(ResultSet rs, int fila) throws SQLException {
+        return new SimulacionVista(
                 rs.getObject("id", UUID.class),
                 rs.getObject("fecha_radicacion", LocalDate.class),
                 rs.getString("motivo"),
                 rs.getBigDecimal("monto_solicitado"),
-                new ResultadoSimulacion(
-                        CodigoResultado.valueOf(rs.getString("codigo_resultado")),
-                        rs.getBigDecimal("monto_aprobado"),
-                        rs.getObject("fecha_valoracion", LocalDate.class)),
+                CodigoResultado.valueOf(rs.getString("codigo_resultado")),
+                rs.getBigDecimal("monto_aprobado"),
+                rs.getObject("fecha_valoracion", LocalDate.class),
                 rs.getObject("creada_en", OffsetDateTime.class).toInstant());
     }
 }

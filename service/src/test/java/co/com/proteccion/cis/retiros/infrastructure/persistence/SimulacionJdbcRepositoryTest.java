@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import co.com.proteccion.cis.retiros.domain.model.CodigoResultado;
 import co.com.proteccion.cis.retiros.domain.model.ResultadoSimulacion;
 import co.com.proteccion.cis.retiros.domain.model.Simulacion;
+import co.com.proteccion.cis.retiros.domain.model.SimulacionVista;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -27,7 +28,10 @@ class SimulacionJdbcRepositoryTest {
 
         repositorio.guardar(simulacion);
 
-        assertThat(repositorio.buscar(simulacion.id())).contains(simulacion);
+        // isEqualTo del record: compara los ocho campos contra lo guardado.
+        assertThat(repositorio.buscar(simulacion.id())).contains(new SimulacionVista(simulacion.id(),
+                simulacion.fechaRadicacion(), simulacion.motivo(), simulacion.montoSolicitado(), resultado.codigo(),
+                resultado.montoAprobado(), resultado.fechaValoracion(), simulacion.creadaEn()));
     }
 
     @Test

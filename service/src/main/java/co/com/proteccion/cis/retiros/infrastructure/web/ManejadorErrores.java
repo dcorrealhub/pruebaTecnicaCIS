@@ -2,10 +2,13 @@ package co.com.proteccion.cis.retiros.infrastructure.web;
 
 import co.com.proteccion.cis.retiros.domain.model.CalendarioNoDisponibleException;
 import java.net.URI;
+import java.util.Arrays;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
+import org.springframework.core.NestedExceptionUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -75,8 +78,12 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
     @ExceptionHandler(Exception.class)
     ResponseEntity<Object> inesperado(Exception ex, WebRequest request) {
         String correlacion = UUID.randomUUID().toString();
-        // Solo la clase: el mensaje (p. ej. de JDBC) puede contener datos.
-        LOG.error("Error no controlado correlacion={} clase={}", correlacion, ex.getClass().getName());
+        // Solo clases y marcos de pila: los mensajes (p. ej. de JDBC) pueden contener datos.
+        Throwable raiz = NestedExceptionUtils.getMostSpecificCause(ex);
+        LOG.error("Error no controlado correlacion={} clase={} causaRaiz={}{}", correlacion, ex.getClass().getName(),
+                raiz.getClass().getName(), Arrays.stream(raiz.getStackTrace())
+                        .map(marco -> "\n\tat " + marco)
+                        .collect(Collectors.joining()));
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,
                 "Error interno. Reporte el identificador de correlación.");
         problema.setProperty("correlacion", correlacion);

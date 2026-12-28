@@ -1,6 +1,7 @@
 package co.com.proteccion.cis.retiros.infrastructure.web;
 
 import co.com.proteccion.cis.retiros.domain.model.Simulacion;
+import co.com.proteccion.cis.retiros.domain.model.SimulacionVista;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -26,5 +27,17 @@ public record SimulacionResponse(
                 simulacion.motivo(),
                 simulacion.montoSolicitado(),
                 simulacion.creadaEn());
+    }
+
+    static SimulacionResponse de(SimulacionVista vista) {
+        return new SimulacionResponse(
+                vista.id(),
+                vista.codigo().name(),
+                vista.montoAprobado(),
+                vista.fechaValoracion(),
+                vista.fechaRadicacion(),
+                vista.motivo(),
+                vista.montoSolicitado(),
+                vista.creadaEn());
     }
 }

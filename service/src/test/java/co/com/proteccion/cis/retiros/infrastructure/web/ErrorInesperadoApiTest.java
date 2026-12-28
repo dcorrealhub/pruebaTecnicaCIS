@@ -38,7 +38,8 @@ class ErrorInesperadoApiTest {
 
     @Test
     void devuelve500GenericoSinFiltrarElMensaje(CapturedOutput salida) throws Exception {
-        when(handler.ejecutar(any())).thenThrow(new IllegalStateException("INSERT saldo=7654321"));
+        when(handler.ejecutar(any())).thenThrow(new IllegalStateException("INSERT saldo=7654321",
+                new IllegalArgumentException("documento=99887766")));
 
         String cuerpo = mvc.perform(post("/api/v1/retiros-parciales/simulaciones")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -51,8 +52,10 @@ class ErrorInesperadoApiTest {
                 .andReturn().getResponse().getContentAsString();
 
         String correlacion = json.readTree(cuerpo).get("correlacion").asText();
-        assertThat(cuerpo).doesNotContain("7654321", "INSERT", "IllegalState");
-        assertThat(salida).contains(correlacion, IllegalStateException.class.getName())
-                .doesNotContain("7654321");
+        assertThat(cuerpo).doesNotContain("7654321", "99887766", "INSERT", "IllegalState", "IllegalArgument");
+        assertThat(salida).contains(correlacion, IllegalStateException.class.getName(),
+                        "causaRaiz=" + IllegalArgumentException.class.getName(),
+                        "at " + ErrorInesperadoApiTest.class.getName())
+                .doesNotContain("7654321", "99887766");
     }
 }

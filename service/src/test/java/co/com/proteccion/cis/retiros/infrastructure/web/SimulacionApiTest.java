@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -36,6 +37,9 @@ class SimulacionApiTest {
 
     @Autowired
     private ObjectMapper json;
+
+    @Autowired
+    private JdbcTemplate jdbc;
 
     /** Solicitud aprobable; saldo y embargos con dígitos reconocibles. */
     private static Map<String, Object> solicitud() {
@@ -152,6 +156,30 @@ class SimulacionApiTest {
 
             assertThat(cuerpo).doesNotContain(id);
         }
+    }
+
+    @Test
+    void acceptIncompatibleDa406SinPersistir() throws Exception {
+        String contar = "SELECT COUNT(*) FROM simulacion";
+        Integer antes = jdbc.queryForObject(contar, Integer.class);
+
+        problema(mvc.perform(post(RUTA).contentType(MediaType.APPLICATION_JSON).accept(MediaType.TEXT_PLAIN)
+                .content(json.writeValueAsString(solicitud()))), 406);
+
+        assertThat(jdbc.queryForObject(contar, Integer.class)).isEqualTo(antes);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "fechaRadicacion | 0",
+        "fechaRadicacion | \"2026-03-10T23:59:00Z\"",
+        "fechaRadicacion | [2026,3,10]",
+        "fechaAfiliacion | 0",
+        "fechaAfiliacion | \"2020-01-01T23:59:00Z\"",
+        "fechaAfiliacion | [2020,1,1]",
+    })
+    void fechaQueNoEsTextoIsoDa400(String campo, String valorJson) throws Exception {
+        problema(enviar(campo, json.readTree(valorJson)), 400);
     }
 
     @Test

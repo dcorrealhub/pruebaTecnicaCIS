@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,7 +33,8 @@ public class SimulacionController {
     }
 
     /** Los rechazos de negocio también crean una simulación (201). */
-    @PostMapping
+    // produces: un Accept incompatible da 406 antes de ejecutar (y persistir) el command.
+    @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<SimulacionResponse> crear(@Valid @RequestBody SimulacionRequest request) {
         var simulacion = simular.ejecutar(new SimularRetiroCommand(request.aSolicitud()));
         return ResponseEntity.created(URI.create(RUTA + "/" + simulacion.id()))

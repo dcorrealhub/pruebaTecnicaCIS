@@ -40,7 +40,7 @@ class SimularRetiroHandlerTest {
         assertThat(guardadas).containsExactly(simulacion);
         assertThat(simulacion.resultado().codigo()).isEqualTo(CodigoResultado.A00);
         assertThat(simulacion.creadaEn()).isEqualTo(Instant.parse("2026-03-10T12:00:00.123456Z"));
-        assertThat(simulacion.toString()).doesNotContain("500");
+        assertThat(simulacion).hasToString("Simulacion[id=" + simulacion.id() + ", codigo=A00]");
     }
 
     @Test

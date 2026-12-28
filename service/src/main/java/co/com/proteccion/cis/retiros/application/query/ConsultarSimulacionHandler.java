@@ -1,6 +1,6 @@
 package co.com.proteccion.cis.retiros.application.query;
 
-import co.com.proteccion.cis.retiros.domain.model.Simulacion;
+import co.com.proteccion.cis.retiros.domain.model.SimulacionVista;
 import co.com.proteccion.cis.retiros.domain.port.ConsultaSimulaciones;
 import java.util.Optional;
 
@@ -12,7 +12,7 @@ public class ConsultarSimulacionHandler {
         this.consulta = consulta;
     }
 
-    public Optional<Simulacion> ejecutar(ConsultarSimulacionQuery query) {
+    public Optional<SimulacionVista> ejecutar(ConsultarSimulacionQuery query) {
         return consulta.buscar(query.id());
     }
 }
