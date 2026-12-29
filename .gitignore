@@ -6,3 +6,19 @@ target/
 .vscode/
 *.iml
 .DS_Store
+
+# Secretos y credenciales
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials.json
+secrets.json
+
+# Configuración local de Claude Code
+.claude/settings.local.json
+CLAUDE.local.md
