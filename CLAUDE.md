@@ -111,7 +111,7 @@ set -a; . ../.env; set +a; mvn spring-boot:run   # servicio en :8080, desde serv
 | Hook `puerta-commit.sh` | Bloquea commits con secretos o términos vetados, o con pruebas rotas en `service/` |
 
 - Haz `git add` y `git commit` en llamadas separadas: el hook revisa lo que ya está en stage.
-- El hook usa `mvn` del PATH o la ruta de `MAVEN_CMD`, que se define en `.claude/settings.local.json`.
+- El hook usa `mvn` del PATH o la ruta de `MAVEN_CMD`, que se define en `.claude/settings.local.json`. En Bash, siempre entre comillas: `"$MAVEN_CMD" -B verify`.
 - Los términos vetados propios de cada persona van en `.claude/hooks/terminos-privados.local`, una expresión por línea. No se versiona.
 
 ## Seguridad

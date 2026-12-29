@@ -16,6 +16,10 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R2 | Los términos vetados van en un archivo local sin versionar | Escribirlos en el script los publicaría |
 | R2 | El subagente revisor no tiene Bash, solo lectura y búsqueda | Con Bash podría modificar lo que revisa |
 | R2 | `/migrar-regla` exige ver fallar la prueba primero, no cierra si el revisor rechaza y no hace commit solo | La decisión final queda en una persona |
+| R3 | Cada política es un tipo del dominio con su comportamiento, no un `if` en el cálculo | Cambiar o agregar una variante toca un solo archivo |
+| R3 | Cada divergencia comprueba también que revertir solo su política devuelve la salida del legado | Demuestra la causa, no solo la diferencia |
+| R3 | La explicación se guarda en una tabla propia, en la misma transacción que la simulación | La consulta devuelve la original y funciona igual en H2 y en PostgreSQL |
+| R3 | El log de un error inesperado lleva el tipo y el punto del fallo, no el mensaje | El mensaje de la base de datos puede traer SQL o importes |
 
 ## Salidas de la IA que rechacé
 
@@ -31,21 +35,29 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R1 | La réplica en Python del legado leyó 1 festivo en vez de 36, y aun así dio 200/200 | Imprimía el conteo de festivos y no cuadraba con el RPG. Se corrigió y se repitió | Los casos dorados no ejercitan la tabla de festivos del RPG: hacen falta pruebas propias (spec, sección 10) |
 | R2 | La prueba de `/migrar-regla` falló porque Git Bash convirtió la barra inicial en una ruta de Windows | La respuesta hablaba de una carpeta inexistente. Se repitió sin esa conversión | El error estaba en la prueba, no en el comando |
 | R2 | El primer exportador de transcripciones dejó pasar contexto ajeno al reto y nombres de terceros | Lectura del resultado antes de incluirlo en un commit | Buscar palabras conocidas no basta: hay que leer lo que se va a publicar |
+| R3 | El servicio respondía 500 ante un importe como `1E+2147483647`: `@Digits` se desborda | Lo señaló el subagente revisor como sospecha sin ejecutar; una prueba lo confirmó en cuatro campos | Aprobar no es el final: las observaciones que no bloquean también se comprueban |
+| R3 | El lector de festivos de las pruebas tomó un comentario del RPG como inicio de la tabla, el mismo error de R1 | Fallaron las pruebas del dominio. Se corrigió y se agregó un conteo de control (36 y 53) | Un error ya registrado se repite si no queda una prueba que lo impida |
+| R3 | La primera prueba de transacción pasaba sin demostrar el rollback, porque fallaba antes de escribir nada | Relectura de la prueba en verde | Una prueba en verde no basta: debe fallar por el motivo que dice cubrir |
+| R3 | En el ensayo de `/migrar-regla`, el agente avisó que el hook bloquearía el commit por la ruta de Maven | El hook ya había pasado en todos los commits de R3; faltaban comillas en el comando del agente | Contrastar las advertencias del agente con evidencia antes de actuar |
 
 ## Correcciones manuales al código
 
 | Archivo | Qué cambié a mano | Por qué no lo hizo el agente |
 | --- | --- | --- |
-| Ninguno en R1 ni en R2 | | |
+| Ninguno en R1, R2 ni R3 | | |
 
 ## Prompts o patrones que funcionaron
 
 - Replicar el legado en un script desechable y activar cada corrección por separado. Así, cada contradicción quedó con sus casos y su impacto en pesos, en lugar de ser una opinión.
 - Pedir opciones con recomendación y decidir yo antes de cada commit.
 - Probar el arnés como código. El hook se ejecutó contra 24 situaciones en clones temporales y en dos sesiones reales de Claude Code. Al revisor se le dio una clase con errores a propósito (Spring en el dominio, `double`, redondeo distinto y sin prueba) y la rechazó por esos motivos.
+- Ensayar el cambio en vivo de la defensa en un clon desechable. `/migrar-regla` pasó la antigüedad a fecha exacta de punta a punta en unos 8 minutos: 186 en paridad, 14 divergencias y revisor en `APROBADO`. Cambiar solo la variable de entorno toma lo que tarda un reinicio.
+- Validar también fuera de las pruebas: los 200 casos se enviaron por HTTP al servicio con PostgreSQL real, en modo aprobado y en modo legado.
 
 ## Transparencia
 
 - En el chat del grupo, un compañero publicó preguntas sobre festivos, embargos y antigüedad. Los hallazgos de la spec se obtuvieron comparando código, documento y casos dorados, y se pueden reproducir desde ahí.
 - Al cierre de R1 no se ha enviado ninguna pregunta al panel ni se ha incorporado ninguna respuesta suya.
 - En la sesión de arranque, al listar las ramas descargadas con el clone, se consultó el historial de una rama ajena (`candidato/alejandro-gomez`) solo para comprobar si era la nuestra: títulos de los últimos 8 commits, autoría, número de commits y fecha del primero. No se abrió su código ni sus diferencias. Al ver que era de otra cuenta, se quitaron de la copia local las referencias a ramas de otros candidatos y se limitó `git fetch` a `main` y a la rama del PR del reto 4. Nada de esa rama se ha usado ni se usará.
+- La sesión principal de R3 no cargó el arnés, porque se abrió en la carpeta superior al repositorio. Se detectó con un commit en seco que el hook no interceptó. Los commits de R3, las dos revisiones del subagente y el ensayo de `/migrar-regla` se ejecutaron en sesiones de Claude Code abiertas en el repositorio, donde el hook sí se dispara.
+- Al cierre de R3 no se ha incorporado ninguna respuesta del panel. D-03 y D-04 siguen como en el legado.
