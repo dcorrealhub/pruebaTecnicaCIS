@@ -7,6 +7,10 @@ spring:
     password: ${DB_PASSWORD}
   flyway:
     enabled: true
+  jackson:
+    mapper:
+      # Un importe enviado como texto es una entrada mal formada, no un número.
+      allow-coercion-of-scalars: false
 
 server:
   port: 8080
