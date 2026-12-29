@@ -16,3 +16,12 @@ management:
     web:
       exposure:
         include: health,info
+
+# Políticas de negocio (spec, sección 7). Se cambian por variable de entorno, por ejemplo
+# RETIROS_REGLAS_ANTIGUEDAD=FECHA_EXACTA, y un reinicio.
+retiros:
+  reglas:
+    embargos: RECHAZAR
+    festivos: VIGENTE
+    redondeo: TRUNCAR
+    antiguedad: MES_CALENDARIO
