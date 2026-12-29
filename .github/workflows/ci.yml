@@ -15,10 +15,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # Analiza todo el historial de la rama que se construye. Las demás ramas del
+      # repositorio también se descargan (fetch-depth: 0), pero se analizan en
+      # la ejecución de su propio push.
       - name: gitleaks
         run: |
           docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest \
-            detect --source=/repo --redact -v
+            detect --source=/repo --log-opts=HEAD --redact -v
 
   build-test:
     name: Build y pruebas
