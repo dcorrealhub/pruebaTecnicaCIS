@@ -123,6 +123,7 @@ Requieren aprobación de negocio y se harían después de la migración, cada un
 | B15 | Embargos o saldo negativos | Se calculan sin rechazo (M5) | No |
 | B16 | `ED` con matrícula negativa | A01 con monto negativo (M5) | No |
 | B17 | Valoración que cae en sábado antes del 2000-01-02 | No se omite: `%REM` conserva el signo y da -1, no 6 | No |
+| B18 | Motivo con espacios de más (`"VI "`) | R01: no se recortan. No tiene equivalente en el legado, cuyo campo es de 2 caracteres | No |
 
 Los casos sin cobertura en GOL necesitan pruebas unitarias propias: la suite de paridad no los protege.
 
@@ -138,6 +139,9 @@ Validación técnica, que responde `400` sin calcular ni guardar:
 
 - Campos obligatorios ausentes, o fechas y números mal formados. `valorMatricula` solo es obligatorio para `ED`.
 - Importes que exceden la precisión de la sección 2, o un neto que no cabe en 15P 2. El legado no puede representarlos.
+- Fechas fuera de los años 1 a 9999, o una radicación el 9999-12-31, que no deja un día posterior para la valoración.
+
+El `400` prevalece sobre las reglas RN: un dato que no se puede representar no llega a evaluarse, aunque también tenga un monto o motivo inválido.
 
 `montoSolicitado <= 0` y un motivo desconocido **no** son `400`: deben devolver R04 y R01. Los importes negativos tampoco se rechazan (B15, B16).
 
