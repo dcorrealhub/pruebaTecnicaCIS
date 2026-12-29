@@ -32,15 +32,18 @@ Paquete base: `co.com.proteccion.cis.retiros`. Las dependencias apuntan hacia el
 
 | Paquete | Contiene | Puede depender de |
 | --- | --- | --- |
-| `domain.model` | Entidades, value objects y reglas | Solo del JDK |
+| `domain.model` | Entidades y value objects | Solo del JDK |
 | `domain.port` | Interfaces que necesita el dominio | `domain.model` |
+| `domain.service` | Reglas RN y políticas por motivo | `domain.model`, `domain.port` |
 | `application.command` | Escritura: comandos y handlers | `domain` |
 | `application.query` | Lectura: consultas y handlers | `domain` |
 | `infrastructure.web` | Controladores, DTO y errores | `application`, `domain` |
 | `infrastructure.persistence` | Adaptadores JDBC | `domain` |
+| `infrastructure.calendario` | Festivos del legado | `domain` |
 
 - **Clean Architecture:** nada de Spring, Jakarta, JDBC ni JSON en `domain`. Los handlers tampoco dependen de `infrastructure`; se registran como beans desde la infraestructura.
 - **CQRS:** `command` y `query` no se importan entre sí. Un handler de consulta nunca escribe. Los puertos de lectura y escritura son interfaces distintas.
+- `ArquitecturaTest` comprueba estas dependencias.
 - **SOLID:** una clase por regla o política con una razón de cambio; dependencias por constructor y hacia interfaces.
 - Los controladores solo traducen HTTP. Ninguna regla de negocio en controladores, SQL ni DTO.
 
