@@ -18,7 +18,7 @@ jobs:
       - name: gitleaks
         run: |
           docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest \
-            detect --source=/repo --redact -v
+            detect --source=/repo --redact -v --log-opts="--full-history HEAD"
 
   build-test:
     name: Build y pruebas

@@ -20,6 +20,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R3 | Cada divergencia comprueba también que revertir solo su política devuelve la salida del legado | Demuestra la causa, no solo la diferencia |
 | R3 | La explicación se guarda en una tabla propia, en la misma transacción que la simulación | La consulta devuelve la original y funciona igual en H2 y en PostgreSQL |
 | R3 | El log de un error inesperado lleva el tipo y el punto del fallo, no el mensaje | El mensaje de la base de datos puede traer SQL o importes |
+| R3 | gitleaks revisa en el CI solo el historial completo de la rama que se construye (`--log-opts="--full-history HEAD"`) | El CI descarga todas las ramas del repositorio compartido y fallaba por 124 alertas en dos commits de la rama de otro candidato; en la nuestra hay 0. Con secretos falsos en un clon se comprobó que sigue detectando uno ya borrado en un commit posterior y uno que llega por un merge |
 
 ## Salidas de la IA que rechacé
 
