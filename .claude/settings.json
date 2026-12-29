@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(/.env)",
+      "Edit(/legacy/**)",
+      "Edit(/golden/**)",
+      "Edit(/docs/reglas-negocio.md)",
+      "Edit(/docs/festivos-colombia-2025-2027.csv)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardia-commit.sh\"",
+            "timeout": 600,
+            "statusMessage": "Revisando el commit"
+          }
+        ]
+      }
+    ]
+  }
+}
