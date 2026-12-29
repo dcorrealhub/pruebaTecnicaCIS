@@ -2,6 +2,8 @@
 
 Fecha: 2026-12-28 · Rama: `feature/auditoria-simulaciones` · Commit revisado: `f821967` · Alcance: 7 archivos, 194 líneas
 
+**Publicada en GitHub:** [revisión 6538564867](https://github.com/dcorrealhub/pruebaTecnicaCIS/pull/1#pullrequestreview-6538564867) · Estado: `CHANGES_REQUESTED` · 9 comentarios inline
+
 ## Decisión: pedir cambios (Request changes)
 
 **El PR no se puede fusionar.** Permite leer y borrar la auditoría por inyección SQL, expone datos personales sin autenticación y publica una credencial. Además, su reporte siempre da cero.
@@ -73,21 +75,21 @@ Leí las 194 líneas del diff.
 | Falta un manejador global de errores | `reto/retces01` ya lo incluye |
 | `' OR '1'='1` en `motivo` devuelve toda la tabla | Impreciso. En el `POST` responde 500, porque el registro posterior no cabe en la columna. La fuga está en el `GET`. El hallazgo se mantiene, con el ejemplo corregido |
 
-## Comentarios de la revisión
+## Comentarios publicados en el PR
 
 | # | Archivo y líneas | Pide | Hallazgos |
 | --- | --- | --- | --- |
 | 1 | `AuditoriaJdbcRepository.java:33-36` | Parámetros en el SQL y lista cerrada para el orden | 1, 2 |
 | 2 | `application-dev.yml:4-6` | Rotar la contraseña y usar variables de entorno | 3 |
 | 3 | `V2__auditoria_simulacion.sql:1` | Renumerar a `V3` y revisar el historial de Flyway en desarrollo | 5 |
-| 4 | `AuditoriaController.java:23-29` | Autenticar, validar, paginar y enmascarar el documento | 4, 15 |
+| 4 | `AuditoriaController.java:23-27` | Autenticar, validar, paginar y enmascarar el documento | 4, 15 |
 | 5 | `AuditoriaController.java:28` | No registrar la solicitud en el log | 9 |
 | 6 | `ConsultarAuditoriaHandler.java:23-28` | Mover el registro a un comando, con puerto, columna propia y transacción | 10, 11 |
 | 7 | `ConsultarAuditoriaHandler.java:30-36` | Registrar las simulaciones, filtrar por fecha y sumar en la base | 6, 13 |
 | 8 | `AuditoriaSimulacion.java:18-29` | `BigDecimal` y `NUMERIC(13, 0)` | 7 |
 | 9 | `ConsultarAuditoriaHandlerTest.java:14-20` | Reactivar la prueba y cubrir repositorio y endpoints | 8 |
 
-Los hallazgos 12 y 14 van en el texto de cierre.
+Los hallazgos 12 y 14 van en el texto de cierre. Aprobé los textos antes de publicarlos; Claude Code los publicó desde mi cuenta mientras yo miraba la pantalla.
 
 ## Condiciones para aprobar
 

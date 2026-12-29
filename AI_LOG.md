@@ -11,7 +11,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R1 | Conservar redondeo (D-03) y antigüedad (D-04) hasta que responda negocio | Corregirlos exige interpretar la regla. Antigüedad es la de mayor impacto: $101.840.500 |
 | R1 | Las cuatro reglas quedan tras políticas independientes y configurables | Permite aplicar en segundos la respuesta del panel o un cambio en vivo |
 | R1 | `reglasAplicadas` en el cuerpo base de la respuesta | El reto no define un contrato cerrado y el campo es aditivo |
-| R1 | Swagger diferido hasta cerrar los retos 3 y 4 | No aporta a la paridad |
+| R1 | Swagger diferido y, al cierre, descartado | El enunciado no lo pide, no aporta a la paridad y agregaría una dependencia con el CI ya en verde |
 | R2 | El hook bloquea secretos, términos ajenos al reto y pruebas rotas en `service/`; si se agota su tiempo, también bloquea | Un hook que falla o se demora deja pasar el commit, salvo que se configure lo contrario |
 | R2 | Los términos vetados van en un archivo local sin versionar | Escribirlos en el script los publicaría |
 | R2 | El subagente revisor no tiene Bash, solo lectura y búsqueda | Con Bash podría modificar lo que revisa |
@@ -69,3 +69,4 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - La sesión principal de R3 no cargó el arnés, porque se abrió en la carpeta superior al repositorio. Se detectó con un commit en seco que el hook no interceptó. Los commits de R3, las dos revisiones del subagente y el ensayo de `/migrar-regla` se ejecutaron en sesiones de Claude Code abiertas en el repositorio, donde el hook sí se dispara.
 - Al cierre de R3 no se ha incorporado ninguna respuesta del panel. D-03 y D-04 siguen como en el legado.
 - En R4 se revisó solo el código del PR #1. No se leyeron las revisiones ni los comentarios de otros candidatos.
+- La revisión del PR #1 la publicó Claude Code en el navegador, desde mi cuenta. Antes aprobé los 9 comentarios y el texto de cierre, y supervisé la publicación en vivo. La API de GitHub confirmó el estado `CHANGES_REQUESTED`, los 9 comentarios en sus líneas y ningún borrador pendiente. Los comentarios de otros candidatos se ocultaron antes de empezar.
