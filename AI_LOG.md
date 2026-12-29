@@ -8,6 +8,11 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | --- | --- | --- |
 | R1 | Paridad del 100 % con el legado, incluidos sus defectos conocidos | La migración no debe cambiar resultados sin una decisión de negocio. El legado y los casos dorados coinciden en 200 de 200 |
 | R1 | Las diferencias con las reglas de negocio quedan como mejoras propuestas M1 a M6, sin implementar | Permite aprobar y medir cada corrección por separado. Detalle en `spec/spec.md`, sección 6 |
+| R2 | Dos subagentes revisores con focos separados: paridad, y seguridad con arquitectura | Un solo revisor mezclaría criterios. El de seguridad también sirve para el reto 4 |
+| R2 | El hook revisa todo lo pendiente, no solo lo preparado, y ejecuta Maven solo si cambió `service/` | Un mismo comando puede encadenar `git add` y `git commit`. Los commits de documentación no esperan a las pruebas |
+| R2 | Comparador de paridad en Java, separado de la prueba del servicio | Verifica el resultado con código independiente y no agrega requisitos: Java 21 ya es obligatorio |
+| R2 | Catálogo de mejoras de RETCES01 dentro de la skill, con marcas `MEJORA Mx` y pruebas `mejora-Mx` en Java (pedido del candidato) | Quien continúe el trabajo no debe identificar otra vez las diferencias con las reglas de negocio |
+| R2 | Acceso por perfiles: AFILIADO, ASESOR y AUDITOR (pedido del candidato; permisos propuestos por la IA y aprobados por el candidato; falta validarlos con negocio) | Limita funciones y datos visibles según el usuario. No afecta a la paridad: los perfiles no intervienen en el cálculo. Detalle en `spec/spec.md`, sección 11 |
 
 ## Salidas de la IA que rechacé
 
@@ -24,10 +29,12 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 ## Prompts o patrones que funcionaron
 
 - R1: medir cada contradicción contra los 200 casos con un script de análisis desechable (no versionado), una variante por regla, en lugar de confiar solo en la lectura del RPG.
+- R2: probar el hook en un repositorio temporal con casos que deben bloquearse y casos que deben pasar (`.claude/hooks/probar-guardia.sh`).
 
 ## Errores del agente detectados
 
 - R1: el script de análisis cargó 1 festivo del legado en vez de 36, porque un comentario del RPG también contiene `**CTDATA FES`. El 200/200 inicial no lo delataba: la tabla solo cubre 2023-2024 y los casos son de 2025-2026. Lo detectó el propio agente al revisar el conteo; se corrigió y se repitió la medición.
+- R2: la primera versión del hook se bloqueaba a sí misma, porque una de sus expresiones coincidía con su propio código. Las pruebas no lo cubrían; apareció al usarlo en este repositorio. Se corrigió y se agregó un caso de regresión.
 
 ## Transparencia
 
