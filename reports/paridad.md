@@ -13,7 +13,7 @@
 | R04 | 3 | 3 |
 | **Total** | **200** | **200** |
 
-R03 y R99 no aparecen en los casos dorados. R03 se cubre con pruebas unitarias; R99 depende de la consulta por API.
+R03 y R99 no aparecen en los casos dorados. R03 se cubre con pruebas unitarias, y R99 con las pruebas de la API.
 
 ## Cómo reproducirlo
 
@@ -23,6 +23,8 @@ java .claude/skills/paridad-rpg/scripts/CompararParidad.java golden/casos.csv se
 ```
 
 `ParidadTest` ejecuta el dominio real, sin simulaciones, y falla si no coinciden los 200 casos. El comparador verifica el resultado otra vez con código independiente.
+
+`ParidadApiTest` repite los 200 casos por la API: simula, guarda, consulta y compara tanto la respuesta como lo leído de la base de datos.
 
 ## Qué no demuestra la paridad
 
@@ -68,4 +70,4 @@ Se introdujeron 8 errores a propósito, uno por vez, en copias del proyecto. La 
 ## Límites
 
 - El programa RPG no se ejecutó: no hay un AS/400 disponible. La línea base son los casos dorados.
-- La medición cubre el dominio. La API y la persistencia necesitan sus propias pruebas.
+- Las pruebas automáticas usan H2 en modo PostgreSQL. La verificación contra PostgreSQL 16 se hizo manualmente, con el servicio en ejecución.

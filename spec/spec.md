@@ -21,7 +21,7 @@ El servicio recibe una solicitud de retiro parcial y devuelve un código de resu
 
 | Campo de la API | Campo legado | Tipo legado | Uso |
 | --- | --- | --- | --- |
-| (generado) `id` | `SOIDSOL` | 10A, clave única | Identifica la simulación |
+| (generado) `id` | `SOIDSOL` | 10A, clave única | Identifica la simulación. En el servicio es un UUID aleatorio (SEG-05) |
 | `fechaRadicacion` | `SOFECRAD` | Fecha ISO | Antigüedad y valoración |
 | `motivo` | `SOMOTIVO` | 2A | `VI` o `ED`; distingue mayúsculas |
 | `fechaAfiliacion` | `SOFECAFI` | Fecha ISO | Antigüedad (solo `VI`) |
@@ -130,20 +130,25 @@ Los casos sin cobertura en GOL necesitan pruebas unitarias propias: la suite de 
 ## 8. Contrato del servicio
 
 - **Comando:** `POST /api/v1/retiros-parciales/simulaciones`. Calcula, guarda y responde `201` con el resultado.
-- **Consulta:** `GET /api/v1/retiros-parciales/simulaciones/{id}`. Responde `200`, o `404` con código R99 si no existe.
+- **Consulta:** `GET /api/v1/retiros-parciales/simulaciones/{id}`. Responde `200`, o `404` con código R99 si no existe o si el `id` no tiene formato válido.
 - **Un rechazo de negocio (R01 a R04) no es un error HTTP:** responde `201` con su código, y queda guardado como en el legado.
 
 Ambas operaciones exigen un usuario autenticado con un perfil autorizado (sección 11).
 
 Validación técnica, que responde `400` sin calcular ni guardar:
 
-- Campos obligatorios ausentes, o fechas y números mal formados. `valorMatricula` solo es obligatorio para `ED`.
+- Campos obligatorios ausentes, o fechas y números mal formados. Una fecha solo se acepta como `AAAA-MM-DD`: descartar una hora podría cambiar el día y la valoración. `valorMatricula` solo es obligatorio para `ED`.
 - Importes que exceden la precisión de la sección 2, o un neto que no cabe en 15P 2. El legado no puede representarlos.
+- Un motivo de más de 10 caracteres o con caracteres de control: no se puede guardar.
 - Fechas fuera de los años 1 a 9999, o una radicación el 9999-12-31, que no deja un día posterior para la valoración.
 
 El `400` prevalece sobre las reglas RN: un dato que no se puede representar no llega a evaluarse, aunque también tenga un monto o motivo inválido.
 
 `montoSolicitado <= 0` y un motivo desconocido **no** son `400`: deben devolver R04 y R01. Los importes negativos tampoco se rechazan (B15, B16).
+
+**Respuestas:** el `POST` devuelve `id`, `codigoResultado`, `descripcion`, `montoAprobado` y `fechaValoracion`, con la ubicación en `Location`. El `GET` agrega las fechas de entrada y, si el perfil puede verlos, el motivo y los importes.
+
+**Errores:** formato `application/problem+json`, sin trazas, SQL, clases ni los valores recibidos. Un `400` lista los campos inválidos en `errores`. Un `500` solo incluye una `referencia` para buscarlo en el log, que tampoco guarda datos de la solicitud.
 
 **Calendario:** se usa únicamente la tabla del legado. FES no se carga: queda reservado para M2.
 
@@ -260,6 +265,7 @@ Los perfiles deciden quién puede usar una función y qué datos ve. **Nunca cam
 | Consultar las simulaciones que creó (`GET`) | Sí | Sí | No aplica |
 | Consultar simulaciones de otros (`GET`) | No | Sí | Sí |
 | Ver código de resultado y fechas | Sí | Sí | Sí |
+| Ver el motivo del retiro | Sí | Sí | No |
 | Ver importes (saldo, embargos, matrícula, solicitado y aprobado) | Sí | Sí | **No** |
 
 ### Reglas
@@ -269,7 +275,7 @@ Los perfiles deciden quién puede usar una función y qué datos ve. **Nunca cam
 | SEG-01 Denegar por defecto | Sin credenciales válidas: `401`. Con un perfil sin permiso para la función: `403`. Solo `/actuator/health` es público. |
 | SEG-02 Propiedad | Cada simulación guarda el usuario que la creó, tomado de la sesión autenticada y nunca del cuerpo de la petición. |
 | SEG-03 No revelar existencia | Si un `AFILIADO` consulta una simulación ajena, recibe el mismo `404` con R99 que si no existiera. |
-| SEG-04 Datos visibles | Los importes que el perfil no puede ver se omiten en el servidor. No se envían enmascarados ni se ocultan en el cliente. |
+| SEG-04 Datos visibles | Los datos que el perfil no puede ver se omiten en el servidor. No se envían enmascarados ni se ocultan en el cliente. |
 | SEG-05 Identificador | El `id` es aleatorio, no secuencial, para que no se pueda adivinar. |
 | SEG-06 Un perfil por usuario | Un usuario con un perfil desconocido o sin perfil no tiene ningún permiso. |
 | SEG-07 Orden | Primero autenticación y permiso, después validación técnica y por último las reglas RN. |

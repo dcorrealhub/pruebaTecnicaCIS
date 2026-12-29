@@ -35,9 +35,12 @@ Paquete base: `co.com.proteccion.cis.retiros`. Las dependencias apuntan hacia el
 | `domain.model` | Entidades y value objects | Solo del JDK |
 | `domain.port` | Interfaces que necesita el dominio | `domain.model` |
 | `domain.service` | Reglas RN y políticas por motivo | `domain.model`, `domain.port` |
-| `application.command` | Escritura: comandos y handlers | `domain` |
-| `application.query` | Lectura: consultas y handlers | `domain` |
-| `infrastructure.web` | Controladores, DTO y errores | `application`, `domain` |
+| `application.command` | Escritura: comandos y handlers | `domain`, `application.seguridad` |
+| `application.query` | Lectura: consultas y handlers | `domain`, `application.seguridad` |
+| `application.seguridad` | Usuario, perfiles y sus permisos | Solo del JDK |
+| `infrastructure.web` | Controladores, DTO y errores | `application`, `domain`, `infrastructure.seguridad` |
+| `infrastructure.seguridad` | Autenticación y permisos HTTP | `application` |
+| `infrastructure.config` | Ensamblado de componentes | Todas |
 | `infrastructure.persistence` | Adaptadores JDBC | `domain` |
 | `infrastructure.calendario` | Festivos del legado | `domain` |
 
@@ -80,6 +83,7 @@ Paquete base: `co.com.proteccion.cis.retiros`. Las dependencias apuntan hacia el
 
 - Todo endpoint nuevo se deniega por defecto y declara qué perfiles lo usan. Sin fila en la tabla de permisos, no se publica.
 - El usuario y el perfil salen de la autenticación, nunca del cuerpo, la URL ni un encabezado propio.
+- La tabla de permisos está en `Perfil`; `SeguridadConfig` la usa para los endpoints. No la dupliques.
 - La propiedad y los datos visibles se deciden en `application`, sin Spring. El dominio no conoce los perfiles: un perfil nunca cambia el cálculo.
 - Cada permiso se prueba en ambos sentidos: el perfil que puede y los que no.
 
@@ -94,6 +98,7 @@ Paquete base: `co.com.proteccion.cis.retiros`. Las dependencias apuntan hacia el
 ```bash
 cp .env.example .env                       # valores locales; no se versiona
 docker compose up -d                       # PostgreSQL 16
+cd service && mvn spring-boot:run          # levanta la API en el puerto 8080; lee ../.env
 cd service && mvn -B verify                # compila y ejecuta todas las pruebas (usa H2)
 cd service && mvn -B test -Dtest=Clase     # una sola clase
 bash .claude/hooks/probar-guardia.sh       # prueba el hook de commits

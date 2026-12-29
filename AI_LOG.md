@@ -16,6 +16,11 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R3 | El CI busca secretos en el historial completo de la rama que se construye, no en todas las ramas del repositorio | Fallaba por 124 alertas en transcripciones de la rama de otro candidato. Se comprobó que un secreto en la rama propia, incluso borrado después, sigue bloqueando el CI |
 | R3 | Reglas en `domain.service`, separadas de `domain.model` | Las reglas necesitan el puerto del calendario, y el modelo solo debe depender del JDK |
 | R3 | Nueva dependencia de pruebas: ArchUnit 1.3.0 | Hace que la compilación falle si se rompen Clean Architecture o CQRS. No llega a producción (alcance `test`) |
+| R3 | Puertos de lectura y escritura separados sobre una sola tabla | Cumple CQRS sin duplicar datos: el volumen no justifica un modelo de lectura aparte |
+| R3 | Nuevas dependencias: Spring Security y su módulo de pruebas | Necesarias para los perfiles. Evita escribir autenticación propia |
+| R3 | El auditor tampoco recibe el motivo del retiro | La tabla aprobada no lo mencionaba; ante la duda se deniega. Falta confirmarlo |
+| R3 | Las contraseñas de demostración son obligatorias y no tienen valor por defecto | Sin ellas el servicio no arranca, en lugar de quedar abierto con una clave conocida |
+| R3 | Los objetos con importes no los incluyen en su texto, y los errores inesperados registran solo el tipo | Evita que saldos y montos lleguen a los logs |
 
 ## Salidas de la IA que rechacé
 
@@ -40,6 +45,8 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - R1: el script de análisis cargó 1 festivo del legado en vez de 36, porque un comentario del RPG también contiene `**CTDATA FES`. El 200/200 inicial no lo delataba: la tabla solo cubre 2023-2024 y los casos son de 2025-2026. Lo detectó el propio agente al revisar el conteo; se corrigió y se repitió la medición.
 - R2: la primera versión del hook se bloqueaba a sí misma, porque una de sus expresiones coincidía con su propio código. Las pruebas no lo cubrían; apareció al usarlo en este repositorio. Se corrigió y se agregó un caso de regresión.
 - R3: el límite de 13 dígitos se evadía con exponentes extremos (`1E+2147483647`) por un desbordamiento de `int`. Pasaban las 74 pruebas y los 200 casos; lo encontró el subagente `revisor-seguridad`. Se corrigió y se agregó una prueba por cada importe.
+- R3: la API aceptaba fechas con hora y descartaba la hora. Cerca del día 25 podía cambiar la valoración, aunque los 200 casos pasaban. Lo encontraron los dos subagentes. Ahora solo acepta `AAAA-MM-DD`.
+- R3: con un `Accept` distinto de JSON, la API guardaba la simulación y luego respondía 406, así que cada reintento la duplicaba. Lo encontró `revisor-seguridad`. Ahora se rechaza antes de guardar.
 
 ## Transparencia
 
