@@ -23,6 +23,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R3 | Transcripciones en Markdown saneado, no en el registro original | El repositorio es público, y el registro incluye correos, rutas personales e identificadores que activan la detección de secretos. Se omiten las salidas de herramientas; el detalle está en cada archivo |
 | R3 | Las contraseñas de demostración son obligatorias y no tienen valor por defecto | Sin ellas el servicio no arranca, en lugar de quedar abierto con una clave conocida |
 | R3 | Los objetos con importes no los incluyen en su texto, y los errores inesperados registran solo el tipo | Evita que saldos y montos lleguen a los logs |
+| R4 | Recomendar el rechazo del PR de auditoría, en lugar de parchearlo | Permite borrar la auditoría sin credenciales, publica una contraseña y no audita simulaciones. Detalle en `reviews/pr-auditoria.md` |
 
 ## Salidas de la IA que rechacé
 
@@ -49,6 +50,8 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - R3: el límite de 13 dígitos se evadía con exponentes extremos (`1E+2147483647`) por un desbordamiento de `int`. Pasaban las 74 pruebas y los 200 casos; lo encontró el subagente `revisor-seguridad`. Se corrigió y se agregó una prueba por cada importe.
 - R3: la API aceptaba fechas con hora y descartaba la hora. Cerca del día 25 podía cambiar la valoración, aunque los 200 casos pasaban. Lo encontraron los dos subagentes. Ahora solo acepta `AAAA-MM-DD`.
 - R3: con un `Accept` distinto de JSON, la API guardaba la simulación y luego respondía 406, así que cada reintento la duplicaba. Lo encontró `revisor-seguridad`. Ahora se rechaza antes de guardar.
+- R4: `revisor-seguridad` supuso que la transacción de solo lectura frenaría una escritura por inyección en el `GET`. Al ejecutarlo, un `COMMIT` la evita y se borró la tabla. Leer el código no bastaba.
+- R4: gitleaks, usado en nuestro CI, no detecta la contraseña que incluye el PR. Se encontró al leer el cambio.
 
 ## Transparencia
 
