@@ -265,7 +265,7 @@ Los perfiles deciden quién puede usar una función y qué datos ve. **Nunca cam
 | Consultar las simulaciones que creó (`GET`) | Sí | Sí | No aplica |
 | Consultar simulaciones de otros (`GET`) | No | Sí | Sí |
 | Ver código de resultado y fechas | Sí | Sí | Sí |
-| Ver el motivo del retiro | Sí | Sí | No |
+| Ver el motivo del retiro | Sí | Sí | Sí |
 | Ver importes (saldo, embargos, matrícula, solicitado y aprobado) | Sí | Sí | **No** |
 
 ### Reglas
@@ -309,7 +309,7 @@ Característica: Acceso según el perfil
   Escenario: SEG-04 Un auditor no recibe importes
     Dada una simulación creada por un afiliado
     Cuando un usuario con perfil "AUDITOR" la consulta
-    Entonces recibe el código de resultado y las fechas
+    Entonces recibe el código de resultado, el motivo y las fechas
     Y la respuesta no contiene ningún importe
 
   Escenario: El perfil no cambia el cálculo

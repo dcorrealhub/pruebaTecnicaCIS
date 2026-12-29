@@ -27,7 +27,7 @@ class ConsultarSimulacionHandlerTest {
     private final ConsultarSimulacionHandler handler =
             new ConsultarSimulacionHandler(id -> Optional.of(deAna).filter(s -> s.id().equals(id)));
 
-    @ParameterizedTest(name = "{0} con perfil {1}: la ve = {2}, ve motivo e importes = {3}")
+    @ParameterizedTest(name = "{0} con perfil {1}: la ve = {2}, ve importes = {3}")
     @CsvSource({
         "ana,  AFILIADO, true,  true",
         "luis, AFILIADO, false, false",
@@ -41,7 +41,7 @@ class ConsultarSimulacionHandlerTest {
 
         assertThat(vista.isPresent()).isEqualTo(laVe);
         assertThat(vista.flatMap(SimulacionConsultada::importes).isPresent()).isEqualTo(veImportes);
-        assertThat(vista.flatMap(SimulacionConsultada::motivo).isPresent()).isEqualTo(veImportes);
+        assertThat(vista.flatMap(SimulacionConsultada::motivo).isPresent()).isEqualTo(laVe);
     }
 
     @Test

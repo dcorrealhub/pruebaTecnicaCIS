@@ -18,7 +18,9 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R3 | Nueva dependencia de pruebas: ArchUnit 1.3.0 | Hace que la compilación falle si se rompen Clean Architecture o CQRS. No llega a producción (alcance `test`) |
 | R3 | Puertos de lectura y escritura separados sobre una sola tabla | Cumple CQRS sin duplicar datos: el volumen no justifica un modelo de lectura aparte |
 | R3 | Nuevas dependencias: Spring Security y su módulo de pruebas | Necesarias para los perfiles. Evita escribir autenticación propia |
-| R3 | El auditor tampoco recibe el motivo del retiro | La tabla aprobada no lo mencionaba; ante la duda se deniega. Falta confirmarlo |
+| R3 | El auditor ve el motivo del retiro, pero no los importes | La tabla aprobada no lo mencionaba. La IA lo ocultó ante la duda y el candidato decidió mostrarlo |
+| R3 | Se mantiene Spring Boot 3.3.5 (decisión del candidato) | Es la versión del esqueleto. `revisor-seguridad` recomendó actualizarla porque ya no tendría soporte público: queda como riesgo conocido |
+| R3 | Transcripciones en Markdown saneado, no en el registro original | El repositorio es público, y el registro incluye correos, rutas personales e identificadores que activan la detección de secretos. Se omiten las salidas de herramientas; el detalle está en cada archivo |
 | R3 | Las contraseñas de demostración son obligatorias y no tienen valor por defecto | Sin ellas el servicio no arranca, en lugar de quedar abierto con una clave conocida |
 | R3 | Los objetos con importes no los incluyen en su texto, y los errores inesperados registran solo el tipo | Evita que saldos y montos lleguen a los logs |
 

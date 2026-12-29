@@ -219,12 +219,12 @@ class SimulacionesApiTest extends ApiTest {
     }
 
     @Test
-    @DisplayName("SEG-04: un auditor recibe código y fechas, pero ningún importe")
+    @DisplayName("SEG-04: un auditor recibe código, motivo y fechas, pero ningún importe")
     void auditorSinImportes() throws Exception {
         consultar("auditor", crear("afiliado"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.keys()").value(containsInAnyOrder(
-                        "id", "codigoResultado", "descripcion",
+                        "id", "codigoResultado", "descripcion", "motivo",
                         "fechaRadicacion", "fechaAfiliacion", "fechaValoracion")))
                 .andExpect(jsonPath("$.codigoResultado").value("A00"))
                 .andExpect(jsonPath("$.fechaValoracion").value("2026-03-10"));
