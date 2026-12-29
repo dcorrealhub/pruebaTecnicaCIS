@@ -130,6 +130,25 @@ class ParidadTest {
         assertThat(casosQueDifieren(politicas)).containsExactlyElementsOf(esperados);
     }
 
+    static Stream<Arguments> valoresAlCambiarUnaPolitica() {
+        return Stream.of(
+                Arguments.of("C034", "embargos=LEGADO", APROBADAS.con(PoliticaEmbargos.LEGADO), "A00", "2612000"),
+                Arguments.of("C001", "redondeo=PESO_CERCANO", APROBADAS.con(PoliticaRedondeo.PESO_CERCANO), "A01",
+                        "98798322"),
+                Arguments.of("C014", "antiguedad=FECHA_EXACTA", APROBADAS.con(PoliticaAntiguedad.FECHA_EXACTA), "R02",
+                        "0"));
+    }
+
+    @ParameterizedTest(name = "{0} con {1} da {3} por {4}")
+    @MethodSource("valoresAlCambiarUnaPolitica")
+    void cadaPoliticaDaElValorDeLaSpec(String id, String nombre, PoliticasRetiro politicas, String codigo,
+            String monto) {
+        CasoDorado caso = CASOS.stream().filter(c -> c.id().equals(id)).findFirst().orElseThrow();
+        ResultadoSimulacion resultado = simular(caso, politicas);
+        assertThat(resultado.codigo().name()).isEqualTo(codigo);
+        assertThat(resultado.montoAprobado()).isEqualByComparingTo(monto);
+    }
+
     @Test
     @DisplayName("Con las políticas aprobadas difieren exactamente las 9 divergencias; deja el detalle en target/")
     void soloDifierenLasDeclaradas() throws IOException {

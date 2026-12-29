@@ -34,7 +34,7 @@ public final class SimuladorRetiro {
         this.validaciones = List.of(new ReglaMontoSolicitado(), new ReglaMotivo(), saldoNeto,
                 new ReglaAntiguedad(politicas.antiguedad()));
         this.maximoRetiro = new ReglaMaximoRetiro(politicas.redondeo());
-        this.fechaValoracion = new ReglaFechaValoracion(politicas.festivos(), calendario);
+        this.fechaValoracion = new ReglaFechaValoracion(new ReglaDiaHabil(politicas.festivos(), calendario));
     }
 
     public ResultadoSimulacion simular(SolicitudRetiro solicitud) {
