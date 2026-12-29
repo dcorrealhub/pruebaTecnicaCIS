@@ -24,6 +24,8 @@ class SolicitudRetiroTest {
                 Arguments.of("fechaRadicacion", vivienda().radicada("+10000-01-01")),
                 Arguments.of("fechaRadicacion", vivienda().radicada("9999-12-31")),
                 Arguments.of("motivo", vivienda().motivo(null)),
+                Arguments.of("motivo", vivienda().motivo("MUYLARGOVI-")),
+                Arguments.of("motivo", vivienda().motivo("V\u0000")),
                 Arguments.of("fechaAfiliacion", vivienda().afiliada(null)),
                 Arguments.of("fechaAfiliacion", vivienda().afiliada("0000-12-31")),
                 Arguments.of("saldoDisponible", vivienda().saldo(null)),
@@ -59,6 +61,16 @@ class SolicitudRetiroTest {
         assertThatCode(() -> vivienda().saldo("9999999999999.99").monto("9999999999999").crear())
                 .doesNotThrowAnyException();
         assertThatCode(() -> vivienda().saldo("100.1000").monto("5E+5").crear()).doesNotThrowAnyException();
+    }
+
+    @Test
+    @DisplayName("Fija la escala de los importes, sin importar cómo se escribieron")
+    void escalaDeLosImportes() {
+        SolicitudRetiro solicitud = vivienda().saldo("1E+6").embargos("0.1").monto("500000.0").crear();
+
+        assertThat(solicitud.saldoDisponible()).hasToString("1000000.00");
+        assertThat(solicitud.valorEmbargos()).hasToString("0.10");
+        assertThat(solicitud.montoSolicitado()).hasToString("500000");
     }
 
     @Test

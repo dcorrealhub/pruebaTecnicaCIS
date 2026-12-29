@@ -19,6 +19,7 @@ public record SolicitudRetiro(
     public static final String VIVIENDA = "VI";
     public static final String EDUCACION = "ED";
 
+    private static final int LARGO_MAXIMO_MOTIVO = 10;
     private static final int ENTEROS = 13;
     private static final int CENTAVOS = 2;
     private static final int ANIO_MAXIMO = 9999;
@@ -29,17 +30,17 @@ public record SolicitudRetiro(
         if (!fechaRadicacion.isBefore(ULTIMA_FECHA)) {
             throw new DatoInvalidoException("fechaRadicacion", "no deja un día posterior para la valoración");
         }
-        exigir("motivo", motivo);
+        validarMotivo(motivo);
         validarFecha("fechaAfiliacion", fechaAfiliacion);
         // MEJORA M5: el legado calcula con importes negativos; se propone rechazarlos. No corregir sin aprobación.
-        validarImporte("saldoDisponible", saldoDisponible, CENTAVOS);
-        validarImporte("valorEmbargos", valorEmbargos, CENTAVOS);
+        saldoDisponible = normalizar("saldoDisponible", saldoDisponible, CENTAVOS);
+        valorEmbargos = normalizar("valorEmbargos", valorEmbargos, CENTAVOS);
         if (valorMatricula == null && !EDUCACION.equals(motivo)) {
             valorMatricula = BigDecimal.ZERO;
         }
-        validarImporte("valorMatricula", valorMatricula, 0);
-        validarImporte("montoSolicitado", montoSolicitado, 0);
-        validarImporte("saldoDisponible - valorEmbargos", saldoDisponible.subtract(valorEmbargos), CENTAVOS);
+        valorMatricula = normalizar("valorMatricula", valorMatricula, 0);
+        montoSolicitado = normalizar("montoSolicitado", montoSolicitado, 0);
+        normalizar("saldoDisponible - valorEmbargos", saldoDisponible.subtract(valorEmbargos), CENTAVOS);
     }
 
     /** Sin importes, para que no lleguen a los logs. */
@@ -54,6 +55,15 @@ public record SolicitudRetiro(
         }
     }
 
+    /** Un motivo desconocido es válido (R01), pero no un texto que no se pueda guardar. */
+    private static void validarMotivo(String motivo) {
+        exigir("motivo", motivo);
+        if (motivo.length() > LARGO_MAXIMO_MOTIVO || motivo.chars().anyMatch(Character::isISOControl)) {
+            throw new DatoInvalidoException(
+                    "motivo", "admite como máximo " + LARGO_MAXIMO_MOTIVO + " caracteres, sin caracteres de control");
+        }
+    }
+
     private static void validarFecha(String campo, LocalDate fecha) {
         exigir(campo, fecha);
         if (fecha.getYear() < 1 || fecha.getYear() > ANIO_MAXIMO) {
@@ -61,7 +71,8 @@ public record SolicitudRetiro(
         }
     }
 
-    private static void validarImporte(String campo, BigDecimal importe, int decimales) {
+    /** Comprueba que el importe cabe en el campo del legado y le fija su escala, para que no dependa de cómo se escribió. */
+    private static BigDecimal normalizar(String campo, BigDecimal importe, int decimales) {
         exigir(campo, importe);
         BigDecimal normalizado = importe.stripTrailingZeros();
         if (normalizado.scale() > decimales) {
@@ -71,5 +82,6 @@ public record SolicitudRetiro(
         if ((long) normalizado.precision() - normalizado.scale() > ENTEROS) {
             throw new DatoInvalidoException(campo, "admite como máximo " + ENTEROS + " dígitos enteros");
         }
+        return normalizado.setScale(decimales);
     }
 }
