@@ -132,6 +132,8 @@ Los casos sin cobertura en GOL necesitan pruebas unitarias propias: la suite de 
 - **Consulta:** `GET /api/v1/retiros-parciales/simulaciones/{id}`. Responde `200`, o `404` con código R99 si no existe.
 - **Un rechazo de negocio (R01 a R04) no es un error HTTP:** responde `201` con su código, y queda guardado como en el legado.
 
+Ambas operaciones exigen un usuario autenticado con un perfil autorizado (sección 11).
+
 Validación técnica, que responde `400` sin calcular ni guardar:
 
 - Campos obligatorios ausentes, o fechas y números mal formados. `valorMatricula` solo es obligatorio para `ED`.
@@ -239,3 +241,69 @@ Ninguna bloquea la construcción: el servicio reproduce el legado sea cual sea l
 1. **Embargos (M1):** cuando los embargos superan el saldo, el programa actual aprueba el retiro. ¿Es un defecto conocido que debe corregirse con R03 después de la migración?
 2. **Festivos (M2):** la tabla del programa termina en 2024, y por eso valora solicitudes en días festivos desde 2025. ¿Quién mantiene el calendario oficial y cuándo debería adoptarse?
 3. **Antigüedad (M4):** para vivienda, ¿"mínimo un año" exige cumplir la fecha de aniversario, o bastan 12 meses calendario como hace hoy el programa?
+
+## 11. Seguridad y perfiles
+
+**Requisito nuevo:** ni el legado ni el documento funcional definen perfiles. La propuesta de perfiles y permisos está pendiente de validar con negocio.
+
+Los perfiles deciden quién puede usar una función y qué datos ve. **Nunca cambian el cálculo:** la misma solicitud da el mismo resultado con cualquier perfil autorizado, así que no afectan a la paridad.
+
+### Permisos
+
+| Capacidad | AFILIADO | ASESOR | AUDITOR |
+| --- | --- | --- | --- |
+| Simular un retiro (`POST`) | Sí | Sí | No |
+| Consultar las simulaciones que creó (`GET`) | Sí | Sí | No aplica |
+| Consultar simulaciones de otros (`GET`) | No | Sí | Sí |
+| Ver código de resultado y fechas | Sí | Sí | Sí |
+| Ver importes (saldo, embargos, matrícula, solicitado y aprobado) | Sí | Sí | **No** |
+
+### Reglas
+
+| Regla | Definición |
+| --- | --- |
+| SEG-01 Denegar por defecto | Sin credenciales válidas: `401`. Con un perfil sin permiso para la función: `403`. Solo `/actuator/health` es público. |
+| SEG-02 Propiedad | Cada simulación guarda el usuario que la creó, tomado de la sesión autenticada y nunca del cuerpo de la petición. |
+| SEG-03 No revelar existencia | Si un `AFILIADO` consulta una simulación ajena, recibe el mismo `404` con R99 que si no existiera. |
+| SEG-04 Datos visibles | Los importes que el perfil no puede ver se omiten en el servidor. No se envían enmascarados ni se ocultan en el cliente. |
+| SEG-05 Identificador | El `id` es aleatorio, no secuencial, para que no se pueda adivinar. |
+| SEG-06 Un perfil por usuario | Un usuario con un perfil desconocido o sin perfil no tiene ningún permiso. |
+| SEG-07 Orden | Primero autenticación y permiso, después validación técnica y por último las reglas RN. |
+
+### Diseño
+
+- La seguridad HTTP (`401`, `403`, credenciales) vive en `infrastructure`. La propiedad y los datos visibles se deciden en `application`, con un tipo propio que lleva usuario y perfil, sin depender de Spring. El dominio no conoce los perfiles.
+- Para esta entrega: autenticación HTTP Basic, sin sesión, con usuarios de demostración. Las contraseñas llegan por variables de entorno y se comparan mediante un hash.
+- En producción se reemplazaría por el proveedor de identidad corporativo y HTTPS obligatorio, sin cambiar los permisos.
+
+### Criterios de aceptación
+
+```gherkin
+# language: es
+Característica: Acceso según el perfil
+
+  Escenario: SEG-01 Petición sin credenciales
+    Cuando se simula un retiro sin autenticarse
+    Entonces la respuesta es 401 y no se guarda nada
+
+  Escenario: SEG-01 Un auditor no puede simular
+    Dado un usuario con perfil "AUDITOR"
+    Cuando intenta simular un retiro
+    Entonces la respuesta es 403 y no se guarda nada
+
+  Escenario: SEG-03 Un afiliado no ve simulaciones ajenas
+    Dada una simulación creada por el afiliado "A"
+    Cuando el afiliado "B" la consulta
+    Entonces la respuesta es 404 con código "R99", igual que con un id inexistente
+
+  Escenario: SEG-04 Un auditor no recibe importes
+    Dada una simulación creada por un afiliado
+    Cuando un usuario con perfil "AUDITOR" la consulta
+    Entonces recibe el código de resultado y las fechas
+    Y la respuesta no contiene ningún importe
+
+  Escenario: El perfil no cambia el cálculo
+    Dada una misma solicitud
+    Cuando la simulan un "AFILIADO" y un "ASESOR"
+    Entonces ambos obtienen el mismo código, monto y fecha
+```
