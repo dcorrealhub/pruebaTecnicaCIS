@@ -13,6 +13,9 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R2 | Comparador de paridad en Java, separado de la prueba del servicio | Verifica el resultado con código independiente y no agrega requisitos: Java 21 ya es obligatorio |
 | R2 | Catálogo de mejoras de RETCES01 dentro de la skill, con marcas `MEJORA Mx` y pruebas `mejora-Mx` en Java (pedido del candidato) | Quien continúe el trabajo no debe identificar otra vez las diferencias con las reglas de negocio |
 | R2 | Acceso por perfiles: AFILIADO, ASESOR y AUDITOR (pedido del candidato; permisos propuestos por la IA y aprobados por el candidato; falta validarlos con negocio) | Limita funciones y datos visibles según el usuario. No afecta a la paridad: los perfiles no intervienen en el cálculo. Detalle en `spec/spec.md`, sección 11 |
+| R3 | El CI busca secretos en el historial completo de la rama que se construye, no en todas las ramas del repositorio | Fallaba por 124 alertas en transcripciones de la rama de otro candidato. Se comprobó que un secreto en la rama propia, incluso borrado después, sigue bloqueando el CI |
+| R3 | Reglas en `domain.service`, separadas de `domain.model` | Las reglas necesitan el puerto del calendario, y el modelo solo debe depender del JDK |
+| R3 | Nueva dependencia de pruebas: ArchUnit 1.3.0 | Hace que la compilación falle si se rompen Clean Architecture o CQRS. No llega a producción (alcance `test`) |
 
 ## Salidas de la IA que rechacé
 
@@ -30,11 +33,13 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 
 - R1: medir cada contradicción contra los 200 casos con un script de análisis desechable (no versionado), una variante por regla, en lugar de confiar solo en la lectura del RPG.
 - R2: probar el hook en un repositorio temporal con casos que deben bloquearse y casos que deben pasar (`.claude/hooks/probar-guardia.sh`).
+- R3: introducir errores a propósito en copias del proyecto para comprobar que las pruebas los detectan. De 8 errores, 4 no afectaban a los casos dorados.
 
 ## Errores del agente detectados
 
 - R1: el script de análisis cargó 1 festivo del legado en vez de 36, porque un comentario del RPG también contiene `**CTDATA FES`. El 200/200 inicial no lo delataba: la tabla solo cubre 2023-2024 y los casos son de 2025-2026. Lo detectó el propio agente al revisar el conteo; se corrigió y se repitió la medición.
 - R2: la primera versión del hook se bloqueaba a sí misma, porque una de sus expresiones coincidía con su propio código. Las pruebas no lo cubrían; apareció al usarlo en este repositorio. Se corrigió y se agregó un caso de regresión.
+- R3: el límite de 13 dígitos se evadía con exponentes extremos (`1E+2147483647`) por un desbordamiento de `int`. Pasaban las 74 pruebas y los 200 casos; lo encontró el subagente `revisor-seguridad`. Se corrigió y se agregó una prueba por cada importe.
 
 ## Transparencia
 
