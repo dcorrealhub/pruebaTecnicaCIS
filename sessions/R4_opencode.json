@@ -1,0 +1,2146 @@
+﻿{
+  "info": {
+    "id": "ses_d40ea1a05ffeB3DWgBXXTHjOEL",
+    "projectID": "2205c13572c7664e2dae6635edca88a99097eb4b",
+    "agent": "plan",
+    "model": {
+      "id": "gpt-6-luna",
+      "providerID": "opencode-go",
+      "variant": "high"
+    },
+    "cost": 0,
+    "tokens": {
+      "input": 770,
+      "output": 4259,
+      "reasoning": 31778,
+      "cache": {
+        "read": 150198,
+        "write": 59788
+      }
+    },
+    "outcome": "succeeded",
+    "time": {
+      "created": 1798502213121,
+      "updated": 1798502461615,
+      "busy": 1798502213154,
+      "idle": 1798502461620,
+      "viewed": 1798502461620
+    },
+    "title": "[redacted:session-title:ses_d40ea1a05ffeB3DWgBXXTHjOEL]",
+    "location": {
+      "directory": "/[redacted:session-directory:ses_d40ea1a05ffeB3DWgBXXTHjOEL]"
+    }
+  },
+  "messages": [
+    {
+      "id": "msg_2bf15e5fc00147lcbXFkllslrI",
+      "time": {
+        "created": 1798502213163
+      },
+      "text": "[redacted:text:msg_2bf15e5fc00147lcbXFkllslrI]",
+      "files": [],
+      "agents": [],
+      "type": "user"
+    },
+    {
+      "id": "msg_2bf15e638001rUJvvE7lo7TN6a",
+      "time": {
+        "created": 1798502213179,
+        "firstToken": 1798502214138,
+        "streamed": 1798502219575,
+        "completed": 1798502219946
+      },
+      "type": "assistant",
+      "agent": "plan",
+      "model": {
+        "id": "gpt-6-luna",
+        "providerID": "opencode-go",
+        "variant": "high"
+      },
+      "credentialID": "cred_2ab5ecd5c001gkTutut1gQ0YQS",
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf15e638001rUJvvE7lo7TN6a"
+          },
+          "time": {
+            "created": 1798502214139,
+            "completed": 1798502217479
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf15e638001rUJvvE7lo7TN6a"
+          },
+          "time": {
+            "created": 1798502217481,
+            "completed": 1798502218348
+          }
+        },
+        {
+          "type": "text",
+          "text": "[redacted:text:msg_2bf15e638001rUJvvE7lo7TN6a]",
+          "native": {
+            "redacted": "text-native:msg_2bf15e638001rUJvvE7lo7TN6a"
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_64f8e28b598d4f76bdfefa16334671e3",
+          "name": "glob",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf15e638001rUJvvE7lo7TN6a"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf15e638001rUJvvE7lo7TN6a"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf15e638001rUJvvE7lo7TN6a]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf15e638001rUJvvE7lo7TN6a"
+            }
+          },
+          "time": {
+            "created": 1798502219528,
+            "ran": 1798502219531,
+            "completed": 1798502219585
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_0b6193fc14084ca89f00189e6eb8d34b",
+          "name": "glob",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf15e638001rUJvvE7lo7TN6a"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf15e638001rUJvvE7lo7TN6a"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf15e638001rUJvvE7lo7TN6a]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf15e638001rUJvvE7lo7TN6a"
+            }
+          },
+          "time": {
+            "created": 1798502219533,
+            "ran": 1798502219534,
+            "completed": 1798502219591
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_facdf585a22c49e396988171e832b559",
+          "name": "glob",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf15e638001rUJvvE7lo7TN6a"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf15e638001rUJvvE7lo7TN6a"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf15e638001rUJvvE7lo7TN6a]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf15e638001rUJvvE7lo7TN6a"
+            }
+          },
+          "time": {
+            "created": 1798502219535,
+            "ran": 1798502219537,
+            "completed": 1798502219599
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_a30255a60dab451cb4e490d2d3263239",
+          "name": "shell",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf15e638001rUJvvE7lo7TN6a"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf15e638001rUJvvE7lo7TN6a"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf15e638001rUJvvE7lo7TN6a]"
+              },
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf15e638001rUJvvE7lo7TN6a]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf15e638001rUJvvE7lo7TN6a"
+            }
+          },
+          "time": {
+            "created": 1798502219538,
+            "ran": 1798502219542,
+            "completed": 1798502219943
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_62c3418f4649456490ff060045e4281b",
+          "name": "shell",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf15e638001rUJvvE7lo7TN6a"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf15e638001rUJvvE7lo7TN6a"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf15e638001rUJvvE7lo7TN6a]"
+              },
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf15e638001rUJvvE7lo7TN6a]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf15e638001rUJvvE7lo7TN6a"
+            }
+          },
+          "time": {
+            "created": 1798502219543,
+            "ran": 1798502219545,
+            "completed": 1798502219945
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "native": {
+        "responseId": "resp_ws_059c00dc52cc43cea45b6b43c2ed9ade"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 3,
+        "output": 284,
+        "reasoning": 636,
+        "cache": {
+          "read": 0,
+          "write": 5930
+        }
+      }
+    },
+    {
+      "id": "msg_2bf1600b3001nerkBlafZaQaBq",
+      "time": {
+        "created": 1798502219958,
+        "firstToken": 1798502220432,
+        "streamed": 1798502222490,
+        "completed": 1798502224240
+      },
+      "type": "assistant",
+      "agent": "plan",
+      "model": {
+        "id": "gpt-6-luna",
+        "providerID": "opencode-go",
+        "variant": "high"
+      },
+      "credentialID": "cred_2ab5ecd5c001gkTutut1gQ0YQS",
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1600b3001nerkBlafZaQaBq]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1600b3001nerkBlafZaQaBq"
+          },
+          "time": {
+            "created": 1798502220432,
+            "completed": 1798502221863
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_e25abafe3be04b50a29229023b8df09a",
+          "name": "read",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf1600b3001nerkBlafZaQaBq"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf1600b3001nerkBlafZaQaBq"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf1600b3001nerkBlafZaQaBq]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf1600b3001nerkBlafZaQaBq"
+            }
+          },
+          "time": {
+            "created": 1798502222468,
+            "ran": 1798502222471,
+            "completed": 1798502222491
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_cabf2c3566694c3e8087488b2c108c46",
+          "name": "read",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf1600b3001nerkBlafZaQaBq"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf1600b3001nerkBlafZaQaBq"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf1600b3001nerkBlafZaQaBq]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf1600b3001nerkBlafZaQaBq"
+            }
+          },
+          "time": {
+            "created": 1798502222472,
+            "ran": 1798502222475,
+            "completed": 1798502222506
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_ab3883f2e88540939d2f0ce8d5a6090d",
+          "name": "glob",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf1600b3001nerkBlafZaQaBq"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf1600b3001nerkBlafZaQaBq"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf1600b3001nerkBlafZaQaBq]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf1600b3001nerkBlafZaQaBq"
+            }
+          },
+          "time": {
+            "created": 1798502222476,
+            "ran": 1798502222479,
+            "completed": 1798502222523
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_7a4b8707192d4a959071ce0f4fe77b4f",
+          "name": "read",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf1600b3001nerkBlafZaQaBq"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf1600b3001nerkBlafZaQaBq"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf1600b3001nerkBlafZaQaBq]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf1600b3001nerkBlafZaQaBq"
+            }
+          },
+          "time": {
+            "created": 1798502222480,
+            "ran": 1798502222481,
+            "completed": 1798502222503
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_5195ff253b0f42138362e850697dcb16",
+          "name": "shell",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf1600b3001nerkBlafZaQaBq"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf1600b3001nerkBlafZaQaBq"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf1600b3001nerkBlafZaQaBq]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf1600b3001nerkBlafZaQaBq"
+            }
+          },
+          "time": {
+            "created": 1798502222482,
+            "ran": 1798502222486,
+            "completed": 1798502224143
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_eaf860b858ba4924bb8f0343fe6fdd83",
+          "name": "shell",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf1600b3001nerkBlafZaQaBq"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf1600b3001nerkBlafZaQaBq"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf1600b3001nerkBlafZaQaBq]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf1600b3001nerkBlafZaQaBq"
+            }
+          },
+          "time": {
+            "created": 1798502222487,
+            "ran": 1798502222489,
+            "completed": 1798502224238
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "native": {
+        "responseId": "resp_ws_9dec73fc6e4a48b587799a640951b8ea"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 3,
+        "output": 301,
+        "reasoning": 92,
+        "cache": {
+          "read": 5930,
+          "write": 1113
+        }
+      }
+    },
+    {
+      "id": "msg_2bf160aa9001G1cWVT8WFzwYYB",
+      "metadata": {
+        "redacted": "message-metadata:msg_2bf160aa9001G1cWVT8WFzwYYB"
+      },
+      "time": {
+        "created": 1798502222505
+      },
+      "text": "[redacted:synthetic:msg_2bf160aa9001G1cWVT8WFzwYYB]",
+      "description": "[redacted:synthetic-description:msg_2bf160aa9001G1cWVT8WFzwYYB]",
+      "type": "synthetic"
+    },
+    {
+      "id": "msg_2bf161178001rw5cAj2Z3skWu4",
+      "time": {
+        "created": 1798502224251,
+        "firstToken": 1798502224899,
+        "streamed": 1798502241048,
+        "completed": 1798502241065
+      },
+      "type": "assistant",
+      "agent": "plan",
+      "model": {
+        "id": "gpt-6-luna",
+        "providerID": "opencode-go",
+        "variant": "high"
+      },
+      "credentialID": "cred_2ab5ecd5c001gkTutut1gQ0YQS",
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf161178001rw5cAj2Z3skWu4"
+          },
+          "time": {
+            "created": 1798502224903,
+            "completed": 1798502228361
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf161178001rw5cAj2Z3skWu4]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf161178001rw5cAj2Z3skWu4"
+          },
+          "time": {
+            "created": 1798502228363,
+            "completed": 1798502232116
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf161178001rw5cAj2Z3skWu4]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf161178001rw5cAj2Z3skWu4"
+          },
+          "time": {
+            "created": 1798502232117,
+            "completed": 1798502233073
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf161178001rw5cAj2Z3skWu4"
+          },
+          "time": {
+            "created": 1798502233074,
+            "completed": 1798502235598
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf161178001rw5cAj2Z3skWu4]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf161178001rw5cAj2Z3skWu4"
+          },
+          "time": {
+            "created": 1798502235599,
+            "completed": 1798502239574
+          }
+        },
+        {
+          "type": "text",
+          "text": "[redacted:text:msg_2bf161178001rw5cAj2Z3skWu4]",
+          "native": {
+            "redacted": "text-native:msg_2bf161178001rw5cAj2Z3skWu4"
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_e831289cd8cb4bb38daaf8a697b2cfa2",
+          "name": "read",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf161178001rw5cAj2Z3skWu4"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf161178001rw5cAj2Z3skWu4"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf161178001rw5cAj2Z3skWu4]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf161178001rw5cAj2Z3skWu4"
+            }
+          },
+          "time": {
+            "created": 1798502240982,
+            "ran": 1798502240983,
+            "completed": 1798502241017
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_7905fb9f40924306b114910255280895",
+          "name": "glob",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf161178001rw5cAj2Z3skWu4"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf161178001rw5cAj2Z3skWu4"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf161178001rw5cAj2Z3skWu4]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf161178001rw5cAj2Z3skWu4"
+            }
+          },
+          "time": {
+            "created": 1798502240985,
+            "ran": 1798502240988,
+            "completed": 1798502241038
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_2e47f6842b924cca8dcc12d83662a647",
+          "name": "glob",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf161178001rw5cAj2Z3skWu4"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf161178001rw5cAj2Z3skWu4"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf161178001rw5cAj2Z3skWu4]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf161178001rw5cAj2Z3skWu4"
+            }
+          },
+          "time": {
+            "created": 1798502240988,
+            "ran": 1798502240990,
+            "completed": 1798502241042
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_55a61e98c3d54468a4fa4aba41fc9afd",
+          "name": "glob",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf161178001rw5cAj2Z3skWu4"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf161178001rw5cAj2Z3skWu4"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf161178001rw5cAj2Z3skWu4]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf161178001rw5cAj2Z3skWu4"
+            }
+          },
+          "time": {
+            "created": 1798502240991,
+            "ran": 1798502240993,
+            "completed": 1798502241050
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_88c04f3bd65f48548393cf104273e8e5",
+          "name": "glob",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf161178001rw5cAj2Z3skWu4"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf161178001rw5cAj2Z3skWu4"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf161178001rw5cAj2Z3skWu4]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf161178001rw5cAj2Z3skWu4"
+            }
+          },
+          "time": {
+            "created": 1798502241020,
+            "ran": 1798502241022,
+            "completed": 1798502241063
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_456ed32f13424c74b900f32e5f74b4ff",
+          "name": "read",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf161178001rw5cAj2Z3skWu4"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf161178001rw5cAj2Z3skWu4"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf161178001rw5cAj2Z3skWu4]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf161178001rw5cAj2Z3skWu4"
+            }
+          },
+          "time": {
+            "created": 1798502241023,
+            "ran": 1798502241027,
+            "completed": 1798502241045
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "native": {
+        "responseId": "resp_ws_6073d9c8da7e4ddc936c83d1e53091bd"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 3,
+        "output": 394,
+        "reasoning": 2070,
+        "cache": {
+          "read": 7043,
+          "write": 7522
+        }
+      }
+    },
+    {
+      "id": "msg_2bf165331001PFMVKJ2oF0v1r8",
+      "time": {
+        "created": 1798502241076,
+        "firstToken": 1798502241687,
+        "streamed": 1798502246066,
+        "completed": 1798502246067
+      },
+      "type": "assistant",
+      "agent": "plan",
+      "model": {
+        "id": "gpt-6-luna",
+        "providerID": "opencode-go",
+        "variant": "high"
+      },
+      "credentialID": "cred_2ab5ecd5c001gkTutut1gQ0YQS",
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf165331001PFMVKJ2oF0v1r8"
+          },
+          "time": {
+            "created": 1798502241688,
+            "completed": 1798502243888
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_1793a8094695448eb7b8f5556dcac739",
+          "name": "subagent",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf165331001PFMVKJ2oF0v1r8"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf165331001PFMVKJ2oF0v1r8"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf165331001PFMVKJ2oF0v1r8]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf165331001PFMVKJ2oF0v1r8"
+            }
+          },
+          "time": {
+            "created": 1798502243893,
+            "ran": 1798502246023,
+            "completed": 1798502246033
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "native": {
+        "responseId": "resp_ws_f90a14b3f83c4176ab50ed240308248a"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 3,
+        "output": 342,
+        "reasoning": 340,
+        "cache": {
+          "read": 14565,
+          "write": 10879
+        }
+      }
+    },
+    {
+      "id": "msg_2bf1666c0001YBw1ndoNv6Eyts",
+      "time": {
+        "created": 1798502246083,
+        "firstToken": 1798502247068,
+        "streamed": 1798502260799,
+        "completed": 1798502260823
+      },
+      "type": "assistant",
+      "agent": "plan",
+      "model": {
+        "id": "gpt-6-luna",
+        "providerID": "opencode-go",
+        "variant": "high"
+      },
+      "credentialID": "cred_2ab5ecd5c001gkTutut1gQ0YQS",
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1666c0001YBw1ndoNv6Eyts"
+          },
+          "time": {
+            "created": 1798502247068,
+            "completed": 1798502250778
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1666c0001YBw1ndoNv6Eyts"
+          },
+          "time": {
+            "created": 1798502250780,
+            "completed": 1798502254111
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1666c0001YBw1ndoNv6Eyts"
+          },
+          "time": {
+            "created": 1798502254114,
+            "completed": 1798502257785
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1666c0001YBw1ndoNv6Eyts"
+          },
+          "time": {
+            "created": 1798502257787,
+            "completed": 1798502258560
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_cfc3800fa736417a80287e7898283ee8",
+          "name": "read",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf1666c0001YBw1ndoNv6Eyts"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf1666c0001YBw1ndoNv6Eyts"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf1666c0001YBw1ndoNv6Eyts]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf1666c0001YBw1ndoNv6Eyts"
+            }
+          },
+          "time": {
+            "created": 1798502260756,
+            "ran": 1798502260760,
+            "completed": 1798502260776
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_4d70f46493074cc3b98f55ee363266ab",
+          "name": "read",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf1666c0001YBw1ndoNv6Eyts"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf1666c0001YBw1ndoNv6Eyts"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf1666c0001YBw1ndoNv6Eyts]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf1666c0001YBw1ndoNv6Eyts"
+            }
+          },
+          "time": {
+            "created": 1798502260760,
+            "ran": 1798502260763,
+            "completed": 1798502260783
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_6ac5b7c2e4e2427b8d933600b8f8ad4b",
+          "name": "read",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf1666c0001YBw1ndoNv6Eyts"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf1666c0001YBw1ndoNv6Eyts"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf1666c0001YBw1ndoNv6Eyts]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf1666c0001YBw1ndoNv6Eyts"
+            }
+          },
+          "time": {
+            "created": 1798502260763,
+            "ran": 1798502260764,
+            "completed": 1798502260782
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_5d0eb775a7a846e4b2729565c031d639",
+          "name": "read",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf1666c0001YBw1ndoNv6Eyts"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf1666c0001YBw1ndoNv6Eyts"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf1666c0001YBw1ndoNv6Eyts]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf1666c0001YBw1ndoNv6Eyts"
+            }
+          },
+          "time": {
+            "created": 1798502260766,
+            "ran": 1798502260769,
+            "completed": 1798502260785
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_43529e3ff79747b9a767a190c51209dd",
+          "name": "read",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf1666c0001YBw1ndoNv6Eyts"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf1666c0001YBw1ndoNv6Eyts"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf1666c0001YBw1ndoNv6Eyts]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf1666c0001YBw1ndoNv6Eyts"
+            }
+          },
+          "time": {
+            "created": 1798502260769,
+            "ran": 1798502260771,
+            "completed": 1798502260784
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_fb88fdaab4184ada941b35c677344c2a",
+          "name": "read",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf1666c0001YBw1ndoNv6Eyts"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf1666c0001YBw1ndoNv6Eyts"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf1666c0001YBw1ndoNv6Eyts]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf1666c0001YBw1ndoNv6Eyts"
+            }
+          },
+          "time": {
+            "created": 1798502260771,
+            "ran": 1798502260773,
+            "completed": 1798502260796
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_e39b2740f71d4b41a1ef87e3ba99c9b0",
+          "name": "grep",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf1666c0001YBw1ndoNv6Eyts"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf1666c0001YBw1ndoNv6Eyts"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf1666c0001YBw1ndoNv6Eyts]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf1666c0001YBw1ndoNv6Eyts"
+            }
+          },
+          "time": {
+            "created": 1798502260774,
+            "ran": 1798502260778,
+            "completed": 1798502260822
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "native": {
+        "responseId": "resp_ws_608c939bb3b34b4e9c2a4381a5efd337"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 3,
+        "output": 457,
+        "reasoning": 1684,
+        "cache": {
+          "read": 25444,
+          "write": 814
+        }
+      }
+    },
+    {
+      "id": "msg_2bf16a05f001tWXW4dp8tnL4os",
+      "time": {
+        "created": 1798502260834,
+        "firstToken": 1798502261501,
+        "streamed": 1798502287044,
+        "completed": 1798502287045
+      },
+      "type": "assistant",
+      "agent": "plan",
+      "model": {
+        "id": "gpt-6-luna",
+        "providerID": "opencode-go",
+        "variant": "high"
+      },
+      "credentialID": "cred_2ab5ecd5c001gkTutut1gQ0YQS",
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf16a05f001tWXW4dp8tnL4os"
+          },
+          "time": {
+            "created": 1798502261501,
+            "completed": 1798502265981
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf16a05f001tWXW4dp8tnL4os"
+          },
+          "time": {
+            "created": 1798502265983,
+            "completed": 1798502268667
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf16a05f001tWXW4dp8tnL4os]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf16a05f001tWXW4dp8tnL4os"
+          },
+          "time": {
+            "created": 1798502268671,
+            "completed": 1798502273282
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf16a05f001tWXW4dp8tnL4os"
+          },
+          "time": {
+            "created": 1798502273284,
+            "completed": 1798502275917
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf16a05f001tWXW4dp8tnL4os]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf16a05f001tWXW4dp8tnL4os"
+          },
+          "time": {
+            "created": 1798502275918,
+            "completed": 1798502279043
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf16a05f001tWXW4dp8tnL4os]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf16a05f001tWXW4dp8tnL4os"
+          },
+          "time": {
+            "created": 1798502279044,
+            "completed": 1798502280814
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf16a05f001tWXW4dp8tnL4os]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf16a05f001tWXW4dp8tnL4os"
+          },
+          "time": {
+            "created": 1798502280816,
+            "completed": 1798502281861
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf16a05f001tWXW4dp8tnL4os]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf16a05f001tWXW4dp8tnL4os"
+          },
+          "time": {
+            "created": 1798502281868,
+            "completed": 1798502283366
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf16a05f001tWXW4dp8tnL4os]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf16a05f001tWXW4dp8tnL4os"
+          },
+          "time": {
+            "created": 1798502283367,
+            "completed": 1798502284646
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf16a05f001tWXW4dp8tnL4os]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf16a05f001tWXW4dp8tnL4os"
+          },
+          "time": {
+            "created": 1798502284647,
+            "completed": 1798502285295
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf16a05f001tWXW4dp8tnL4os"
+          },
+          "time": {
+            "created": 1798502285297,
+            "completed": 1798502285567
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_dc9f2a89095945398573ed183b8f56ab",
+          "name": "read",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf16a05f001tWXW4dp8tnL4os"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf16a05f001tWXW4dp8tnL4os"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf16a05f001tWXW4dp8tnL4os]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf16a05f001tWXW4dp8tnL4os"
+            }
+          },
+          "time": {
+            "created": 1798502286964,
+            "ran": 1798502286969,
+            "completed": 1798502286983
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_37c0a2c112ba4a178acc87a14dda1902",
+          "name": "read",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf16a05f001tWXW4dp8tnL4os"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf16a05f001tWXW4dp8tnL4os"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf16a05f001tWXW4dp8tnL4os]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf16a05f001tWXW4dp8tnL4os"
+            }
+          },
+          "time": {
+            "created": 1798502286970,
+            "ran": 1798502286972,
+            "completed": 1798502286996
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_a0d225613ccd4ca69c5de94afb23bfba",
+          "name": "read",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf16a05f001tWXW4dp8tnL4os"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf16a05f001tWXW4dp8tnL4os"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf16a05f001tWXW4dp8tnL4os]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf16a05f001tWXW4dp8tnL4os"
+            }
+          },
+          "time": {
+            "created": 1798502286973,
+            "ran": 1798502286974,
+            "completed": 1798502286995
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_1c5bdc1668e3423289d18bb2c49b7206",
+          "name": "grep",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf16a05f001tWXW4dp8tnL4os"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf16a05f001tWXW4dp8tnL4os"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf16a05f001tWXW4dp8tnL4os]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf16a05f001tWXW4dp8tnL4os"
+            }
+          },
+          "time": {
+            "created": 1798502286975,
+            "ran": 1798502286978,
+            "completed": 1798502287017
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_ace6f6e536ea46f2a9954798a135e1cf",
+          "name": "read",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf16a05f001tWXW4dp8tnL4os"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf16a05f001tWXW4dp8tnL4os"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf16a05f001tWXW4dp8tnL4os]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf16a05f001tWXW4dp8tnL4os"
+            }
+          },
+          "time": {
+            "created": 1798502286979,
+            "ran": 1798502286981,
+            "completed": 1798502286997
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "native": {
+        "responseId": "resp_ws_1b3a42bfb3014e9692cafab870de43ce"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 3,
+        "output": 325,
+        "reasoning": 3474,
+        "cache": {
+          "read": 26258,
+          "write": 5197
+        }
+      }
+    },
+    {
+      "id": "msg_2bf1706cc001MqMUFfoxX8AEKY",
+      "time": {
+        "created": 1798502287055,
+        "firstToken": 1798502289186,
+        "streamed": 1798502412453,
+        "completed": 1798502412454
+      },
+      "type": "assistant",
+      "agent": "plan",
+      "model": {
+        "id": "gpt-6-luna",
+        "providerID": "opencode-go",
+        "variant": "high"
+      },
+      "credentialID": "cred_2ab5ecd5c001gkTutut1gQ0YQS",
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502289186,
+            "completed": 1798502292996
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502292997,
+            "completed": 1798502293886
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502293887,
+            "completed": 1798502295446
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502295447,
+            "completed": 1798502299301
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502299302,
+            "completed": 1798502304582
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502304584,
+            "completed": 1798502306764
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502306766,
+            "completed": 1798502311142
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502311144,
+            "completed": 1798502313724
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502313726,
+            "completed": 1798502317299
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502317300,
+            "completed": 1798502321872
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502321873,
+            "completed": 1798502324142
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502324143,
+            "completed": 1798502325424
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502325425,
+            "completed": 1798502326014
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502326016,
+            "completed": 1798502328240
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502328241,
+            "completed": 1798502332034
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502332035,
+            "completed": 1798502335833
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502335834,
+            "completed": 1798502340357
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502340359,
+            "completed": 1798502343452
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502343453,
+            "completed": 1798502344433
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502344434,
+            "completed": 1798502346846
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502346847,
+            "completed": 1798502347766
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502347768,
+            "completed": 1798502350307
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502350309,
+            "completed": 1798502353888
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502353889,
+            "completed": 1798502357211
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502357212,
+            "completed": 1798502361395
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502361396,
+            "completed": 1798502363864
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502363865,
+            "completed": 1798502367434
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502367436,
+            "completed": 1798502372117
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502372118,
+            "completed": 1798502374736
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502374737,
+            "completed": 1798502375707
+          }
+        },
+        {
+          "type": "text",
+          "text": "[redacted:text:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "text-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502375723,
+            "completed": 1798502378956
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502378960,
+            "completed": 1798502382481
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502382486,
+            "completed": 1798502386188
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502386189,
+            "completed": 1798502389090
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502389991,
+            "completed": 1798502391995
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502391996,
+            "completed": 1798502394969
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502394971,
+            "completed": 1798502397713
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502397715,
+            "completed": 1798502401937
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502401939,
+            "completed": 1798502405683
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502405684,
+            "completed": 1798502406573
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502406575,
+            "completed": 1798502408872
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf1706cc001MqMUFfoxX8AEKY]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502408873,
+            "completed": 1798502410146
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502410147,
+            "completed": 1798502411163
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "time": {
+            "created": 1798502411164,
+            "completed": 1798502411971
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_11a799ce973b4b4d8b52e3cb658efffc",
+          "name": "shell",
+          "executed": false,
+          "native": {
+            "redacted": "tool-native:msg_2bf1706cc001MqMUFfoxX8AEKY"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2bf1706cc001MqMUFfoxX8AEKY"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2bf1706cc001MqMUFfoxX8AEKY]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2bf1706cc001MqMUFfoxX8AEKY"
+            }
+          },
+          "time": {
+            "created": 1798502411973,
+            "ran": 1798502412129,
+            "completed": 1798502412409
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "native": {
+        "responseId": "resp_ws_79e1751bd075413e8ae3863e075cd106"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 3,
+        "output": 161,
+        "reasoning": 18304,
+        "cache": {
+          "read": 31455,
+          "write": 8048
+        }
+      }
+    },
+    {
+      "id": "msg_2bf166690001sQINMXS31EKZMR",
+      "metadata": {
+        "redacted": "message-metadata:msg_2bf166690001sQINMXS31EKZMR"
+      },
+      "time": {
+        "created": 1798502412459
+      },
+      "text": "[redacted:synthetic:msg_2bf166690001sQINMXS31EKZMR]",
+      "description": "[redacted:synthetic-description:msg_2bf166690001sQINMXS31EKZMR]",
+      "type": "synthetic"
+    },
+    {
+      "id": "msg_2bf18f0b1001UHHwMupD33Lm1H",
+      "time": {
+        "created": 1798502412469,
+        "firstToken": 1798502413447,
+        "streamed": 1798502461614,
+        "completed": 1798502461615
+      },
+      "type": "assistant",
+      "agent": "plan",
+      "model": {
+        "id": "gpt-6-luna",
+        "providerID": "opencode-go",
+        "variant": "high"
+      },
+      "credentialID": "cred_2ab5ecd5c001gkTutut1gQ0YQS",
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf18f0b1001UHHwMupD33Lm1H]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf18f0b1001UHHwMupD33Lm1H"
+          },
+          "time": {
+            "created": 1798502413447,
+            "completed": 1798502417652
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf18f0b1001UHHwMupD33Lm1H"
+          },
+          "time": {
+            "created": 1798502417654,
+            "completed": 1798502420386
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf18f0b1001UHHwMupD33Lm1H"
+          },
+          "time": {
+            "created": 1798502420388,
+            "completed": 1798502423943
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf18f0b1001UHHwMupD33Lm1H]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf18f0b1001UHHwMupD33Lm1H"
+          },
+          "time": {
+            "created": 1798502423945,
+            "completed": 1798502428280
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf18f0b1001UHHwMupD33Lm1H]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf18f0b1001UHHwMupD33Lm1H"
+          },
+          "time": {
+            "created": 1798502428322,
+            "completed": 1798502431292
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf18f0b1001UHHwMupD33Lm1H]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf18f0b1001UHHwMupD33Lm1H"
+          },
+          "time": {
+            "created": 1798502431294,
+            "completed": 1798502434532
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf18f0b1001UHHwMupD33Lm1H]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf18f0b1001UHHwMupD33Lm1H"
+          },
+          "time": {
+            "created": 1798502434533,
+            "completed": 1798502435284
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf18f0b1001UHHwMupD33Lm1H]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf18f0b1001UHHwMupD33Lm1H"
+          },
+          "time": {
+            "created": 1798502435285,
+            "completed": 1798502438983
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf18f0b1001UHHwMupD33Lm1H"
+          },
+          "time": {
+            "created": 1798502438985,
+            "completed": 1798502441375
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2bf18f0b1001UHHwMupD33Lm1H]",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf18f0b1001UHHwMupD33Lm1H"
+          },
+          "time": {
+            "created": 1798502441376,
+            "completed": 1798502445763
+          }
+        },
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_2bf18f0b1001UHHwMupD33Lm1H"
+          },
+          "time": {
+            "created": 1798502445766,
+            "completed": 1798502448846
+          }
+        },
+        {
+          "type": "text",
+          "text": "[redacted:text:msg_2bf18f0b1001UHHwMupD33Lm1H]",
+          "native": {
+            "redacted": "text-native:msg_2bf18f0b1001UHHwMupD33Lm1H"
+          }
+        }
+      ],
+      "finish": "stop",
+      "native": {
+        "responseId": "resp_ws_6329aa0593b54317ada83ac3c578cf1c"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 3,
+        "output": 1979,
+        "reasoning": 5178,
+        "cache": {
+          "read": 39503,
+          "write": 20285
+        }
+      }
+    },
+    {
+      "id": "msg_2bf19b0b4001CjBNDMLnvyBgU6",
+      "time": {
+        "created": 1798502461620
+      },
+      "type": "idle",
+      "outcome": "succeeded"
+    }
+  ]
+}

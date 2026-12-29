@@ -9,10 +9,13 @@
 | R1 | Realizar una segunda revisión después del refinamiento. | Para comprobar si se atendieron las observaciones de la primera revisión. |
 | R1 | Registrar los puntos pendientes de validación. | Para evitar perder su trazabilidad durante la implementación del servicio. |
 
+
 ## Salidas de la IA que rechacé
 
 | Reto | Qué propuso la IA | Por qué la rechacé | Cómo lo verifiqué |
 | --- | --- | --- | --- |
+| R4 | Considerar la migración V2 como duplicada en el PR. | La otra migración V2 pertenece a mi rama de entrega, no a la rama base del PR. | Comparé las migraciones de origin/main y HEAD mediante git ls-tree. |
+| R2 | Mantener el escaneo de secretos mediante stdin. | El análisis de cambios preparados conserva el contexto de los archivos y evita considerar líneas eliminadas. | Se comprobó la detección de un canario sintético mediante gitleaks git --staged. |
 
 ## Correcciones manuales al código
 
@@ -156,3 +159,79 @@ Resultados finales:
 
 La decisión técnica provisional sobre aprobaciones
 no positivas permanece documentada.
+
+### Publicación y controles de seguridad de R3
+
+La implementación y su corrección final quedaron
+versionadas y publicadas en la rama entrega/keiver31.
+
+El commit 59a057a contiene el cierre de la validación
+numérica y la aprobación definitiva de paridad.
+
+El pipeline de compilación y pruebas fue exitoso.
+
+El pipeline de detección de secretos reportó hallazgos
+en el historial compartido, incluyendo un commit
+ajeno a mi entrega.
+
+La validación limitada a mis seis commits anteriores
+terminó sin hallazgos, con código de salida 0.
+
+No modifiqué el historial de otros participantes ni
+desactivé los controles de seguridad.
+
+
+
+## R4 — Revisión del PR de auditoría
+
+### Decisiones
+
+- Utilicé OpenCode y el subagente parity-reviewer
+  para la revisión inicial del PR #1.
+- Utilicé GitHub Copilot para contrastar los hallazgos
+  y obtener una segunda opinión.
+- Decidí mantener la revisión como análisis estático,
+  sin ejecutar ni modificar el código del PR.
+
+### Validaciones humanas
+
+- Comprobé la concatenación de parámetros en SQL.
+- Confirmé el uso de DOUBLE PRECISION para los montos.
+- Confirmé la presencia de una prueba deshabilitada.
+- Comparé las migraciones de la rama base con las
+  de mi implementación.
+
+### Hallazgo de IA descartado
+
+Descarté la duplicidad de Flyway como defecto
+confirmado del PR, porque OpenCode tomó como
+referencia una migración existente en mi rama R3,
+pero no en la rama base del PR.
+
+### Decisión final
+
+REQUEST CHANGES.
+
+Los riesgos de seguridad, integridad de datos y
+cobertura insuficiente justifican solicitar cambios
+antes de fusionar el PR.
+
+### Cierre y limitaciones de R4
+
+La revisión del PR #1 se realizó mediante análisis
+estático, contrastando los hallazgos de OpenCode
+con GitHub Copilot.
+
+No se ejecutaron pruebas dinámicas del PR.
+No se verificó si las credenciales encontradas
+estaban activas ni se intentó utilizar sus valores.
+
+La recomendación de solicitar cambios se sustentó
+en evidencias del diff y comprobaciones humanas.
+
+La consulta inicial del PR mostró accidentalmente
+una revisión previa de otro participante. También
+se produjo una exposición incidental a títulos de
+commits ajenos durante consultas anteriores.
+Estos incidentes se reconocen como limitaciones
+de independencia del proceso.
