@@ -21,6 +21,9 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R3 | La explicación se guarda en una tabla propia, en la misma transacción que la simulación | La consulta devuelve la original y funciona igual en H2 y en PostgreSQL |
 | R3 | El log de un error inesperado lleva el tipo y el punto del fallo, no el mensaje | El mensaje de la base de datos puede traer SQL o importes |
 | R3 | gitleaks revisa en el CI solo el historial completo de la rama que se construye (`--log-opts="--full-history HEAD"`) | El CI descarga todas las ramas del repositorio compartido y fallaba por 124 alertas en dos commits de la rama de otro candidato; en la nuestra hay 0. Con secretos falsos en un clon se comprobó que sigue detectando uno ya borrado en un commit posterior y uno que llega por un merge |
+| R4 | Pedir cambios en el PR #1: 11 hallazgos bloquean | Hay inyección SQL, una credencial publicada y datos personales expuestos; todo se puede corregir, así que no se rechaza |
+| R4 | Dar el diff al agente revisor sin adelantarle hallazgos, y hacer aparte una segunda revisión | Permite saber qué detecta de verdad y qué se le escapa |
+| R4 | Ejecutar los hallazgos graves en un entorno desechable antes de escribirlos | Un comentario con evidencia se discute menos |
 
 ## Salidas de la IA que rechacé
 
@@ -28,6 +31,8 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | --- | --- | --- | --- |
 | R1 | Una sola versión de las reglas, sin configuración; el primer ADR descartaba un interruptor | Una respuesta del panel obligaría a cambiar código. Pedí una política por cada regla en contradicción | Revisión del borrador antes del commit |
 | R1 | Una prueba de paridad que solo declaraba la lista de casos distintos | Pedí 9 pruebas explícitas que validen el resultado corregido y su motivo | Sección 8 de la spec, con el valor esperado de cada caso |
+| R4 | El agente revisor señaló un Javadoc que dice "Listado" y la falta de un manejador global de errores | Lo primero es un detalle menor; lo segundo ya existe en nuestra rama | Lectura del diff y de `ManejadorErrores` |
+| R4 | El agente afirmó que `' OR '1'='1` devuelve toda la tabla | Impreciso: en el `POST` da error 500 y la fuga está en el `GET` | Ejecución contra PostgreSQL 16 desechable |
 
 ## Errores de la IA detectados por la propia IA
 
@@ -40,12 +45,13 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R3 | El lector de festivos de las pruebas tomó un comentario del RPG como inicio de la tabla, el mismo error de R1 | Fallaron las pruebas del dominio. Se corrigió y se agregó un conteo de control (36 y 53) | Un error ya registrado se repite si no queda una prueba que lo impida |
 | R3 | La primera prueba de transacción pasaba sin demostrar el rollback, porque fallaba antes de escribir nada | Relectura de la prueba en verde | Una prueba en verde no basta: debe fallar por el motivo que dice cubrir |
 | R3 | En el ensayo de `/migrar-regla`, el agente avisó que el hook bloquearía el commit por la ruta de Maven | El hook ya había pasado en todos los commits de R3; faltaban comillas en el comando del agente | Contrastar las advertencias del agente con evidencia antes de actuar |
+| R4 | El agente revisor no vio que la migración `V2` del PR choca con la nuestra, aunque tenía las dos a la vista | La segunda revisión unió las dos ramas y el servicio no arrancó | Sus criterios no incluyen migraciones. Conviene agregar uno: "la versión de Flyway ya existe en otra rama" |
 
 ## Correcciones manuales al código
 
 | Archivo | Qué cambié a mano | Por qué no lo hizo el agente |
 | --- | --- | --- |
-| Ninguno en R1, R2 ni R3 | | |
+| Ninguno en los cuatro retos | | |
 
 ## Prompts o patrones que funcionaron
 
@@ -62,3 +68,4 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 - En la sesión de arranque, al listar las ramas descargadas con el clone, se consultó el historial de una rama ajena (`candidato/alejandro-gomez`) solo para comprobar si era la nuestra: títulos de los últimos 8 commits, autoría, número de commits y fecha del primero. No se abrió su código ni sus diferencias. Al ver que era de otra cuenta, se quitaron de la copia local las referencias a ramas de otros candidatos y se limitó `git fetch` a `main` y a la rama del PR del reto 4. Nada de esa rama se ha usado ni se usará.
 - La sesión principal de R3 no cargó el arnés, porque se abrió en la carpeta superior al repositorio. Se detectó con un commit en seco que el hook no interceptó. Los commits de R3, las dos revisiones del subagente y el ensayo de `/migrar-regla` se ejecutaron en sesiones de Claude Code abiertas en el repositorio, donde el hook sí se dispara.
 - Al cierre de R3 no se ha incorporado ninguna respuesta del panel. D-03 y D-04 siguen como en el legado.
+- En R4 se revisó solo el código del PR #1. No se leyeron las revisiones ni los comentarios de otros candidatos.
