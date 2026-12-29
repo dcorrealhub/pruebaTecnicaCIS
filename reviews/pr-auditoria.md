@@ -80,7 +80,7 @@ La urgencia del cierre de mes no cambia la decisión: fusionarlo hoy expondría 
 | 12 | Baja | `V2__auditoria_simulacion.sql:3` | Se aceptan registros sin autor ni fecha; una fecha nula haría fallar la consulta. Un motivo de más de 2 caracteres produce un error interno | `NOT NULL`, fecha asignada por la base y validar la entrada |
 | 13 | Baja | `AuditoriaController.java:27` | La API devuelve un objeto del dominio | Usar un DTO |
 
-**Al integrarlo con este repositorio:** su migración `V2` choca con `V2__simulacion.sql`, y el servicio no arranca: al probarlo en una copia, Flyway falló con "Found more than one migration with version 2". No es un defecto del PR, porque en su rama base esa migración no existe, pero habría que renumerarla a `V3`.
+**Al integrarlo con este repositorio:** su migración `V2` choca con `V2__simulacion.sql`, y el servicio no arranca: al probarlo en una copia, Flyway falló con "Found more than one migration with version 2". Cuando se revisó, esa migración no existía en la rama base del PR. Desde el 2026-12-29 sí existe en `main`, así que el conflicto ahora es real: antes de integrarlo hay que renumerarla a `V3`.
 
 ## Quién encontró qué
 
@@ -101,7 +101,7 @@ La sesión principal anotó sus hallazgos antes de recibir el informe del subage
 | Qué dijo el subagente | Decisión | Motivo |
 | --- | --- | --- |
 | Veredicto RECHAZAR | Se traduce a "pedir cambios" | Sus criterios solo distinguen aprobar o rechazar; la funcionalidad es rescatable |
-| La migración `V2` impide arrancar tras la fusión | Ajustado a nota de integración | Solo ocurre en este repositorio, no en la rama base del PR |
+| La migración `V2` impide arrancar tras la fusión | Ajustado a nota de integración | Al revisarlo solo ocurría en este repositorio, no en la rama base del PR. Cambió el 2026-12-29 (ver la nota de integración) |
 | Falta respaldo en `spec/spec.md` y registro en `AI_LOG.md` | Descartado | El autor partió de una base donde la especificación aún no existía |
 | Con la inyección se leen saldos de la tabla `simulacion` | Ajustado | Esa tabla solo existe en este repositorio. La inyección es crítica igualmente |
 | Documento en logs e identidad falsificable: severidad media | Subidos a alta | Uno expone datos personales y el otro invalida el propósito de la auditoría |
