@@ -24,6 +24,7 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R3 | Las contraseñas de demostración son obligatorias y no tienen valor por defecto | Sin ellas el servicio no arranca, en lugar de quedar abierto con una clave conocida |
 | R3 | Los objetos con importes no los incluyen en su texto, y los errores inesperados registran solo el tipo | Evita que saldos y montos lleguen a los logs |
 | R4 | Recomendar el rechazo del PR de auditoría, en lugar de parchearlo | Permite borrar la auditoría sin credenciales, publica una contraseña y no audita simulaciones. Detalle en `reviews/pr-auditoria.md` |
+| R4 | Publicar la revisión como *Comment* (textos y publicación autorizados por el candidato) | El PR está cerrado y GitHub no ofrece *Request changes*. La decisión de rechazar consta en el cierre y en el entregable |
 
 ## Salidas de la IA que rechacé
 

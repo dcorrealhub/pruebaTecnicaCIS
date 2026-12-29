@@ -4,7 +4,10 @@
 | --- | --- |
 | Rama y commit | `feature/auditoria-simulaciones`, `f821967`, hacia `main` |
 | Alcance | 7 archivos, 194 líneas agregadas |
-| **Decisión** | **Rechazar.** En GitHub: *Request changes* |
+| **Decisión** | **Rechazar** |
+| Revisión en GitHub | [Publicada](https://github.com/dcorrealhub/pruebaTecnicaCIS/pull/1#pullrequestreview-6548969076): 13 comentarios sobre las líneas y un cierre, de tipo *Comment* |
+
+GitHub no ofrece *Request changes* en este PR porque está cerrado sin fusionar desde el 29 de diciembre de 2026. Con el PR abierto, ese habría sido el tipo de revisión.
 
 ## Por qué se rechaza
 
@@ -73,7 +76,7 @@ Se fusionaron ambas ramas en una copia temporal. No son defectos del autor, que 
 - Vio que la prueba "contra la base de dev" implica que esta `V2` puede estar ya aplicada en esa base.
 - **gitleaks no detecta la contraseña del PR.** Un CI en verde no demuestra que no haya secretos; hace falta leer los archivos de configuración.
 
-**Candidato:** _pendiente de completar con sus propias observaciones._
+**Candidato:** no agregó hallazgos a los anteriores. Autorizó la publicación de la revisión en el PR.
 
 ## Qué se descartó o ajustó del subagente
 
@@ -88,4 +91,4 @@ Se fusionaron ambas ramas en una copia temporal. No son defectos del autor, que 
 
 - El PR se compiló y ejecutó en una copia temporal, con PostgreSQL 16 local y datos sintéticos. Su suite pasa: 3 pruebas, 1 omitida.
 - No se modificó la rama del PR, no se usó el perfil `dev` ni hubo conexión a su servidor. No se comprobó si la contraseña sigue vigente.
-- El PR ya tenía comentarios de otras personas. No se leyeron, para mantener independiente esta revisión.
+- El PR ya tenía comentarios de otras personas. Los hallazgos y los textos se escribieron sin leerlos. Al publicar, la página de GitHub mostró algunos; no se cambió nada por ello.
