@@ -52,4 +52,10 @@ class ArquitecturaTest {
     void elDominioNoConsultaElReloj() throws IOException {
         assertThat(lineas("domain", "\\.now\\(|currentTimeMillis|UUID\\.randomUUID")).isEmpty();
     }
+
+    @Test
+    void comandosYConsultasNoCompartenPuertosNiHandlers() throws IOException {
+        assertThat(lineas("application/command", "ConsultaSimulaciones|application\\.query")).isEmpty();
+        assertThat(lineas("application/query", "RegistroSimulaciones|SimuladorRetiro|application\\.command")).isEmpty();
+    }
 }
