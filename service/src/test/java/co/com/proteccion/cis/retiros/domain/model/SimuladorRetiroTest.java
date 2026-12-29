@@ -66,7 +66,7 @@ class SimuladorRetiroTest {
         "5.00,5",   // 4,50 sube
         "4.99,4",   // 4,491 baja
         "15.00,14", // 13,50 sube
-        "0.55,0"    // 0,495 baja a cero
+        "0.55,0"    // 0,495 baja a cero: caso borde P5
     })
     @DisplayName("RN-04 y RN-06: el máximo es el 90 % del neto con HALF_UP")
     void redondeoDelMaximo(String saldo, String maximo) {
@@ -92,6 +92,14 @@ class SimuladorRetiroTest {
     void educacionSinAntiguedad() {
         assertResultado(simular("2025-09-24", "2025-09-23", "ED", "1000", "0", "500", "400"),
                 CodigoResultado.A00, "400");
+    }
+
+    @Test
+    @DisplayName("Caso borde P4: una afiliación posterior a la radicación solo se rechaza en vivienda")
+    void afiliacionPosteriorALaRadicacion() {
+        assertResultado(simular("2025-09-24", "2030-01-01", "ED", "1000", "0", "500", "400"),
+                CodigoResultado.A00, "400");
+        assertRechazo(simular("2025-09-24", "2030-01-01", "VI", "1000", "0", "0", "400"), CodigoResultado.R02);
     }
 
     @ParameterizedTest

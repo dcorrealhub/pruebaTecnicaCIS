@@ -208,6 +208,9 @@ Los casos dorados no cubren estas situaciones, así que necesitan pruebas unitar
 | Máximo terminado exactamente en ,50 | Sube al peso siguiente |
 | Monto solicitado igual al tope | A00 |
 | `ED` con matrícula 0 | A01 con monto 0, como en el legado (ver P1) |
+| `ED` con afiliación posterior a la radicación | Continúa la evaluación, como en el legado (ver P4) |
+| Neto tan pequeño que el máximo redondea a 0, por ejemplo 0,55 | A01 con monto 0, como en el legado (ver P5) |
+| JSON con un campo repetido, texto sobrante o una fecha que no es texto ISO | 400 |
 | Radicación el 2026-12-31 | Valoración el 2027-01-04 |
 | Radicación el 2027-12-31 | 422: no hay festivos de 2028 |
 
@@ -308,3 +311,5 @@ La prueba de paridad se ejecuta dentro de `mvn verify`, para que también protej
 | P1 | ¿Una solicitud `ED` con matrícula 0 debe aprobarse por 0 o rechazarse? | Se conserva el legado: A01 con monto 0 |
 | P2 | ¿Quién mantiene el calendario de festivos después de 2027? | El servicio responde 422 y no calcula una fecha dudosa |
 | P3 | ¿Jurídica ya emitió concepto sobre calamidad doméstica? | `CA` se rechaza con R01 |
+| P4 | ¿Una afiliación posterior a la radicación debe rechazarse? ¿Con qué código? | Se conserva el legado: en `VI` da R02 por antigüedad y en `ED` no se valida |
+| P5 | Si el saldo neto es de centavos y el máximo redondea a 0, ¿debe aprobarse por 0 o rechazarse con R03? | Se conserva el legado: A01 con monto 0 |

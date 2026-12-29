@@ -137,6 +137,9 @@ class SimulacionesApiTest {
         "fechaRadicacion | \"2025-02-30\"",
         "fechaRadicacion | \"24/09/2025\"",
         "fechaRadicacion | 20000",
+        "fechaRadicacion | [2025,9,24]",
+        "fechaRadicacion | \"\"",
+        "fechaAfiliacion | [2009,3,28]",
         "fechaRadicacion | \"+999999999-12-31\"",
         "fechaAfiliacion | \"0000-01-01\""
     })
@@ -150,6 +153,18 @@ class SimulacionesApiTest {
     @DisplayName("Un cuerpo que no es una solicitud responde 400")
     void cuerpoInvalido(String cuerpo) throws Exception {
         esperarError400(crear(cuerpo));
+    }
+
+    @Test
+    @DisplayName("Un campo repetido o texto después del JSON responde 400 y no guarda nada")
+    void jsonAmbiguo() throws Exception {
+        long antes = contar();
+
+        esperarError400(crear(C001.replaceFirst("\\{", "{\"montoSolicitado\": 1, ")));
+        esperarError400(crear(C001 + " sobrante"));
+        esperarError400(crear(C001 + C001));
+
+        assertThat(contar()).isEqualTo(antes);
     }
 
     @Test

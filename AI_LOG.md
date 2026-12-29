@@ -26,6 +26,8 @@ Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y 
 | R3 | El límite de tasa queda para el gateway | Hallazgo bajo del subagente, aceptado como pendiente de despliegue |
 | R4 | Pedir cambios en el PR de auditoría, no rechazarlo | La necesidad es válida y los problemas se pueden corregir. Lo que más me preocupa es que se puedan modificar datos desde una consulta SQL y la contraseña expuesta |
 | R4 | El job de secretos analiza solo el historial de la rama que se construye (`--log-opts=HEAD`) | Propuesta de la IA que aprobé: en el repositorio compartido fallaba por 124 hallazgos de la rama de otra persona. En un clon con todas las ramas, el comando corregido pasa y sigue detectando un secreto ficticio agregado a la rama |
+| R3 | Un JSON con un campo repetido, texto sobrante o una fecha en forma de arreglo responde 400 | Fallas que la IA encontró al probar el servicio real en una revisión final: la primera daba 500 y las otras dos se aceptaban. Las pruebas nuevas fallaban antes de corregir |
+| R3 | La afiliación posterior a la radicación y el saldo neto de centavos quedan como preguntas P4 y P5 | Ni el documento ni la especificación los resuelven. Se conserva el comportamiento del legado hasta que el negocio decida |
 
 Las decisiones de R2 las propuso la IA y yo las aprobé antes de cada commit.
 
@@ -40,7 +42,7 @@ Las decisiones de R2 las propuso la IA y yo las aprobé antes de cada commit.
 
 | Archivo | Qué cambié a mano | Por qué no lo hizo el agente |
 | --- | --- | --- |
-| | | |
+| Ninguno | No hubo correcciones manuales: todo el código salió de Claude Code | No aplica |
 
 ## Prompts o patrones que funcionaron
 
