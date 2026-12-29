@@ -1,15 +1,39 @@
 spring:
   application:
     name: retiros-parciales
+  config:
+    # Valores locales sin versionar; las variables de entorno tienen prioridad.
+    import: optional:file:../.env[.properties]
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/retiros}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
   flyway:
     enabled: true
+  jackson:
+    generator:
+      write-bigdecimal-as-plain: true
+    mapper:
+      allow-coercion-of-scalars: false
 
 server:
   port: 8080
+
+# Usuarios de demostración. En producción los reemplaza el proveedor de identidad corporativo.
+seguridad:
+  usuarios:
+    - nombre: afiliado
+      perfil: AFILIADO
+      contrasena: ${DEMO_AFILIADO_PASSWORD}
+    - nombre: afiliado2
+      perfil: AFILIADO
+      contrasena: ${DEMO_AFILIADO2_PASSWORD}
+    - nombre: asesor
+      perfil: ASESOR
+      contrasena: ${DEMO_ASESOR_PASSWORD}
+    - nombre: auditor
+      perfil: AUDITOR
+      contrasena: ${DEMO_AUDITOR_PASSWORD}
 
 management:
   endpoints:

@@ -56,6 +56,27 @@ class ArquitecturaTest {
             .allowEmptyShould(true);
 
     @ArchTest
+    static final ArchRule consultasNoEscriben = noClasses()
+            .that().resideInAPackage(BASE + "application.query..")
+            .should().dependOnClassesThat().haveFullyQualifiedName(BASE + "domain.port.RegistroSimulaciones");
+
+    @ArchTest
+    static final ArchRule comandosNoUsanElPuertoDeLectura = noClasses()
+            .that().resideInAPackage(BASE + "application.command..")
+            .should().dependOnClassesThat().haveFullyQualifiedName(BASE + "domain.port.ConsultaSimulaciones");
+
+    @ArchTest
+    static final ArchRule permisosSoloDependenDelJdk = classes()
+            .that().resideInAPackage(BASE + "application.seguridad..")
+            .should().onlyDependOnClassesThat().resideInAnyPackage("java..", BASE + "application.seguridad..");
+
+    @ArchTest
+    static final ArchRule seguridadHttpNoUsaOtrosAdaptadores = noClasses()
+            .that().resideInAPackage(BASE + "infrastructure.seguridad..")
+            .should().dependOnClassesThat().resideInAnyPackage(
+                    BASE + "domain..", BASE + "infrastructure.web..", BASE + "infrastructure.persistence..");
+
+    @ArchTest
     static final ArchRule webNoUsaPersistencia = noClasses()
             .that().resideInAPackage(BASE + "infrastructure.web..")
             .should().dependOnClassesThat().resideInAPackage(BASE + "infrastructure.persistence..")

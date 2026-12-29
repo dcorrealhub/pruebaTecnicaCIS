@@ -5,3 +5,9 @@ spring:
     password: ""
   flyway:
     enabled: true
+
+# Valores aleatorios: ninguna prueba necesita una contraseña escrita en el repositorio.
+DEMO_AFILIADO_PASSWORD: ${random.uuid}
+DEMO_AFILIADO2_PASSWORD: ${random.uuid}
+DEMO_ASESOR_PASSWORD: ${random.uuid}
+DEMO_AUDITOR_PASSWORD: ${random.uuid}
