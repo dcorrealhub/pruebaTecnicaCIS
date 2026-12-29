@@ -1,5 +1,51 @@
 # AI_LOG — bitácora de trabajo con IA
 
+## Diagnóstico final de CI — Detección de secretos
+
+Después de publicar los entregables R1 a R4 en la rama
+`entrega/keiver31`, el control de detección de secretos
+de GitHub Actions continuó reportando fallos.
+
+Para determinar si correspondían a mis cambios,
+ejecuté:
+
+gitleaks git . --log-opts="origin/main..HEAD" --config .gitleaks.toml --redact --verbose
+
+Resultado:
+
+| Validación | Resultado |
+| --- | --- |
+| Commits propios analizados | 8 |
+| Información escaneada | 2,03 MB |
+| Hallazgos | 0 |
+| Código de salida | 0 |
+
+La revisión de la ejecución 52419856442 de GitHub
+Actions mostró hallazgos asociados al commit
+histórico 6554d619, fuera del rango de commits
+de mi entrega.
+
+Verifiqué mediante git rev-list que dicho commit
+no pertenece a los ocho commits analizados.
+
+### Decisión
+
+No modificar el historial compartido, eliminar
+archivos ajenos ni desactivar los controles de
+seguridad para conseguir un pipeline en verde.
+
+Los commits de mi entrega pasan el escaneo local
+de secretos dentro del alcance indicado.
+
+El control remoto presenta hallazgos históricos
+cuya gestión corresponde al responsable del
+repositorio.
+
+Se deja esta evidencia para conocimiento del
+líder técnico.
+
+
+
 ## Decisiones clave
 
 | Reto | Decisión | Por qué |
