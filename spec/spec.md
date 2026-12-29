@@ -87,7 +87,7 @@ RN-08/09 fecha de valoración
 | `fechaAfiliacion` | `SOFECAFI` | fecha ISO | Obligatoria, no posterior a la radicación |
 | `saldoDisponible` | `SOSALDO` 15P2 | decimal | Obligatorio, `>= 0`, máx. 13 enteros y 2 decimales |
 | `valorEmbargos` | `SOEMBARG` 15P2 | decimal | Obligatorio, `>= 0`, máx. 13 enteros y 2 decimales |
-| `valorMatricula` | `SOMATRIC` 13P0 | entero | `>= 0`, máx. 13 dígitos. Obligatorio si el motivo es `ED`; en los demás se asume 0 |
+| `valorMatricula` | `SOMATRIC` 13P0 | entero | `>= 0`, máx. 13 dígitos. Obligatorio si el motivo es `ED`; en los demás es opcional, no influye en el resultado y, si falta, se guarda 0 |
 | `montoSolicitado` | `SOMONSOL` 13P0 | entero | Obligatorio, máx. 13 dígitos. **Cero y negativos se aceptan**: los resuelve RN-01 |
 
 **Entrada inválida no es rechazo de negocio.** Un dato ausente o mal formado responde 400 y no se guarda. Un motivo desconocido o un monto en cero son solicitudes bien formadas: se procesan y devuelven R01 o R04, como en el legado.

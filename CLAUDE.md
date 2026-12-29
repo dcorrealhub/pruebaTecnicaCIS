@@ -64,6 +64,8 @@ infrastructure  →  application  →  domain
 | `application.command` | Caso de uso que simula y guarda | Usar puertos de lectura |
 | `application.query` | Caso de uso que consulta por id | Escribir o recalcular |
 | `infrastructure.persistence` | JDBC y migraciones Flyway | Reglas de negocio |
+| `infrastructure.calendario` | Festivos leídos de `resources/calendario/*.csv` | Reglas de negocio |
+| `infrastructure.config` | Ensamblaje de los casos de uso y políticas `retiros.reglas.*` | Reglas de negocio |
 | `infrastructure.web` | Controladores, DTO y errores | Reglas de negocio; exponer clases del dominio como JSON |
 
 - **CQRS:** `POST` pasa solo por `command` y `GET` solo por `query`, con handlers y puertos separados.
@@ -96,6 +98,7 @@ cp .env.example .env                 # una vez; ajustar valores locales
 docker compose up -d                 # PostgreSQL
 cd service && mvn -B test            # pruebas (H2, no necesita Docker)
 cd service && mvn -B verify          # lo mismo que ejecuta el CI, con cobertura
+set -a; . ../.env; set +a; mvn spring-boot:run   # servicio en :8080, desde service/
 ```
 
 ## Arnés
@@ -113,7 +116,7 @@ cd service && mvn -B verify          # lo mismo que ejecuta el CI, con cobertura
 
 ## Seguridad
 
-- Ninguna credencial en código, pruebas, logs ni commits. Solo variables de entorno; `.env` no se versiona ni se lee.
+- Ninguna credencial en código, pruebas, logs ni commits. Solo variables de entorno; `.env` no se versiona ni se muestra; solo se carga para arrancar el servicio.
 - Solo los datos sintéticos de este repositorio. Nada de otros proyectos, empresas o personas.
 - SQL siempre con parámetros; nunca concatenado.
 - Los errores HTTP no muestran trazas, SQL ni rutas internas.
