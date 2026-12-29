@@ -117,7 +117,9 @@ class SimulacionesApiTest {
         "fechaAfiliacion, '\"2026-05-01\"'",
         "motivo, '\"\"'", "motivo, '\"VIV\"'", "motivo, '\"\\u0000\"'",
         "saldoDisponible, -0.01", "saldoDisponible, 1.234", "saldoDisponible, 10000000000000",
-        "saldoDisponible, 1E+400", "saldoDisponible, '\"1000\"'",
+        "saldoDisponible, 1E+400",
+        "saldoDisponible, 1E+2147483647", "valorEmbargos, 9E+2147483647", "montoSolicitado, 1E+2147483647",
+        "valorMatricula, 1E+2147483647", "saldoDisponible, 1E-2147483647", "saldoDisponible, '\"1000\"'",
         "valorEmbargos, -1", "valorMatricula, -1", "valorMatricula, 1.5", "montoSolicitado, 1.5",
         "montoSolicitado, 10000000000000", "montoSolicitado, '\"abc\"'"})
     void laEntradaInvalidaNombraElCampoYNoSeGuarda(String campo, String valor) throws Exception {

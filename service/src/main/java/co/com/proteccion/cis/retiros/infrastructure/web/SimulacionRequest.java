@@ -5,7 +5,6 @@ import co.com.proteccion.cis.retiros.domain.model.SolicitudRetiro;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.OptBoolean;
 import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -34,20 +33,20 @@ public record SimulacionRequest(
 
         @NotNull(message = OBLIGATORIO)
         @DecimalMin(value = "0", message = NO_NEGATIVO)
-        @Digits(integer = 13, fraction = 2, message = DECIMAL)
+        @Importe(decimales = 2, message = DECIMAL)
         BigDecimal saldoDisponible,
 
         @NotNull(message = OBLIGATORIO)
         @DecimalMin(value = "0", message = NO_NEGATIVO)
-        @Digits(integer = 13, fraction = 2, message = DECIMAL)
+        @Importe(decimales = 2, message = DECIMAL)
         BigDecimal valorEmbargos,
 
         @DecimalMin(value = "0", message = NO_NEGATIVO)
-        @Digits(integer = 13, fraction = 0, message = ENTERO)
+        @Importe(decimales = 0, message = ENTERO)
         BigDecimal valorMatricula,
 
         @NotNull(message = OBLIGATORIO)
-        @Digits(integer = 13, fraction = 0, message = ENTERO)
+        @Importe(decimales = 0, message = ENTERO)
         BigDecimal montoSolicitado) {
 
     static final String OBLIGATORIO = "es obligatorio";
