@@ -17,8 +17,12 @@ jobs:
           fetch-depth: 0
       - name: gitleaks
         run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse --is-shallow-repository)" = false
+          echo "Historial evaluado: $GITHUB_SHA ($(git rev-list --count HEAD) commits)"
           docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest \
-            detect --source=/repo --redact -v
+            detect --source=/repo --log-opts="--full-history -m HEAD" --redact -v
 
   build-test:
     name: Build y pruebas

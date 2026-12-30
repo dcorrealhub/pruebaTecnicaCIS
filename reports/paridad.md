@@ -44,3 +44,30 @@ El candidato aceptó el resultado local y autorizó publicar la rama independien
 
 El SHA-256 posterior coincidió con el previo. Revisión independiente de PROMPT-009
 SIN BLOQUEANTES con observación media de trazabilidad incorporada a este informe y al índice.
+
+## PROMPT-010.2 y PROMPT-010.3 · Validación remota de la rama independiente
+
+El push de feature/especificacion-retiros publicó 9e04abb (dominio), 66b10cd (comando,
+consulta y REST), 1d59239 (paridad y CI) y e89b5d2 (auditoría). El candidato aceptó
+el resultado funcional de [52664217982](https://github.com/dcorrealhub/pruebaTecnicaCIS/actions/runs/52664217982)
+sobre e89b5d2249af0def7a292db5e4a0023935c47835. Java 21, PostgreSQL 16.16 obligatorio,
+Maven verify exitoso en 22,077 s, 39 pruebas exitosas y 200/200 en código, monto, fecha
+y registro completo. Cero fallos, errores, diferencias u omisiones. Descarga verificada
+de Surefire (5 TXT y 5 XML) y JaCoCo (96/100 líneas y 54/56 ramas).
+
+La ejecución falló en Gitleaks, salida 1. Checkout v4 con fetch-depth 0 obtuvo todas las
+ramas y etiquetas. Se identificó Gitleaks 8.30.1 por el digest de la imagen del trabajo.
+En laboratorio detect ejecutó git log con --full-history --all por defecto. El registro
+remoto informó 161 commits y 124 detecciones frente a 11 commits alcanzables desde e89b5d2.
+Los tres SHA distintos observados (28fb6ac, 8bb54c0 y 6554d61) quedaron fuera de git rev-list
+de la entrega. Las líneas de commit sumaron 125 referencias para 124 detecciones informadas.
+La procedencia individual y la naturaleza de cada coincidencia quedan sin certificar.
+
+El candidato autorizó en PROMPT-010.3 conservar profundidad cero y evaluar exclusivamente
+el SHA de cada evento y todos sus ancestros. CI comprueba HEAD contra GITHUB_SHA y rechaza
+clones superficiales. --log-opts="--full-history -m HEAD" incluye diferencias de merges
+contra cada padre. Se conservan reglas, sesiones, redacción y fallo ante hallazgos.
+En el HEAD inicial Docker examinó 11 commits sin detecciones, incluidos base y R0–R3.
+En un repositorio efímero sin red detectó un marcador sintético retirado del segundo commit
+de una sesión ficticia (dos commits examinados, una detección, salida 1).
+Nueva CI pendiente al preparar esta corrección. Integración con main fuera de alcance.
