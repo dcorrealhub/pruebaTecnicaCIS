@@ -33,10 +33,50 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+      - name: Preparar PostgreSQL 16 efímero
+        run: |
+          export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          echo "DB_PASSWORD=$POSTGRES_PASSWORD" >> "$GITHUB_ENV"
+          docker run -d --name paridad -e POSTGRES_PASSWORD -e POSTGRES_DB=paridad \
+            -p 127.0.0.1:5432:5432 --health-cmd="pg_isready -h 127.0.0.1 -U postgres -d paridad" \
+            --health-interval=2s --health-timeout=3s --health-retries=20 postgres:16
+          timeout 60 bash -c 'until [ "$(docker inspect -f "{{.State.Health.Status}}" paridad)" = healthy ]; do sleep 2; done'
       - name: Verificar
+        env:
+          REQUIRE_POSTGRES: "true"
+          DB_URL: jdbc:postgresql://127.0.0.1:5432/paridad
+          DB_USER: postgres
         run: mvn -B verify
-      - name: Publicar cobertura
+      - name: Validar artefactos antes de publicar
         if: always()
+        id: revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, pathlib, xml.etree.ElementTree as ET
+          for path in pathlib.Path("target/surefire-reports").glob("TEST-*.xml"):
+              tree = ET.parse(path)
+              for node in tree.findall("properties"):
+                  tree.getroot().remove(node)
+              tree.write(path, encoding="utf-8")
+          key = os.environ["DB_PASSWORD"].encode()
+          for folder in ("target/surefire-reports", "target/site/jacoco"):
+              for path in pathlib.Path(folder).rglob("*"):
+                  if path.is_file() and key in path.read_bytes():
+                      raise SystemExit("Publicación bloqueada por dato sensible")
+          PY
+      - name: Publicar evidencia de pruebas
+        if: always() && steps.revision.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire
+          path: |
+            service/target/surefire-reports/*.txt
+            service/target/surefire-reports/TEST-*.xml
+      - name: Publicar cobertura
+        if: always() && steps.revision.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: jacoco
