@@ -1,0 +1,13 @@
+#!/bin/sh
+
+if ! env_paths=$(git ls-files --cached -- ':(icase,glob)**/.env'); then
+    echo 'R2: no se pudo verificar el índice. Commit bloqueado.' >&2
+    exit 2
+fi
+
+if [ -n "$env_paths" ]; then
+    echo 'R2: commit bloqueado porque el índice contiene .env. Retíralo del índice y conserva las credenciales localmente.' >&2
+    exit 1
+fi
+
+exit 0
