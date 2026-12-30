@@ -2,7 +2,7 @@
 
 > Prueba técnica CIS · Modernización de RETCES01 · Registro de decisiones, intervenciones y evidencias.
 
-**Estado:** R0, R1 y R2 completados. R3 pendiente de inicio.
+**Estado:** R0, R1 y R2 completados. R3 aceptado localmente, pendiente de CI.
 **Última actualización registrada:** 29 de diciembre de 2026.
 **Herramienta:** OpenAI Codex (uso autorizado según lo informado por el candidato).
 
@@ -268,7 +268,74 @@ Claude Code queda con validación documental y la ejecución integral correspond
 
 ### R3 — Construcción y paridad
 
-Pendiente de iniciar.
+#### PROMPT-007 y solicitud de implementación
+
+El candidato informó la sustitución autorizada de Claude Code por Codex. Solicitó primero
+planificación y después implementar el plan. Codex aplicó las entradas de catálogo
+`$modernizar` y `$rpg-a-java`, el procedimiento compartido de RPG y el flujo de
+docs/arnes-r2.md. La revisión inicial independiente pidió aclarar orden de validación,
+topes ED y fila pendiente. Se incorporaron al diseño. En la implementación se asumió
+el contrato por clave propuesto, HTTP 200 para R99 del comando y 404 en consulta,
+precarga externa y reversión ante fallos técnicos. La política de extremos es provisional.
+Las tres preguntas de §9 siguen abiertas. Sin consulta al panel.
+
+Codex generó en service/ dominio Java 21, comando y consulta, adaptadores JDBC y REST,
+V2 y pruebas JUnit. El workflow prepara PostgreSQL efímero y conserva Gitleaks y JaCoCo.
+Se eligió una credencial aleatoria en el proceso de CI para evitar secretos permanentes.
+La sesión usó PostgreSQL 16 temporal aislado de retiros-db. Se omitió la repetición
+del cálculo R1. No constan correcciones manuales del candidato en este cambio.
+
+Desde service/, `mvn -B verify` dio BUILD SUCCESS en PostgreSQL 16.16 con 35 pruebas
+y 200 coincidencias completas. Tras añadir la prueba de fallo técnico y consultar el
+motor por metadatos JDBC, la segunda ejecución dio BUILD SUCCESS con 36 pruebas,
+0 fallos, errores u omitidos, 200/200 en código, monto, fecha y registro. JaCoCo midió
+96/100 líneas y 54/56 ramas. Ver reports/paridad.md y sessions/R3-indice.md.
+
+El revisor independiente devolvió PENDIENTE. Señaló dos hallazgos medios, entrada de
+controles en la clave y cobertura del límite transaccional. La versión de 36 pruebas
+estaba en ejecución al delegar. Al recibir la evidencia emitió SIN BLOQUEANTES y mantuvo los hallazgos.
+
+El candidato autorizó las dos correcciones, repetir verify y revisión independiente.
+Codex rechazó controles Unicode en la clave de ambos endpoints y añadió casos NUL, TAB y DEL.
+Reemplazó la transacción de prueba externa por una llamada al comando con escritura JDBC real,
+observación de aislamiento desde otra conexión, fallo sintético y comprobación de reversión.
+Tercer `mvn -B verify` en PostgreSQL 16.16, BUILD SUCCESS en 47,333 s, 38 pruebas exitosas,
+200/200 coincidencias completas, cero diferencias, errores u omisiones y cobertura estable.
+El revisor independiente confirmó ambos cierres y emitió SIN BLOQUEANTES. Contenedor temporal
+retirado. Pendientes aceptación humana, autorización de commit y push, y CI remota.
+
+#### PROMPT-009 · Auditoría local
+
+R0–R2 cerrados. El candidato autorizó OBS-01 a OBS-05 y una sola verificación.
+Codex conservó Gitleaks y JaCoCo, agregó XML Surefire junto a TXT, retiró las propiedades
+del XML antes de publicar y condicionó ambos artefactos al control de la clave efímera.
+La paridad exige PostgreSQL en CI. H2 sigue disponible en local y en el arranque original.
+La nueva prueba TX2 comprueba confirmación desde una segunda conexión abierta antes del comando.
+TX1 sigue verificando aislamiento y reversión. Se recuperaron 17 mensajes reales saneados
+en [la selección R3](sessions/R3-codex.jsonl), con procedencia y límites en el índice.
+
+Se usó un contenedor temporal postgres:16 con puerto aleatorio en loopback, base paridad y
+usuario postgres. Desde service/ con DB_URL de pruebas, DB_USER y REQUIRE_POSTGRES=true,
+`mvn -B verify` devolvió 0 en 33,167 s sobre PostgreSQL 16.16. Las 39 pruebas pasaron,
+sin errores, fallos ni omisiones. Los 200 registros coincidieron en los tres campos.
+JaCoCo midió 96/100 líneas y 54/56 ramas. La huella de golden permaneció idéntica
+antes y después, según reports/paridad.md. Se retiró el contenedor de auditoría.
+Revisor-paridad emitió SIN BLOQUEANTES y señaló el corte anterior de 38 pruebas. Se actualizaron informe e índice para distinguir las dos ejecuciones.
+En este corte quedaron pendientes aceptación humana, autorización Git y CI remota.
+
+#### PROMPT-010 a PROMPT-010.2 · Entrega independiente
+
+El candidato aceptó la auditoría local de 39 pruebas, 200/200 y revisión sin bloqueantes.
+Comprobó con asistencia de ChatGPT la huella original de 17 mensajes. Autorizó los cuatro
+commits y push de feature/especificacion-retiros, más un quinto documental si CI resulta exitosa.
+PROMPT-010 detuvo preventivamente la publicación por la diferencia de main. En PROMPT-010.1
+git fetch origin confirmó 15 commits desde d52eb24 hasta 4fb9ec6. La base común seguía
+siendo d52eb24. Hay rutas compartidas, dos migraciones Flyway V2 incompatibles y diferencias
+de alcance en Gitleaks. En PROMPT-010.2 el candidato eligió publicar independientemente desde
+4dfade0. La integración futura queda fuera del cierre. Se conservan el workflow local,
+Gitleaks y V2__solicitudes.sql. La incidencia solo generó ajustes documentales.
+Codex aplicó el arnés descrito en R3 con revisiones independientes. Sin correcciones manuales
+de código declaradas. El resultado de GitHub Actions queda pendiente al preparar la entrega.
 
 ### R4 — Revisión del pull request
 
