@@ -1,25 +1,220 @@
-# AI_LOG — bitácora de trabajo con IA
+# AI_LOG — Bitácora de trabajo con IA
 
-Registra aquí, a medida que avanzas, cómo trabajaste con los agentes. Breve y honesto: se valora más un rechazo bien explicado que una lista larga.
+> Prueba técnica CIS · Modernización de RETCES01 · Registro de decisiones, intervenciones y evidencias.
 
-## Decisiones clave
+**Estado:** R0 completado. R1 con cierre funcional y documental, pendiente de autorización de rama y commits.
+**Última actualización registrada:** 29 de diciembre de 2026.
+**Herramienta:** OpenAI Codex (uso autorizado según lo informado por el candidato).
+
+## 1. Decisiones clave
 
 | Reto | Decisión | Por qué |
 | --- | --- | --- |
-| | | |
+| R0 | Utilizar Codex como herramienta principal. | El candidato informó autorización para sustituir Claude Code; se mantienen los objetivos y entregables de la prueba. |
+| R0 | Generar una contraseña criptográficamente aleatoria de 32 caracteres y conservarla únicamente en `.env` local. | Evitar credenciales de ejemplo y secretos versionados. |
+| R0 | Validar Maven desde PowerShell ante los errores de acceso de Codex. | Aislar el problema de permisos y comprobar el funcionamiento del esqueleto sin modificar código ni permisos globales. |
+| R0 | Utilizar temporalmente Full access para validar Docker y Maven desde Codex. | Los intentos con permisos restringidos y solicitudes de autorización habían fallado. Ambos comandos funcionaron con Full access. |
+| R0 | Conservar la transcripción real en JSONL, con índice y SHA-256 de la captura. | Mantener trazabilidad sin fabricar interacciones; documentar el punto de corte de una sesión activa. |
+| R0 | No exigir igualdad de hashes con el original activo como condición de cierre. | Es un control adicional, no un requisito explícito del README; la comparación no pudo realizarse. |
+| R0 | Volver a Ask for approval para R1. | Decisión prevista por el candidato para limitar privilegios durante la especificación; retorno aún no verificado. |
+| R1 | Reproducir valor absoluto, truncamiento, meses calendario, CA inactivo y FES histórico. | El flujo alcanzable y los casos discriminantes sustentan DEC-001 a DEC-005. |
+| R1 | Distinguir fecha física de vacío CSV y reservar R99 para búsqueda fallida. | DEC-006 y DEC-007 delimitan qué puede comprobarse con las filas existentes. |
 
-## Salidas de la IA que rechacé
+## 2. Salidas de la IA que rechacé
 
-| Reto | Qué propuso la IA | Por qué la rechacé | Cómo lo verifiqué |
+No se registraron rechazos de código generado en R0. Las siguientes son correcciones de informes y criterios de cierre, no rechazos de código funcional.
+
+| Reto | Qué propuso o reportó la IA | Por qué se corrigió | Cómo se verificó |
 | --- | --- | --- | --- |
-| | | | |
+| R0 | Ruta Maven reportada sin el separador antes de `.m2`. | La ruta no correspondía al repositorio local correcto. No se pudo determinar si el error fue de ejecución o de redacción. | `Join-Path $env:USERPROFILE '.m2\repository'`, prueba de escritura y compilación exitosa. |
+| R0 | Mantener R0 pendiente por no comparar el hash de la captura con el original. | La comparación adicional no figura como requisito de arranque; el original estaba activo y bloqueado. | README, captura JSONL válida e índice con limitación explícita. |
 
-## Correcciones manuales al código
+## 3. Correcciones manuales al código
 
 | Archivo | Qué cambié a mano | Por qué no lo hizo el agente |
 | --- | --- | --- |
-| | | |
+| Ninguno (R0) | No se modificó código de producción ni de pruebas. | R0 se limitó a preparar y validar el entorno. |
+| Ninguno (R1) | El agente ajustó documentación. | Sin correcciones manuales de código ni propuestas rechazadas registradas para R1. |
 
-## Prompts o patrones que funcionaron
+Las intervenciones manuales del candidato fueron diagnósticos de PowerShell, autorizaciones de ejecución y comprobaciones de la transcripción. No constituyen correcciones manuales al código.
 
--
+## 4. Prompts o patrones que funcionaron
+
+- Continuar desde el prompt anterior, sin reiniciar actividades ni repetir validaciones exitosas.
+- Solicitar evidencia verificable: comandos, códigos de salida, reportes de pruebas y archivos modificados.
+- Separar acciones del candidato y de Codex; registrar errores sin inventar resultados.
+- Limitar el alcance de cada prompt y prohibir la exposición de secretos, cambios de código y operaciones Git no autorizadas durante R0.
+- Utilizar `Join-Path` para construir rutas de Windows y cargar variables de `.env` en el proceso sin imprimir sus valores.
+- Conservar transcripciones reales y registrar sus limitaciones, en lugar de reconstruirlas.
+
+## 5. Registro por reto
+
+### R0 — Preparación del entorno
+
+**Resultado:** completado técnica y documentalmente según las evidencias reportadas. Sin commit al cierre registrado.
+
+#### 5.1. Cronología de ejecución
+
+| Prompt | Acciones de Codex | Intervención del candidato | Resultado |
+| --- | --- | --- | --- |
+| PROMPT-000 | Intentó acceder a Docker y ejecutar Maven. | Solicitó la preparación del entorno. | Acceso denegado al pipe de Docker y al repositorio Maven; código 1. Sin archivos modificados en ese intento. |
+| PROMPT-000.1 | Validó Compose (código 0), descargó `postgres:16`, inició `retiros-db`, verificó `pg_isready` y `SELECT 1`; actualizó solo `DB_PASSWORD`. Intentó Maven dos veces. | Aportó diagnóstico de herramientas, puerto 5432 libre y repositorio local; autorizó operaciones específicas. | PostgreSQL operativo; Maven bloqueado incluso tras solicitud de autorización. Segundo intento: 3,9 s hasta el error, sin compilación ni conteo de pruebas. |
+| PROMPT-000.2 | Consultó Surefire y JaCoCo, documentó diagnóstico y alternativa PowerShell. Nueva comprobación Docker bloqueada por permisos. | Confirmó `USERPROFILE`, `user.home`, escritura y borrado temporal en Maven; cargó variables de entorno y ejecutó `verify` desde `service`. | BUILD SUCCESS manual: código 0, 72 s, 29/12/2026 17:25:03 (UTC-05:00). |
+| PROMPT-000.3 | Conservó captura de 213 registros JSONL, creó índice y registró revisión y hash. | Localizó la sesión; validó 193 registros de una versión previa, fechas, mensajes y patrones de secretos. | Evidencia real conservada; comparación con original no disponible. |
+| PROMPT-000.4 | Validó herramientas, Docker y escritura en Maven; cargó `.env` sin imprimir valores y ejecutó `verify`. | Seleccionó Full access temporalmente. | Docker operativo; BUILD SUCCESS directo: código 0, 40,23 s. |
+| PROMPT-000.5 | Consolidó resultados, actualizó captura hasta la respuesta de PROMPT-000.4 e índice; comprobó Git y existencia de entradas de R1 según informe final. | Indicó retorno a Ask for approval para R1. | R0 cerrado; R1 no iniciado. |
+
+Registro inicial de cierre de PROMPT-000 / 000.1: 29/12/2026 16:21:42 (UTC-05:00). Modelo y razonamiento no verificables para los primeros prompts; GPT-6 Luna / Low consta para PROMPT-000.3 como declaración del candidato, no como verificación independiente.
+
+#### 5.2. Evidencia técnica consolidada
+
+| Componente | Resultado |
+| --- | --- |
+| Java | 21.0.13.1 |
+| Maven | 3.9.16 |
+| Docker Engine | 29.10.2 |
+| Docker Compose | v5.8.1 |
+| PostgreSQL | 16; `retiros-db` activo, puerto 5432 publicado; `pg_isready` y `SELECT 1` exitosos en la validación inicial. |
+| Contexto Docker | `default` reportado inicialmente; `desktop-linux` en la validación directa final. |
+| Repositorio Maven | `$env:USERPROFILE\.m2\repository` (construido mediante `Join-Path`); escritura y borrado temporal validados. |
+| `.env` | Ignorado y no rastreado; contraseña no expuesta en los informes. |
+
+Comando de compilación ejecutado desde `service`, tras cargar `DB_URL`, `DB_USER` y `DB_PASSWORD` en el mismo proceso:
+
+```powershell
+$repo = Join-Path $env:USERPROFILE '.m2\repository'
+mvn -B "-Dmaven.repo.local=$repo" verify
+```
+
+| Métrica | PowerShell (candidato) | Codex (Full access) |
+| --- | ---: | ---: |
+| Resultado | BUILD SUCCESS | BUILD SUCCESS |
+| Código de salida | 0 | 0 |
+| Duración | 72 s | 40,23 s |
+| Pruebas ejecutadas | 1 | 1 |
+| Fallos / errores / omitidas | 0 / 0 / 0 | 0 / 0 / 0 |
+| JaCoCo: instrucciones | 37,50 % | 37,50 % |
+| JaCoCo: líneas | 33,33 % | 33,33 % |
+
+Surefire: una prueba del esqueleto. Failsafe no estaba presente en la revisión de PROMPT-000.2. JaCoCo 0.8.12: una clase (`RetirosParcialesApplication`), 3/8 instrucciones y 1/3 líneas cubiertas. Estos resultados no demuestran paridad funcional de RETCES01.
+
+#### 5.3. Evidencias y estado Git
+
+| Archivo | Estado al cierre |
+| --- | --- |
+| `AI_LOG.md` | Actualizado. |
+| `sessions/R0-arranque.jsonl` | Captura real de 359 registros válidos, hasta PROMPT-000.4 y su respuesta, según informe final de Codex. |
+| `sessions/R0-indice.md` | Índice, SHA-256 de la captura, punto de corte y revisión de seguridad. |
+| `.env` | Local, ignorado y no rastreado. |
+| `service/target/` | Reportes generados por Maven. |
+
+La revisión reportada no detectó la contraseña actual ni coincidencias con los patrones de claves OpenAI, tokens GitHub, Bearer y encabezados de claves privadas. No garantiza ausencia total de información sensible. No se comparó el hash con el original activo ni se afirma identidad entre archivos.
+
+Rama reportada: `main`. Estado al cierre: `M AI_LOG.md`, `?? sessions/R0-arranque.jsonl`, `?? sessions/R0-indice.md`. Sin commits ni push. No se modificaron fuentes, pruebas, `pom.xml`, permisos globales ni `config.toml`; no se eliminaron contenedores ni volúmenes existentes.
+
+#### 5.4. Limitaciones y transición
+
+- Maven y Docker directos se comprobaron con Full access; el funcionamiento con permisos restringidos sigue sin verificarse. PowerShell es una alternativa validada.
+- El retorno a Ask for approval para R1 está previsto, no confirmado.
+- La captura tiene un punto de corte documentado y no incluye necesariamente todas las interacciones posteriores.
+- Pendiente revisar la evidencia antes de versionarla y confirmar la rama de trabajo. No se requiere repetir las pruebas de instalación.
+- Entradas de R1 reportadas como existentes: `legacy/RETCES01.rpgle`, `legacy/RETCESPF.dds`, `docs/reglas-negocio.md`, `docs/festivos-colombia-2025-2027.csv` y `golden/casos.csv`. No se analizó su contenido.
+
+<a id="auditoria-r1"></a>
+
+### R1 — Especificación funcional
+
+**Resultado:** revisión funcional completada, pendiente de cierre por el candidato. Alcance según README 40–46.
+
+| Prompt | Acciones de Codex | Intervención del candidato | Resultado |
+| --- | --- | --- | --- |
+| PROMPT-001 | Inspección y plan. Tras la instrucción de implementar el plan, adelantó la generación de `spec/spec.md` respecto del alcance inicial de planificación. | Solicitó el plan y después indicó «Please implement the plan». | 11 reglas, siete decisiones, Gherkin, tres preguntas propuestas y 200 coincidencias locales reportadas. |
+| PROMPT-002 | Releyó las fuentes, revisó reglas, decisiones y ejemplos, recalculó las tres salidas y refinó la especificación. | Redefinió el segundo encargo como auditoría independiente y reservó la autorización de PROMPT-003. | 200 coincidencias completas, sin diferencias. Se conservaron las siete decisiones. |
+
+**Correcciones y límites.** Se precisó cuándo se escribe la fila, el alcance del centinela, la diferencia entre cinco casos y cuatro fechas, los límites packed, las omisiones de DOC y los casos sin cobertura. Se comprobaron localmente las 23 filas de ejemplos Gherkin. Clave ausente y sobrescritura se revisaron por flujo. Quedan sin observar en G R03 y R99, el almacenamiento real, los fallos de capacidad y las fechas previas a la referencia. Sin ejecución de RPG en IBM i. La paridad del servicio corresponde a R3. Cero preguntas enviadas en estas actividades.
+
+**Reproducción de PROMPT-002.** Desde la raíz en PowerShell, cálculo en memoria con Python y Decimal. Se leen las 36 fechas FES del RPG. El residuo utilizado cubre los candidatos de G, posteriores a la referencia. Las tres expectativas se leen tras evaluar las siete entradas. Se cambia una sola variable por alternativa.
+
+```powershell
+@'
+import csv, datetime as dt
+from collections import Counter, defaultdict
+from decimal import Decimal as D
+from pathlib import Path
+date = dt.date.fromisoformat
+def rows(path):
+    return list(csv.reader(Path(path).read_text(encoding='utf-8-sig').splitlines()))
+header, *cases = rows('golden/casos.csv')
+fes = set(map(date, Path('legacy/RETCES01.rpgle').read_text().split('**CTDATA FES\n')[1].split()))
+cal = {date(x[0]) for x in rows('docs/festivos-colombia-2025-2027.csv')[1:]}
+def evaluate(inputs, holidays=fes, rounded=False):
+    rad, reason, start, balance, lien, tuition, request = inputs
+    r, a = date(rad), date(start)
+    s, e, t, q = map(D, inputs[3:])
+    if q <= 0: return 'R04', 0, ''
+    if reason not in ('VI','ED'): return 'R01', 0, ''
+    net = abs(s-e)
+    if net == 0: return 'R03', 0, ''
+    product = net * D('0.90')
+    limit = int(product + (D('0.5') if rounded else 0))
+    if reason == 'VI':
+        if 12*(r.year-a.year)+r.month-a.month < 12: return 'R02', 0, ''
+    else:
+        limit = min(limit,t)
+    paid = min(q,limit)
+    value = r
+    if r.day > 25:
+        while True:
+            value += dt.timedelta(days=1)
+            if (value-date('2000-01-02')).days % 7 not in (0,6) and value not in holidays: break
+    return ('A00' if paid==q else 'A01'), int(paid), str(value)
+
+counts, groups = Counter(), defaultdict(list)
+assert all(len(x)==11 for x in cases)
+print(header, len(cases), len(set(x[0] for x in cases)), len(set(tuple(x[1:8]) for x in cases)))
+matches = Counter()
+for row in cases:
+    i, *data = row[:8]
+    result = evaluate(data)
+    code, amount, val = result
+    expected = row[8], int(row[9]), row[10]
+    counts[code]+=1
+    for name,x,y in zip(('codigo','monto','fecha'),result,expected):
+        matches[name] += x==y
+    matches['fila'] += result==expected
+    r,a = date(data[0]), date(data[2])
+    m = (r.year-a.year)*12+r.month-a.month
+    s,e,t,q = map(D,data[3:])
+    if result != expected: print(i,result,expected)
+    if result != evaluate(data,rounded=True): groups['round'].append(i)
+    if result != evaluate(data,cal): groups['cal'].append(i)
+    if e>s: groups['over'].append(i)
+    if data[1]=='VI' and m==12 and r.day<a.day and code in ('A00','A01'):
+        groups['early'].append(i)
+print(counts,matches,groups)
+'@ | python -B -
+```
+
+**Resultado observado.** 200 filas, 11 columnas, 200 IDs y 200 combinaciones distintas. Código, monto, fecha y registro completo coinciden 200/200 cada uno. A00 × 78, A01 × 109, R01 × 6, R02 × 4 y R04 × 3. Redondear altera 21 montos finales. Sustituir FES por CAL cambia cinco valoraciones (C024, C030, C080, C109, C115). Cuatro aprobaciones con embargos superiores al saldo y cinco VI aprobadas antes del aniversario diario en el mes 12. Ver decisiones y evidencia en [spec/spec.md](spec/spec.md).
+
+#### PROMPT-003 — Cierre de R1
+
+El candidato declaró haber revisado la especificación y la bitácora y autorizó el cierre documental. Codex verificó los requisitos del README, las 11 reglas, DDS, siete códigos, bordes, Gherkin, siete decisiones justificadas, enlaces y concordancia con los resultados de PROMPT-002. Se conservó la especificación. Tres preguntas propuestas y cero enviadas durante R1.
+
+Para R2 y R3 conservar el orden de búsqueda, monto, motivo, neto y antigüedad VI. Aplicar valor absoluto, truncamiento, meses calendario, rechazo de CA y FES histórica. Mantener la distinción entre fecha centinela y vacío de comparación. R03 y R99 carecen de ejemplos golden. Los topes no positivos, el desbordamiento decimal y las fechas extremas mantienen las limitaciones de la sección 6 de la especificación. La paridad del microservicio corresponde a R3.
+
+Se exportó [la selección nativa R1](sessions/R1-especificacion.jsonl) hasta la entrada de PROMPT-003 con [índice de corte y omisiones](sessions/R1-indice.md). La captura parcial excluye esta respuesta.
+
+El candidato autoriz? crear `feature/especificacion-retiros` desde `main` (d52eb24), depurar la evidencia y separar los commits. R0 qued? registrado en `400cd96`. La captura hist?rica de 359 registros descrita en 5.3 se preserv? fuera del repositorio. La [selecci?n publicada de R0](sessions/R0-indice.md) contiene 26 mensajes extra?dos de la sesi?n nativa hasta la ejecuci?n de PROMPT-000.5. Se omitieron eventos internos y de herramientas, incluidas las coincidencias de PASSWORD. El an?lisis de patrones de las dos selecciones no detect? credenciales literales. `.env` ignorado y sin rastrear. `git diff --check` sin errores con aviso LF/CRLF. El commit R1 re?ne especificaci?n, bit?cora y evidencia de R1. Sin push.
+
+### R2 — Arnés de agentes
+
+Pendiente de iniciar.
+
+### R3 — Construcción y paridad
+
+Pendiente de iniciar.
+
+### R4 — Revisión del pull request
+
+Pendiente de iniciar.
