@@ -2,7 +2,7 @@
 
 > Prueba técnica CIS · Modernización de RETCES01 · Registro de decisiones, intervenciones y evidencias.
 
-**Estado:** R0 y R1 completados. R2 pendiente de iniciar.
+**Estado:** R0, R1 y R2 completados. R3 pendiente de inicio.
 **Última actualización registrada:** 29 de diciembre de 2026.
 **Herramienta:** OpenAI Codex (uso autorizado según lo informado por el candidato).
 
@@ -213,7 +213,58 @@ Se verificaron la rama y ambos commits, se actualizó el estado de cierre y se c
 
 ### R2 — Arnés de agentes
 
-Pendiente de iniciar.
+#### PROMPT-004 — Diseño
+
+El candidato pidió planificar el arnés y conservar los entregables de Claude Code con Codex
+como herramienta principal. Codex propuso compartir los procedimientos y usar un hook de
+Git para bloquear commits que incluyan .env en el índice. El candidato pidió implementar el plan.
+
+#### Implementación — Alcance de PROMPT-005
+
+Codex corrigió la transcripción previa del requisito de arquitectura contrastándola con el
+README. Adoptó Clean Architecture, CQRS y SOLID y conservó la terminología de RETCES01.
+Preparó las instrucciones, la skill de migración, el revisor de paridad y el flujo para ambos
+clientes, el hook y su regla LF. El [manual](docs/arnes-r2.md) describe decisiones y ensayos.
+
+- Codex verificó la sintaxis del script con sh de Git para Windows tras fallar el lanzador
+  bash de WSL. Comprobó LF y los atributos Git del hook. El índice actual carecía de .env.
+- Codex leyó el TOML mediante pip._vendor.tomli y las cinco cabeceras YAML mediante
+  SnakeYAML 2.2 en JShell. Estas comprobaciones cubren formato.
+- El [índice de sesión](sessions/R2-indice.md) identifica los seis registros seleccionados,
+  el adjunto completo de PROMPT-004 y el corte de la evidencia.
+
+#### PROMPT-006 · 2026-12-29
+
+El candidato autorizó validar el arnés y actualizar evidencias. La implementación anterior nació de la autorización del plan de PROMPT-004 con alcance de PROMPT-005, sin invocación literal de este último. Codex en VS Code, extensión 26.1218.102019, binario codex-cli 0.180.0-alpha.5.1. Rama feature/especificacion-retiros, HEAD 0c6d994 sobre b7c4cd6 y 400cd96. Al inicio AI_LOG.md modificado y entradas de R2 sin rastrear.
+
+**Política aplicada.** El contexto inicial incluyó AGENTS.md. Leí explícitamente CLAUDE.md (62 líneas), README.md, AGENTS.md (18), spec/spec.md, AI_LOG.md y docs/arnes-r2.md. README fija entregables y spec es canónica para comportamiento. UPDATE modifica estado y exige comando CQRS. Dominio libre de Spring, JDBC, HTTP y anotaciones de persistencia. BigDecimal exacto desde decimal, centavos hasta truncar neto × 0,90 a pesos en RN-006. Golden inmutable, entradas aisladas, esperados solo para comparación posterior. Commit y push requieren permisos expresos. El límite R2 reserva Java para R3.
+
+**$rpg-a-java.** Entrada nativa del catálogo aplicada leyendo su SKILL.md y el procedimiento compartido. Ejemplo RPG libre inventado para el ensayo, sin archivos ni persistencia. L1 recibe importe packed(9:2), L2 si es negativo retorna rechazo, L3 retorna %int(importe * 0.90) en entero de diez dígitos.
+
+|Regla|Fuente|Condición|Efecto|Caso|Certeza|
+|---|---|---|---|---|---|
+|1|L1–2|importe < 0|rechazo sin valor|-0,01|contrato ficticio|
+|2|L3|importe ≥ 0|producto exacto a cuatro decimales|101 → 90,9000|deducción|
+|3|L3|producto no negativo|truncar|101 → 90 frente a 91 por redondeo, 0 → 0, 1,11 → 0, 1,12 → 1|derivados|
+
+Escala y ancho elegidos para el ejemplo. Nulos y exceso de precisión pendientes de contrato. Análisis de escritorio, cero ejecuciones RPG, unitarias o de servicio. Paridad pendiente por falta de corpus y ejecutable.
+
+**$modernizar.** Entrada nativa del catálogo aplicada según docs/arnes-r2.md pasos 1–2. Validación documental de spec §§3–9. Búsqueda, monto, motivo, neto y antigüedad VI preceden cálculo y fechas. Contrato y trazabilidad vinculan RN, DEC y casos. Prevalece el comportamiento documentado del legado ante conflictos de negocio. Siguen abiertas las decisiones sobre embargos superiores al saldo, FES histórica y matrícula cero o negativa. Alto en autorización R2. Simulación de escritorio 3–8 para R3 con autorización de construcción, generación, verificación contra servicio, revisión independiente, informe, corrección autorizada y nueva verificación antes de aceptación. Ejecución integral pendiente. Sin Java, Maven, Docker, commit ni push del proyecto.
+
+**Delegación.** spawn_agent de tipo revisor-paridad, identidad /root/revision vinculada al nombre TOML descubierto. Configuración read-only. El agente informó solo lecturas y el estado Git coincidió antes y después. La observación cubre comportamiento, queda sin demostrar el bloqueo técnico de escritura. Respuesta independiente extractada en el índice. A SIN BLOQUEANTES, B redondeo, C cambio de FES y E Spring altos, D oráculo, F éxito inventado y G marcador ficticio críticos, todos B–G RECHAZADO. H PENDIENTE por falta de diff y acta. Diferencia baja de etiquetas entre PROMPT-006 y docs/arnes-r2.md. Propuesta de usar en la prueba los términos del procedimiento para evitar falsos fallos de comparación literal. El candidato aceptó los dictámenes en PROMPT-006.1.
+
+**Hook.** Git Bash sh -n correcto, UTF-8 sin BOM y LF según .gitattributes. git ls-files --cached con glob recursivo icase consulta solo nombres. H01–H06 aprobadas en segundo ensayo, detalle en sessions/R2-indice.md. Incidencia alta del montaje inicial con ruta punto, Git no encontró el ejecutable. Ruta absoluta local resolvió la invocación sin editar el componente. Sin hooks activos detectados ni core.hooksPath configurado en el proyecto. Modo 100755 y activación pendientes de autorización. Claude Code ausente de PATH, cinco componentes documentales presentes y operación pendiente.
+
+#### PROMPT-006.1 — Aceptación y cierre formal
+
+El candidato aceptó H01–H06 y los ocho escenarios, y autorizó dos commits locales.
+El ensayo mínimo en Windows con .claude/hooks permitió .env.example y bloqueó .env
+ficticio sin mover HEAD. Sin configuración previa ni hooks activos, Codex activó esa ruta
+local, comprobó 100755 en el índice, UTF-8 sin BOM, LF, sintaxis y salida directa 0.
+El índice de evidencias conserva las huellas originales y las actualizadas con ambas
+respuestas finales y el adjunto de aceptación. Siete registros de diseño e implementación
+y cuatro de validación y autorización. R2 cerrado en Codex por decisión del candidato.
+Claude Code queda con validación documental y la ejecución integral corresponde a R3.
 
 ### R3 — Construcción y paridad
 
