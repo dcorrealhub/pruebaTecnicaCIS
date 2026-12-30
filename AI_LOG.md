@@ -2,7 +2,7 @@
 
 > Prueba técnica CIS · Modernización de RETCES01 · Registro de decisiones, intervenciones y evidencias.
 
-**Estado:** R0, R1 y R2 completados. R3 aceptado localmente, pendiente de CI.
+**Estado:** R0, R1 y R2 completados. R3 completado en la rama independiente.
 **Última actualización registrada:** 29 de diciembre de 2026.
 **Herramienta:** OpenAI Codex (uso autorizado según lo informado por el candidato).
 
@@ -366,10 +366,28 @@ contra cada padre. Se conservan reglas, sesiones, redacción y fallo ante hallaz
 En el HEAD inicial Docker examinó 11 commits sin detecciones, incluidos base y R0–R3.
 En un repositorio efímero sin red detectó un marcador sintético retirado del segundo commit
 de una sesión ficticia (dos commits examinados, una detección, salida 1).
-Nueva CI pendiente al preparar esta corrección. Integración con main fuera de alcance.
+Al preparar la corrección, la nueva CI seguía pendiente. Integración con main fuera de alcance.
 
 Revisor-paridad dictaminó SIN BLOQUEANTES para la publicación independiente. Confirmó
 alcance, redacción, fallo y conservación del build. Revisó metadatos y huella CRLF.
 Codex verificó además SHA-256 LF del blob del índice y Gitleaks sobre lo preparado.
 El revisor recordó la exigencia de Claude Code del README. El candidato informó
 autorización para sustituirlo por Codex. La aceptación del evaluador sigue externa.
+
+## Cierre de integración continua de R3
+
+El commit 6ec456055fde85da5ef2e0d78daed9e548af0438 superó la
+[ejecución 52665925926](https://github.com/dcorrealhub/pruebaTecnicaCIS/actions/runs/52665925926)
+por push en 42 segundos (02:49:29–02:50:11 UTC del 30 de diciembre de 2026).
+Ambos trabajos concluyeron con éxito. Gitleaks examinó 12 de 12 commits alcanzables
+sin hallazgos. Java 21 y mvn -B verify dieron BUILD SUCCESS en 10,438 s con PostgreSQL
+16.16 real y REQUIRE_POSTGRES=true. Las 39 pruebas pasaron sin fallos, errores u omisiones.
+Los 200 IDs únicos se completaron y coincidieron en código, monto, fecha y registro.
+El SHA-256 del golden coincide con el local. Descarga comprobada de Surefire 18205383517
+(5 TXT y 5 XML) y JaCoCo 18205069378 (HTML, XML y CSV, 96/100 líneas y 54/56 ramas).
+
+R3 completado en la entrega independiente para el SHA indicado. La ejecución original
+fallida queda registrada. La verificación del último commit documental se entrega en
+la respuesta final para evitar una cadena de commits. La selección nativa permanece
+en 21 registros hasta PROMPT-010.2. Este cierre es una anotación de Codex basada en
+los logs de Actions. La compatibilidad con main sigue fuera del alcance aceptado.
