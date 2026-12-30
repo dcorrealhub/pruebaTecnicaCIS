@@ -391,3 +391,30 @@ fallida queda registrada. La verificación del último commit documental se entr
 la respuesta final para evitar una cadena de commits. La selección nativa permanece
 en 21 registros hasta PROMPT-010.2. Este cierre es una anotación de Codex basada en
 los logs de Actions. La compatibilidad con main sigue fuera del alcance aceptado.
+
+## R4 · Auditoría del PR #1 con OpenAI Codex
+
+El candidato comunicó autorización de sustituir Claude Code por Codex. La compatibilidad de R3 con main sigue pendiente de demostración.
+
+### PROMPT-011
+
+Codex comparó siete archivos de feature/auditoria-simulaciones en f821967e4ecbea513cb1d9487f781285ad89a5e9 con main 4fb9ec6b0b83a938352fd8bd1e820332100776eb. Aplicó el arnés R2. Invocó revisor-paridad mediante spawn_agent en /root/r4_independiente, solo lectura e independiente. Resultado RECHAZADO, doce hallazgos A01–A12. El orquestador aportó O01–O03 y evidencia O04 para A02. Quedaron 15 únicos, dos críticos, seis altos y siete medios. A03 se elevó a crítica y A09 se redujo a media. Análisis estático y consulta de Actions histórica, sin ejecutar el PR. La procedencia de las 124 detecciones históricas sigue sin determinarse.
+
+### PROMPT-011.1 y PROMPT-011.2
+
+Codex afirmó por error que las referencias habían cambiado pese a que su tabla mostraba igualdad. Rectificó al verificar el PR y la entrega local. Contrastó los fragmentos y reclasificó O01 como riesgo condicionado al contrato de entrada. Preparó la guía y distinguió la recomendación de IA del criterio humano.
+
+### PROMPT-012 · Autorización humana y ejecución
+
+El candidato revisó el informe de Codex. Aceptó A03, A02 con O04, A04, A05 y A06, cinco hallazgos únicos de IA. Descartó A11 sin justificación aportada. La prueba deshabilitada permanece como evidencia técnica. Sin hallazgos propios adicionales ni inspección directa del código acreditada. El resto carece de decisión individual. Sustituyó APPROVE sin justificación aportada por REQUEST_CHANGES basado en los cinco aceptados y autorizó C01–C04 con O01 como riesgo condicionado.
+
+Codex comprobó rama, HEAD local y remoto 73ab0b38646d6c24c2515dcc62488bccdb578394, árbol limpio, staging vacío, hook, exclusión de .env, identidad, permisos, SHA y diff. Revisó cuerpos paginados de 129 comentarios de línea, 29 revisiones y un comentario general. Sin revisión previa propia. Contrastó la integración 9ef8d55a6fc5b1e8d9d0baaeb79284f6a821a592. Publicó una revisión con los cuatro aportes específicos. Corrigió caracteres sustituidos al transportar texto por consola mediante edición de los mismos IDs y verificó por lectura los cuerpos, estado, SHA, enlaces y líneas. El PR seguía abierto y sin fusionar.
+
+[Revisión 6555053795](https://github.com/dcorrealhub/pruebaTecnicaCIS/pull/1#pullrequestreview-6555053795) de JavierArango08, 2026-12-30T03:47:37Z, CHANGES_REQUESTED sobre f821967e4ecbea513cb1d9487f781285ad89a5e9.
+
+- [C01 · 5094045062](https://github.com/dcorrealhub/pruebaTecnicaCIS/pull/1#discussion_r5094045062) · V2__auditoria_simulacion.sql L1 RIGHT
+- [C02 · 5094045073](https://github.com/dcorrealhub/pruebaTecnicaCIS/pull/1#discussion_r5094045073) · ConsultarAuditoriaHandler.java L35 RIGHT
+- [C03 · 5094045078](https://github.com/dcorrealhub/pruebaTecnicaCIS/pull/1#discussion_r5094045078) · AuditoriaSimulacion.java L26 RIGHT
+- [C04 · 5094045081](https://github.com/dcorrealhub/pruebaTecnicaCIS/pull/1#discussion_r5094045081) · AuditoriaController.java L29 RIGHT
+
+Archivos de Codex: reviews/pr-auditoria.md, esta adición a AI_LOG.md, sessions/R4-revision.jsonl y sessions/R4-indice.md. Exportación parcial de sesiones reales, filtrado de rutas y patrones sensibles, validación JSON por línea y SHA-256 c90d0084bd9992f485ff00849334f1150efcd4cdab5e75e9662ea0b31907747b. Controles previos a commit mediante inspección del alcance, git diff --check y verificación del hook e índice. La evidencia de push y Actions posterior a este corte corresponde a la respuesta de cierre. Sin cambios en servicio, golden, especificación, arnés ni workflows.
