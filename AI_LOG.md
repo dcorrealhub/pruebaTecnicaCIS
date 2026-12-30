@@ -2,7 +2,7 @@
 
 > Prueba técnica CIS · Modernización de RETCES01 · Registro de decisiones, intervenciones y evidencias.
 
-**Estado:** R0 completado. R1 con cierre funcional y documental, pendiente de autorización de rama y commits.
+**Estado:** R0 y R1 completados. R2 pendiente de iniciar.
 **Última actualización registrada:** 29 de diciembre de 2026.
 **Herramienta:** OpenAI Codex (uso autorizado según lo informado por el candidato).
 
@@ -124,7 +124,7 @@ Rama reportada: `main`. Estado al cierre: `M AI_LOG.md`, `?? sessions/R0-arranqu
 
 ### R1 — Especificación funcional
 
-**Resultado:** revisión funcional completada, pendiente de cierre por el candidato. Alcance según README 40–46.
+**Resultado:** cierre funcional, documental y formal completado en `b7c4cd6`. Alcance según README 40–46.
 
 | Prompt | Acciones de Codex | Intervención del candidato | Resultado |
 | --- | --- | --- | --- |
@@ -203,9 +203,13 @@ El candidato declaró haber revisado la especificación y la bitácora y autoriz
 
 Para R2 y R3 conservar el orden de búsqueda, monto, motivo, neto y antigüedad VI. Aplicar valor absoluto, truncamiento, meses calendario, rechazo de CA y FES histórica. Mantener la distinción entre fecha centinela y vacío de comparación. R03 y R99 carecen de ejemplos golden. Los topes no positivos, el desbordamiento decimal y las fechas extremas mantienen las limitaciones de la sección 6 de la especificación. La paridad del microservicio corresponde a R3.
 
-Se exportó [la selección nativa R1](sessions/R1-especificacion.jsonl) hasta la entrada de PROMPT-003 con [índice de corte y omisiones](sessions/R1-indice.md). La captura parcial excluye esta respuesta.
+Se exportó [la selección nativa R1](sessions/R1-especificacion.jsonl) hasta la entrada de PROMPT-003 con [índice de corte y omisiones](sessions/R1-indice.md). La captura parcial excluye la respuesta final de PROMPT-003, el plan completo y los cuerpos de los adjuntos.
 
-El candidato autoriz? crear `feature/especificacion-retiros` desde `main` (d52eb24), depurar la evidencia y separar los commits. R0 qued? registrado en `400cd96`. La captura hist?rica de 359 registros descrita en 5.3 se preserv? fuera del repositorio. La [selecci?n publicada de R0](sessions/R0-indice.md) contiene 26 mensajes extra?dos de la sesi?n nativa hasta la ejecuci?n de PROMPT-000.5. Se omitieron eventos internos y de herramientas, incluidas las coincidencias de PASSWORD. El an?lisis de patrones de las dos selecciones no detect? credenciales literales. `.env` ignorado y sin rastrear. `git diff --check` sin errores con aviso LF/CRLF. El commit R1 re?ne especificaci?n, bit?cora y evidencia de R1. Sin push.
+El candidato autorizó crear `feature/especificacion-retiros` desde `main` (d52eb24), depurar la evidencia y separar los commits. R0 quedó registrado en `400cd96`. La captura histórica de 359 registros descrita en 5.3 se preservó fuera del repositorio. La [selección publicada de R0](sessions/R0-indice.md) contiene 26 mensajes extraídos de la sesión nativa hasta la ejecución de PROMPT-000.5. Se omitieron eventos internos y de herramientas, incluidas las coincidencias de PASSWORD. El análisis de patrones de las dos selecciones no detectó credenciales literales. `.env` ignorado y sin rastrear. `git diff --check` sin errores con aviso LF/CRLF. El commit R1 `b7c4cd6` reúne especificación, bitácora y evidencia de R1. Sin push.
+
+#### PROMPT-003.1 — Ajuste final
+
+Se verificaron la rama y ambos commits, se actualizó el estado de cierre y se corrigieron los caracteres dañados de PROMPT-003.
 
 ### R2 — Arnés de agentes
 
